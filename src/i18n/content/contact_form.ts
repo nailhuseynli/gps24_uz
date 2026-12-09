@@ -4,7 +4,6 @@ export const contactFormContent = {
 		sidebarDesc:
 			"Оставьте заявку, и наши специалисты помогут подобрать оптимальное решение для вашего бизнеса.",
 		addressLabel: "Адрес",
-		addressValue: "Ташкент, Чиланзарский р-н, пр. Бунёдкор 15/1",
 		phoneLabel: "Телефон",
 		emailLabel: "Email",
 		nameLabel: "Имя",
@@ -47,7 +46,6 @@ export const contactFormContent = {
 		sidebarDesc:
 			"So'rov qoldiring va mutaxassislarimiz tashkilotingiz uchun maqbul yechimni tanlashda yordam beradi.",
 		addressLabel: "Manzil",
-		addressValue: "Toshkent, Chilonzor tumani, Bunyodkor shox ko'chasi 15/1",
 		phoneLabel: "Telefon",
 		emailLabel: "Email",
 		nameLabel: "Ism",
@@ -91,7 +89,6 @@ export const contactFormContent = {
 		sidebarDesc:
 			"Leave a request, and our specialists will help you find the best solution for your business.",
 		addressLabel: "Address",
-		addressValue: "Tashkent, Chilanzar district, Bunyodkor Ave. 15/1",
 		phoneLabel: "Phone",
 		emailLabel: "Email",
 		nameLabel: "Name",
