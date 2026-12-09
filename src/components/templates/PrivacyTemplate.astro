@@ -1,458 +1,77 @@
 ---
+// Политика конфиденциальности GPS24. Описывает только то, что сайт
+// действительно собирает: заявку из формы (имя, телефон, email,
+// сообщение). Если подключите аналитику — допишите раздел о cookie.
 import Layout from "../../layouts/Layout.astro";
-import Breadcrumbs from "../../components/Breadcrumbs.astro";
-import type { Locale, PageKey } from "../../i18n/types";
+import Breadcrumbs from "../Breadcrumbs.astro";
+import type { Locale } from "../../i18n/types";
 import { defaultLocale } from "../../i18n/types";
+import { LEGAL_NAME, MAIN_PHONE, SALES_EMAIL, ADDRESS } from "../../config/contacts";
 
 interface Props {
-	pageKey?: any;
 	lang?: Locale;
+	pageKey?: string;
 }
 
 const { lang = defaultLocale } = Astro.props;
-const pageKey: PageKey = "privacy";
+const uz = lang === "uz";
+const updated = "09.12.2026";
 
-const translations = {
-	ru: {
-		title: "Политика конфиденциальности - GPS24.uz",
-		heading: "Политика оператора",
-		subHeading: "в отношении обработки персональных данных",
-		description:
-			"Официальный документ, определяющий порядок обработки и защиты персональных данных пользователей веб-ресурса gps24.uz.",
-	},
-	uz: {
-		title: "Maxfiylik siyosati - GPS24.uz",
-		heading: "Operator siyosati",
-		subHeading: "shaxsiy ma'lumotlarni qayta ishlashga nisbatan",
-		description:
-			"GPS24.uz veb-resursi foydalanuvchilarining shaxsiy ma'lumotlarini qayta ishlash va himoya qilish tartibini belgilovchi rasmiy hujjat.",
-	},
-	en: {
-		title: "Privacy Policy - GPS24.uz",
-		heading: "Operator Policy",
-		subHeading: "regarding the processing of personal data",
-		description:
-			"An official document defining the procedure for processing and protecting personal data of users of the gps24.uz web resource.",
-	},
-};
-
-const t = translations[lang] || translations.ru;
+const doc = uz
+	? {
+			title: "Maxfiylik siyosati | GPS24.UZ",
+			description: "gps24.uz saytida shaxsiy ma'lumotlar qanday yig'ilishi, ishlatilishi va himoya qilinishi.",
+			h1: "Maxfiylik siyosati",
+			updated: `Tahrir sanasi: ${updated}`,
+			sections: [
+				{ h: "1. Umumiy qoidalar", p: [`Ushbu siyosat gps24.uz sayti foydalanuvchilarining shaxsiy ma'lumotlari qanday qayta ishlanishini tushuntiradi. Ma'lumotlar operatori — ${LEGAL_NAME} (keyingi o'rinlarda — Operator).`, "Saytdagi formani yuborish orqali siz ushbu siyosatga rozilik bildirasiz."] },
+				{ h: "2. Qanday ma'lumotlarni yig'amiz", p: ["Faqat ariza formasida o'zingiz kiritgan ma'lumotlar: ism, telefon raqami, email (ixtiyoriy) va xabar matni.", "Spamdan himoya qilish uchun server arizani yuborish vaqtini va so'rov manbasini tekshiradi; bu ma'lumotlar alohida saqlanmaydi."] },
+				{ h: "3. Ma'lumotlardan nima uchun foydalanamiz", p: ["Siz bilan bog'lanish, savolingizga javob berish va tijorat taklifini tayyorlash uchun. Ma'lumotlarni reklama tarqatish uchun ishlatmaymiz va uchinchi shaxslarga sotmaymiz."] },
+				{ h: "4. Saqlash va himoya", p: ["Ariza Operatorning ichki ish kanaliga yuboriladi. Agar yuborish vaqtincha imkonsiz bo'lsa, ariza serverda saqlanadi va keyinroq qayta ishlanadi.", "Saytga ulanish HTTPS orqali shifrlanadi. Ma'lumotlarga faqat arizalarni ko'rib chiqadigan xodimlar kira oladi."] },
+				{ h: "5. Sizning huquqlaringiz", p: ["Siz ma'lumotlaringizni aniqlashtirish, o'chirish yoki ularni qayta ishlashga rozilikni qaytarib olishni so'rashingiz mumkin. Buning uchun quyidagi kontaktlar orqali murojaat qiling."] },
+				{ h: "6. Cookie fayllari", p: ["Sayt reklama va kuzatuv cookie fayllaridan foydalanmaydi. Brauzer sahifalarni tez ochish uchun faqat texnik ma'lumotlarni saqlashi mumkin."] },
+			],
+			contacts: "Aloqa uchun",
+		}
+	: {
+			title: "Политика конфиденциальности | GPS24.UZ",
+			description: "Как сайт gps24.uz собирает, использует и защищает персональные данные.",
+			h1: "Политика конфиденциальности",
+			updated: `Редакция от ${updated}`,
+			sections: [
+				{ h: "1. Общие положения", p: [`Эта политика объясняет, как обрабатываются персональные данные пользователей сайта gps24.uz. Оператор данных — ${LEGAL_NAME} (далее — Оператор).`, "Отправляя форму на сайте, вы соглашаетесь с этой политикой."] },
+				{ h: "2. Какие данные мы собираем", p: ["Только то, что вы сами вводите в форму заявки: имя, номер телефона, email (по желанию) и текст сообщения.", "Для защиты от спама сервер проверяет время заполнения формы и источник запроса; эти сведения отдельно не хранятся."] },
+				{ h: "3. Зачем мы используем данные", p: ["Чтобы связаться с вами, ответить на вопрос и подготовить коммерческое предложение. Мы не используем данные для рекламных рассылок и не продаём их третьим лицам."] },
+				{ h: "4. Хранение и защита", p: ["Заявка передаётся во внутренний рабочий канал Оператора. Если передача временно невозможна, заявка сохраняется на сервере и обрабатывается позже.", "Соединение с сайтом шифруется по HTTPS. Доступ к данным есть только у сотрудников, которые обрабатывают заявки."] },
+				{ h: "5. Ваши права", p: ["Вы можете попросить уточнить или удалить ваши данные или отозвать согласие на их обработку. Для этого напишите или позвоните по контактам ниже."] },
+				{ h: "6. Cookie", p: ["Сайт не использует рекламные и отслеживающие cookie. Браузер может сохранять только технические данные, чтобы страницы открывались быстрее."] },
+			],
+			contacts: "Контакты",
+		};
 ---
 
-<Layout
-	title={t.title}
-	description={t.description}
-	pageKey={pageKey}
-	lang={lang}
->
-	<div class="bg-[#F0F5FA] min-h-screen">
-		{/* Header Section */}
-		<div
-			class="bg-slate-900 text-white pt-32 pb-12 relative overflow-hidden border-b border-white/10"
-		>
-			<div class="absolute inset-0 bg-brand-primary/10"></div>
-			<div
-				class="container mx-auto px-4 max-w-5xl relative z-10 flex flex-col gap-6"
-			>
-				<div class="w-16 h-1 bg-brand-primary mb-4"></div>
-				<h1
-					class="text-4xl lg:text-5xl font-bold leading-tight tracking-tight uppercase"
-				>
-					{t.heading}
-					<br /><span class="text-slate-400">{t.subHeading}</span>
-				</h1>
-				<p class="text-slate-400 text-lg max-w-2xl">
-					{t.description}
-				</p>
-			</div>
+<Layout title={doc.title} description={doc.description} pageKey="privacy" lang={lang}>
+	<section class="pt-32 pb-12 bg-brand-gray">
+		<div class="container mx-auto px-5 sm:px-6 max-w-4xl">
+			<Breadcrumbs pageKey="privacy" lang={lang} class="mb-6" />
+			<h1 class="font-serif font-black text-[34px] sm:text-5xl tracking-[-0.03em] text-brand-dark mb-4">{doc.h1}</h1>
+			<p class="text-brand-muted">{doc.updated}</p>
 		</div>
-
-		<div class="bg-white border-b border-slate-100">
-			<div class="container mx-auto px-4 max-w-5xl">
-				<Breadcrumbs pageKey={pageKey} lang={lang} />
-			</div>
-		</div>
-
-		{/* Content Section */}
-		<div class="container mx-auto px-4 max-w-5xl relative z-20 py-20">
-			<div class="bg-white p-8 lg:p-16 border border-slate-200 shadow-sm">
-				<div class="prose prose-lg prose-slate max-w-none">
-					<h2
-						class="text-2xl font-bold text-slate-900 mt-0 mb-8 flex items-center gap-3"
-					>
-						<span class="w-2 h-8 bg-brand-primary inline-block"></span>
-						1. ОБЩИЕ ПОЛОЖЕНИЯ
-					</h2>
-					<p class="text-slate-600 leading-relaxed mb-6">
-						1.1. Настоящая Политика оператора в отношении обработки персональных
-						данных (далее — Политика) разработана в соответствии с Конституцией
-						Республики Узбекистан, Законом Республики Узбекистан от 02.07.2019
-						г. № ЗРУ-547 «О персональных данных» (далее — Закон) и иными
-						нормативно-правовыми актами Республики Узбекистан.
-					</p>
-					<p class="text-slate-600 leading-relaxed mb-6">
-						1.2. Настоящая Политика определяет порядок сбора, обработки,
-						накопления, хранения, передачи и защиты персональных данных в
-						компании "MCHJ GPS-AZ" (далее — Оператор) при использовании
-						пользователями веб-ресурса gps24.uz.
-					</p>
-					<p class="text-slate-600 leading-relaxed mb-6">
-						1.3. Целью Политики является обеспечение защиты прав и свобод
-						человека и гражданина при обработке его персональных данных, в том
-						числе защиты прав на неприкосновенность частной жизни, личную и
-						семейную тайну, а также установление ответственности должностных
-						лиц, имеющих доступ к персональным данным, за невыполнение
-						требований норм, регулирующих обработку и защиту персональных
-						данных.
-					</p>
-					<div
-						class="bg-slate-50 p-6 border-l-4 border-brand-primary my-8 not-prose"
-					>
-						<p class="font-bold text-slate-900 mb-2">
-							1.4. Контакты для обращений:
-						</p>
-						<ul class="space-y-2 text-slate-600 text-base">
-							<li>
-								<strong class="text-slate-900">Адрес:</strong> 100115, Узбекистан,
-								Ташкент, Чиланзарский р-н, проспект Бунёдкор 15/1, Oltin Markazi,
-								3 этаж.
-							</li>
-							<li>
-								<strong class="text-slate-900">Телефон:</strong> +998 900398008
-							</li>
-							<li>
-								<strong class="text-slate-900">E-mail:</strong>
-								<a
-									href="mailto:info@gps24.uz"
-									class="text-brand-primary hover:underline">info@gps24.uz</a
-								>
-							</li>
-						</ul>
-					</div>
-					<p class="text-slate-600 leading-relaxed mb-6">
-						1.5. Срок рассмотрения письменных обращений и запросов субъектов
-						персональных данных определяется в соответствии с Законом РУз «Об
-						обращениях физических и юридических лиц» и не превышает 15
-						(пятнадцати) дней со дня поступления, а при необходимости
-						дополнительного изучения — до 30 (тридцати) дней.
-					</p>
-
-					<h2
-						class="text-2xl font-bold text-slate-900 mt-12 mb-8 flex items-center gap-3"
-					>
-						<span class="w-2 h-8 bg-brand-primary inline-block"></span>
-						2. ОСНОВНЫЕ ПОНЯТИЯ И ТЕРМИНЫ
-					</h2>
-					<p class="text-slate-600 leading-relaxed mb-6">
-						В настоящей Политике используются следующие основные понятия,
-						соответствующие ст. 4 Закона:
-					</p>
-					<ul class="space-y-4 mb-6 list-none pl-0">
-						<li class="pl-4 border-l-2 border-slate-200">
-							<strong class="text-slate-900 block mb-1"
-								>Персональные данные (ПДн)</strong
-							>
-							Зафиксированная на электронном, бумажном и (или) ином материальном носителе
-							информация, относящаяся к определенному физическому лицу или дающая
-							возможность его идентификации.
-						</li>
-						<li class="pl-4 border-l-2 border-slate-200">
-							<strong class="text-slate-900 block mb-1"
-								>Субъект персональных данных (Пользователь)</strong
-							>
-							Физическое лицо, к которому относятся персональные данные.
-						</li>
-						<li class="pl-4 border-l-2 border-slate-200">
-							<strong class="text-slate-900 block mb-1">Оператор</strong>
-							ООО "MCHJ GPS-AZ", самостоятельно или совместно с другими лицами осуществляющее
-							обработку персональных данных, а также определяющее цели обработки,
-							состав обрабатываемых данных и действия (операции), совершаемые с ними.
-						</li>
-						<li class="pl-4 border-l-2 border-slate-200">
-							<strong class="text-slate-900 block mb-1">Обработка ПДн</strong>
-							Реализация одного или совокупности действий по сбору, систематизации,
-							хранению, изменению, дополнению, использованию, предоставлению, распространению,
-							передаче, обезличиванию и уничтожению персональных данных.
-						</li>
-						<li class="pl-4 border-l-2 border-slate-200">
-							<strong class="text-slate-900 block mb-1"
-								>База персональных данных</strong
-							>
-							База данных в виде информационной системы, содержащая в своем составе
-							персональные данные.
-						</li>
-						<li class="pl-4 border-l-2 border-slate-200">
-							<strong class="text-slate-900 block mb-1"
-								>Трансграничная передача ПДн</strong
-							>
-							Передача персональных данных на территорию иностранного государства.
-						</li>
-					</ul>
-
-					<h2
-						class="text-2xl font-bold text-slate-900 mt-12 mb-8 flex items-center gap-3"
-					>
-						<span class="w-2 h-8 bg-brand-primary inline-block"></span>
-						3. ПРИНЦИПЫ И ПРАВОВЫЕ ОСНОВАНИЯ ОБРАБОТКИ
-					</h2>
-					<p class="text-slate-600 leading-relaxed mb-4">
-						3.1. Обработка ПДн у Оператора осуществляется на основе следующих
-						принципов (согласно ст. 6-12 Закона):
-					</p>
-					<ul
-						class="list-disc pl-6 space-y-2 mb-6 text-slate-600 marker:text-brand-primary"
-					>
-						<li>
-							Соблюдение конституционных прав и свобод человека и гражданина;
-						</li>
-						<li>Законность целей и способов обработки;</li>
-						<li>Точность и достоверность персональных данных;</li>
-						<li>Конфиденциальность персональных данных;</li>
-						<li>Безопасность персональных данных.</li>
-					</ul>
-					<p class="text-slate-600 leading-relaxed mb-4">
-						3.2. Оператор производит обработку ПДн при наличии хотя бы одного из
-						следующих условий:
-					</p>
-					<ul
-						class="list-disc pl-6 space-y-2 mb-6 text-slate-600 marker:text-brand-primary"
-					>
-						<li>С согласия субъекта ПДн на обработку его данных;</li>
-						<li>
-							Для исполнения договора, стороной которого является субъект ПДн,
-							или для заключения договора по инициативе субъекта;
-						</li>
-						<li>
-							Для осуществления прав и законных интересов Оператора или третьих
-							лиц при условии, что при этом не нарушаются права и свободы
-							субъекта ПДн;
-						</li>
-						<li>
-							В иных случаях, предусмотренных законодательством Республики
-							Узбекистан.
-						</li>
-					</ul>
-
-					<h2
-						class="text-2xl font-bold text-slate-900 mt-12 mb-8 flex items-center gap-3"
-					>
-						<span class="w-2 h-8 bg-brand-primary inline-block"></span>
-						4. КАТЕГОРИИ СУБЪЕКТОВ И ЦЕЛИ ОБРАБОТКИ
-					</h2>
-					<p class="text-slate-600 leading-relaxed mb-6">
-						4.1. Оператор осуществляет обработку персональных данных в
-						конкретных, заранее определенных и законных целях.
-					</p>
-					<div class="grid md:grid-cols-2 gap-8 mb-8">
-						<div class="bg-gray-50 p-6">
-							<h3
-								class="font-bold text-slate-900 mb-4 uppercase text-sm tracking-wider"
-							>
-								Категории данных
-							</h3>
-							<ul class="space-y-2 text-slate-600 text-sm">
-								<li class="flex items-start gap-2">
-									<span class="text-brand-primary">•</span> Фамилия, имя, отчество
-								</li>
-								<li class="flex items-start gap-2">
-									<span class="text-brand-primary">•</span> Контактные телефоны
-								</li>
-								<li class="flex items-start gap-2">
-									<span class="text-brand-primary">•</span> Адреса электронной почты
-									(e-mail)
-								</li>
-								<li class="flex items-start gap-2">
-									<span class="text-brand-primary">•</span> Место работы и должность
-								</li>
-								<li class="flex items-start gap-2">
-									<span class="text-brand-primary">•</span> Технические данные (IP,
-									cookie, geo)
-								</li>
-							</ul>
-						</div>
-						<div class="bg-gray-50 p-6">
-							<h3
-								class="font-bold text-slate-900 mb-4 uppercase text-sm tracking-wider"
-							>
-								Цели обработки
-							</h3>
-							<ul class="space-y-2 text-slate-600 text-sm">
-								<li class="flex items-start gap-2">
-									<span class="text-brand-primary">•</span> Консультационные услуги
-								</li>
-								<li class="flex items-start gap-2">
-									<span class="text-brand-primary">•</span> Обработка заявок с сайта
-								</li>
-								<li class="flex items-start gap-2">
-									<span class="text-brand-primary">•</span> Коммерческие предложения
-									и договоры
-								</li>
-								<li class="flex items-start gap-2">
-									<span class="text-brand-primary">•</span> Обратная связь с пользователем
-								</li>
-								<li class="flex items-start gap-2">
-									<span class="text-brand-primary">•</span> Аналитика и улучшение
-									качества
-								</li>
-							</ul>
-						</div>
-					</div>
-
-					<h2
-						class="text-2xl font-bold text-slate-900 mt-12 mb-8 flex items-center gap-3"
-					>
-						<span class="w-2 h-8 bg-brand-primary inline-block"></span>
-						5. ПОРЯДОК СБОРА, ХРАНЕНИЯ И ПЕРЕДАЧИ ДАННЫХ
-					</h2>
-					<p class="text-slate-600 leading-relaxed mb-6">
-						5.1. <strong class="text-slate-900">Сбор и Локализация:</strong> Сбор
-						ПДн осуществляется путем ввода данных Пользователем на Сайте. В соответствии
-						со ст. 27-1 Закона РУз «О персональных данных», Оператор обеспечивает
-						сбор, систематизацию и хранение персональных данных граждан Республики
-						Узбекистан в базах персональных данных, размещенных на технических средствах,
-						физически находящихся на территории Республики Узбекистан.
-					</p>
-					<p class="text-slate-600 leading-relaxed mb-6">
-						5.2. <strong class="text-slate-900">Хранение:</strong> Хранение ПДн осуществляется
-						в форме, позволяющей определить субъекта ПДн, не дольше, чем этого требуют
-						цели обработки, если срок хранения не установлен законом или договором.
-					</p>
-					<p class="text-slate-600 leading-relaxed mb-6">
-						5.3. <strong class="text-slate-900">Передача третьим лицам:</strong> Оператор
-						вправе поручить обработку ПДн третьему лицу с согласия субъекта ПДн на
-						основании заключаемого с этим лицом договора (поручения оператора). Третьи
-						лица обязаны соблюдать конфиденциальность и обеспечивать безопасность
-						данных.
-					</p>
-					<p class="text-slate-600 leading-relaxed mb-6">
-						5.4. <strong class="text-slate-900">Трансграничная передача:</strong
-						> Трансграничная передача ПДн осуществляется в соответствии со ст. 15
-						Закона. Передача на территорию иностранных государств, обеспечивающих
-						адекватную защиту прав субъектов, допускается.
-					</p>
-
-					<h2
-						class="text-2xl font-bold text-slate-900 mt-12 mb-8 flex items-center gap-3"
-					>
-						<span class="w-2 h-8 bg-brand-primary inline-block"></span>
-						6. ПРАВА СУБЪЕКТА ПЕРСОНАЛЬНЫХ ДАННЫХ
-					</h2>
-					<p class="text-slate-600 leading-relaxed mb-4">
-						В соответствии с Главой 5 Закона, Субъект персональных данных имеет
-						право:
-					</p>
-					<ul
-						class="list-disc pl-6 space-y-2 mb-6 text-slate-600 marker:text-brand-primary"
-					>
-						<li>
-							Знать о наличии у Оператора своих персональных данных и их
-							составе.
-						</li>
-						<li>
-							Получать информацию об условиях предоставления доступа к своим
-							персональным данным.
-						</li>
-						<li>
-							Обращаться к Оператору с требованием об изменении и дополнении
-							своих персональных данных.
-						</li>
-						<li>Требовать уничтожения своих персональных данных.</li>
-						<li>Отозвать согласие на обработку персональных данных.</li>
-						<li>
-							Обжаловать в суде незаконные действия или бездействие Оператора.
-						</li>
-					</ul>
-
-					<h2
-						class="text-2xl font-bold text-slate-900 mt-12 mb-8 flex items-center gap-3"
-					>
-						<span class="w-2 h-8 bg-brand-primary inline-block"></span>
-						7. МЕРЫ ПО ОБЕСПЕЧЕНИЮ БЕЗОПАСНОСТИ
-					</h2>
-					<p class="text-slate-600 leading-relaxed mb-4">
-						Для предотвращения несанкционированного доступа к персональным
-						данным Оператором применяются необходимые правовые, организационные
-						и технические меры (согласно ст. 19 Закона), включая:
-					</p>
-					<ul
-						class="list-disc pl-6 space-y-2 mb-6 text-slate-600 marker:text-brand-primary"
-					>
-						<li>
-							Назначение лица, ответственного за организацию обработки ПДн.
-						</li>
-						<li>Ограничение доступа сотрудников к персональным данным.</li>
-						<li>
-							Использование защищенных протоколов передачи данных (HTTPS/SSL).
-						</li>
-						<li>Обеспечение сохранности носителей информации.</li>
-						<li>
-							Регистрация в Государственном реестре баз персональных данных.
-						</li>
-					</ul>
-
-					<h2
-						class="text-2xl font-bold text-slate-900 mt-12 mb-8 flex items-center gap-3"
-					>
-						<span class="w-2 h-8 bg-brand-primary inline-block"></span>
-						8. ИЗМЕНЕНИЕ И УДАЛЕНИЕ ДАННЫХ
-					</h2>
-					<p class="text-slate-600 leading-relaxed mb-4">
-						8.1. Обработка ПДн прекращается в следующих случаях:
-					</p>
-					<ul
-						class="list-disc pl-6 space-y-2 mb-6 text-slate-600 marker:text-brand-primary"
-					>
-						<li>Достижение целей обработки;</li>
-						<li>
-							Истечение срока действия согласия субъекта или отзыв согласия;
-						</li>
-						<li>Ликвидация юридического лица — Оператора.</li>
-					</ul>
-					<p class="text-slate-600 leading-relaxed mb-6">
-						8.2. Персональные данные подлежат уничтожению в течение трех дней с
-						момента достижения целей обработки или утраты необходимости в их
-						достижении.
-					</p>
-
-					<h2
-						class="text-2xl font-bold text-slate-900 mt-12 mb-8 flex items-center gap-3"
-					>
-						<span class="w-2 h-8 bg-brand-primary inline-block"></span>
-						9. ЗАКЛЮЧИТЕЛЬНЫЕ ПОЛОЖЕНИЯ
-					</h2>
-					<p class="text-slate-600 leading-relaxed mb-4">
-						9.1. Настоящая Политика является общедоступным документом и подлежит
-						размещению на официальном сайте Оператора gps24.uz.
-					</p>
-					<p class="text-slate-600 leading-relaxed mb-4">
-						9.2. Оператор имеет право вносить изменения в настоящую Политику в
-						одностороннем порядке.
-					</p>
-
-					<div class="mt-12 bg-slate-900 text-white p-8 not-prose">
-						<p class="font-bold text-lg mb-4 uppercase tracking-wider">
-							Оператор
-						</p>
-						<p class="text-xl font-bold mb-2">ООО "MCHJ GPS-AZ"</p>
-						<p class="text-slate-400 mb-1">
-							100115, Узбекистан, Ташкент, Чиланзарский р-н, пр. Бунёдкор 15/1,
-							Oltin Markazi, 3 этаж
-						</p>
-						<div class="flex flex-col md:flex-row gap-4 mt-6">
-							<a
-								href="mailto:info@gps24.uz"
-								class="text-brand-primary font-bold hover:text-white transition"
-								>info@gps24.uz</a
-							>
-							<a
-								href="tel:+998900398008"
-								class="text-white font-bold hover:text-brand-primary transition"
-								>+998 90 039 80 08</a
-							>
-						</div>
-					</div>
+	</section>
+	<section class="py-14 lg:py-20 bg-white">
+		<div class="container mx-auto px-5 sm:px-6 max-w-4xl space-y-10">
+			{doc.sections.map((s) => (
+				<div>
+					<h2 class="font-serif font-bold text-xl lg:text-2xl text-brand-dark mb-4">{s.h}</h2>
+					{s.p.map((p) => <p class="text-lg text-slate-600 leading-relaxed mb-3">{p}</p>)}
 				</div>
+			))}
+			<div class="rounded-[24px] bg-brand-gray p-7">
+				<h2 class="font-serif font-bold text-xl text-brand-dark mb-4">{doc.contacts}</h2>
+				<p class="text-slate-700 font-semibold mb-1">{LEGAL_NAME}</p>
+				<p class="text-slate-600 mb-1">{uz ? ADDRESS.uz : ADDRESS.ru}</p>
+				<p class="text-slate-600"><a href={`tel:${MAIN_PHONE.e164}`} class="text-brand-primary no-underline">{MAIN_PHONE.display}</a> · <a href={`mailto:${SALES_EMAIL}`} class="text-brand-primary no-underline">{SALES_EMAIL}</a></p>
 			</div>
 		</div>
-	</div>
+	</section>
 </Layout>

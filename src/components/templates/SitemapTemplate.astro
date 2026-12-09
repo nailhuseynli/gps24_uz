@@ -1,168 +1,58 @@
 ---
+// Карта сайта: собирается из таблицы адресов, поэтому новые страницы
+// попадают сюда сами.
+import { ArrowUpRight } from "lucide-astro";
 import Layout from "../../layouts/Layout.astro";
-import Breadcrumbs from "../../components/Breadcrumbs.astro";
-import {
-	ChevronRight,
-	LayoutGrid,
-	Truck,
-	Users,
-	Briefcase,
-	ShieldCheck,
-	PanelLeft,
-	Satellite,
-	Factory,
-	Wrench,
-	Cpu,
-	Package,
-	BookOpen,
-} from "lucide-astro";
-import { sitemapContent } from "../../i18n/content/sitemap";
-import { getRelativeLocaleUrl } from "astro:i18n";
+import Breadcrumbs from "../Breadcrumbs.astro";
 import type { Locale, PageKey } from "../../i18n/types";
 import { defaultLocale } from "../../i18n/types";
 import { getRelativePath } from "../../i18n/slugs";
-import { SHORT_NUMBER, SHORT_NUMBER_HREF } from "../../config/contacts";
+import { getPageLabel } from "../../i18n/ui";
 
 interface Props {
-	pageKey?: any;
 	lang?: Locale;
+	pageKey?: PageKey;
 }
 
 const { lang = defaultLocale } = Astro.props;
-const content = sitemapContent[lang];
-const pageKey: PageKey = "sitemap";
-
-const iconsMap: Record<string, any> = {
-	LayoutGrid,
-	Truck,
-	Users,
-	Briefcase,
-	ShieldCheck,
-	Satellite,
-	Factory,
-	Wrench,
-	Cpu,
-	Package,
-	BookOpen,
-};
+const uz = lang === "uz";
+const groups: { title: string; keys: PageKey[] }[] = [
+	{ title: uz ? "Yechimlar" : "Решения", keys: ["gps_monitoring", "fuel_control", "video_monitoring"] },
+	{ title: uz ? "Bo'limlar" : "Разделы", keys: ["services_hub", "industries_hub", "equipment_hub"] },
+	{ title: "GPS24", keys: ["home", "about", "contacts", "privacy"] },
+];
+const title = uz ? "Sayt xaritasi" : "Карта сайта";
 ---
 
 <Layout
-	title={`${content.seo.title} | GPS24.UZ`}
-	description={content.seo.description}
-	pageKey={pageKey}
+	title={`${title} | GPS24.UZ`}
+	description={uz ? "GPS24.UZ saytining barcha sahifalari." : "Все страницы сайта GPS24.UZ."}
+	pageKey="sitemap"
 	lang={lang}
 >
-	{/* Page Header */}
-	<section class="pt-32 pb-12 bg-slate-50 border-b border-slate-200">
-		<div class="container mx-auto px-6 text-center">
-			<h1
-				class="text-3xl md:text-5xl font-bold text-slate-900 mb-6 font-sans tracking-tight uppercase"
-			>
-				{content.hero.title}
-			</h1>
-			<p
-				class="text-slate-500 max-w-2xl mx-auto font-light leading-relaxed text-lg"
-			>
-				{content.hero.description}
-			</p>
-			<div class="mt-8 flex justify-center">
-				<Breadcrumbs pageKey={pageKey} lang={lang} />
-			</div>
+	<section class="pt-32 pb-12 bg-brand-gray">
+		<div class="container mx-auto px-5 sm:px-6">
+			<Breadcrumbs pageKey="sitemap" lang={lang} class="mb-6" />
+			<h1 class="font-serif font-black text-[34px] sm:text-5xl tracking-[-0.03em] text-brand-dark">{title}</h1>
 		</div>
 	</section>
-
-	{/* Sitemap Grid */}
-	<section class="py-20 bg-white">
-		<div class="container mx-auto px-6">
-			<div class="grid md:grid-cols-2 lg:grid-cols-3 gap-12">
-				{
-					content.sections.map((section: any) => {
-						const Icon = iconsMap[section.icon] || LayoutGrid;
-						return (
-							<div class="group">
-								<div class="flex items-center gap-4 mb-8">
-									<div class="w-12 h-12 bg-slate-50 flex items-center justify-center text-brand-primary group-hover:bg-brand-primary group-hover:text-white transition-all duration-300 shadow-sm border border-slate-100">
-										<Icon class="w-6 h-6" />
-									</div>
-									<h2 class="text-xl font-bold text-slate-900 tracking-tight">
-										{section.title}
-									</h2>
-								</div>
-
-								<ul class="space-y-4">
-									{section.links.map((link: any) => {
-										let href = getRelativePath(link.pageKey as PageKey, lang);
-										// Specific exception for missing generic paths with pageKey
-										if (!href || link.pageKey === "home") {
-											href = getRelativeLocaleUrl(lang, "/");
-										}
-
-										return (
-											<li>
-												<a
-													href={href}
-													class="inline-flex items-center gap-2 text-slate-500 hover:text-brand-primary transition-all duration-200 group/link no-underline"
-												>
-													<span class="w-1.5 h-1.5 bg-slate-200 group-hover/link:bg-brand-primary transition-colors" />
-													<span class="text-sm font-medium">{link.label}</span>
-													<ChevronRight class="w-3.5 h-3.5 opacity-0 group-hover/link:opacity-100 group-hover/link:translate-x-1 transition-all" />
-												</a>
-											</li>
-										);
-									})}
-								</ul>
-							</div>
-						);
-					})
-				}
-			</div>
-		</div>
-	</section>
-
-	{/* Quick Search CTA */}
-	<section class="py-20 bg-[#008744]">
-		<div class="container mx-auto px-6">
-			<div class="max-w-4xl mx-auto text-center">
-				<div
-					class="inline-flex items-center justify-center w-16 h-16 bg-white/10 rounded-2xl mb-8"
-				>
-					<PanelLeft class="w-8 h-8 text-brand-primary" />
+	<section class="py-16 lg:py-20 bg-white">
+		<div class="container mx-auto px-5 sm:px-6 grid grid-cols-1 md:grid-cols-3 gap-10">
+			{groups.map((g) => (
+				<div>
+					<h2 class="text-[13px] font-extrabold uppercase tracking-[0.14em] text-brand-primary mb-5">{g.title}</h2>
+					<ul class="space-y-2 list-none p-0">
+						{g.keys.map((k) => (
+							<li>
+								<a href={getRelativePath(k, lang)} class="group flex items-center justify-between gap-3 rounded-2xl border border-brand-border px-5 py-4 font-bold text-brand-dark hover:border-brand-primary no-underline transition-colors">
+									{getPageLabel(k, lang)}
+									<ArrowUpRight class="w-4 h-4 text-brand-muted group-hover:text-brand-primary" />
+								</a>
+							</li>
+						))}
+					</ul>
 				</div>
-				<h2 class="text-3xl md:text-4xl font-bold text-white mb-6">
-					{content.cta.title}
-				</h2>
-				<p class="text-white/80 text-lg mb-10 max-w-2xl mx-auto">
-					{content.cta.description}
-				</p>
-				<div class="flex flex-wrap justify-center gap-4">
-					<a
-						href={getRelativePath("contacts", lang)}
-						class="bg-white text-[#008744] px-10 py-4 font-bold uppercase tracking-widest text-xs hover:bg-slate-50 transition-all no-underline shadow-xl"
-					>
-						{content.cta.buttonText}
-					</a>
-					<a
-						href={SHORT_NUMBER_HREF}
-						class="inline-flex items-center gap-3 bg-transparent border border-white/30 text-white px-8 py-3 font-bold uppercase tracking-widest text-xs hover:bg-white/10 transition-all no-underline"
-					>
-						{content.cta.phoneCall}
-						<span
-							class="text-2xl font-extrabold tracking-tight normal-case leading-none"
-						>
-							{SHORT_NUMBER}
-						</span>
-					</a>
-				</div>
-			</div>
+			))}
 		</div>
 	</section>
-	<style>
-		/* Premium accents */
-		.container {
-			position: relative;
-		}
-
-		/* Animation scale up on hover etc can be added here if needed */
-	</style>
 </Layout>

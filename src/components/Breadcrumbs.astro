@@ -10,9 +10,15 @@ interface Props {
     lang: Locale;
     /** Override the last breadcrumb label (useful for dynamic pages) */
     currentLabel?: string;
+    /** Светлый текст для тёмного первого экрана. */
+    dark?: boolean;
+    class?: string;
 }
 
-const { pageKey, lang, currentLabel } = Astro.props;
+const { pageKey, lang, currentLabel, dark = false, class: className = "max-w-7xl mx-auto px-6 py-3" } = Astro.props;
+const tone = dark
+    ? { list: "text-slate-400", sep: "text-slate-600", link: "hover:text-white", current: "text-slate-200 font-medium" }
+    : { list: "text-slate-500", sep: "text-slate-400", link: "hover:text-brand-primary", current: "text-slate-800 font-medium" };
 
 // Собираем label-маппинг для getBreadcrumbs
 const labels: Record<string, string> = {
@@ -50,23 +56,23 @@ const jsonLd = {
     crumbs.length > 1 && (
         <nav
             aria-label="breadcrumb"
-            class="w-full max-w-7xl mx-auto px-6 py-3 text-sm"
+            class={`w-full text-sm ${className}`}
         >
-            <ol class="flex items-center flex-wrap gap-1 text-slate-500">
+            <ol class={`flex items-center flex-wrap gap-1 list-none p-0 m-0 ${tone.list}`}>
                 {crumbs.map((crumb, i) => (
                     <li class="flex items-center gap-1">
                         {i > 0 && (
-                            <ChevronRight class="w-3.5 h-3.5 text-slate-400 flex-shrink-0" />
+                            <ChevronRight class={`w-3.5 h-3.5 flex-shrink-0 ${tone.sep}`} />
                         )}
                         {i < crumbs.length - 1 ? (
                             <a
                                 href={crumb.href}
-                                class="hover:text-[#008744] transition-colors no-underline"
+                                class={`${tone.link} transition-colors no-underline`}
                             >
                                 {crumb.label}
                             </a>
                         ) : (
-                            <span class="text-slate-800 font-medium">
+                            <span class={tone.current}>
                                 {crumb.label}
                             </span>
                         )}

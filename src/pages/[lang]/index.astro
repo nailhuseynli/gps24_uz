@@ -13,4 +13,4 @@ export function getStaticPaths() {
 const { lang } = Astro.params;
 ---
 
-<HomeTemplate lang={lang as Locale} />
+<HomeTemplate lang={lang as Locale} pageKey="home" />

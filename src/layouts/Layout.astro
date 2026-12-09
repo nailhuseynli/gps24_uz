@@ -57,6 +57,8 @@ const canonicalUrl = new URL(Astro.url.pathname, Astro.site).href;
 // meta задавать нельзя: frame-ancestors он не поддерживает, а запрет скриптов
 // здесь сломал бы страницу ещё до того, как прокси успеет что-то добавить.
 
+const gaId = import.meta.env.PUBLIC_GA_ID as string | undefined;
+
 // Картинка для соцсетей: своя у страницы либо языковая общая (src/config/og.ts)
 const ogImageUrl = getOgImageUrl(
 	lang,
@@ -124,7 +126,6 @@ const ogImageUrl = getOgImageUrl(
 
 		<!-- Twitter -->
 		<meta name="twitter:card" content="summary_large_image" />
-		<meta name="twitter:site" content="@gps24uz" />
 		<meta name="twitter:url" content={canonicalUrl} />
 		<meta name="twitter:title" content={pageTitle} />
 		<meta name="twitter:description" content={description} />
@@ -152,35 +153,31 @@ const ogImageUrl = getOgImageUrl(
 				"logo": "https://gps24.uz/images/logo-600.png",
 				"contactPoint": {
 					"@type": "ContactPoint",
-					"telephone": "+998900398008",
+					"telephone": "+998940633333",
 					"contactType": "customer service",
 					"areaServed": "UZ",
-					"availableLanguage": ["Russian", "Uzbek", "English"]
-				},
-				"sameAs": [
-					"https://www.facebook.com/Gogpsuzbekistan",
-					"https://www.instagram.com/gps24.uz/",
-					"https://x.com/gps24uz"
-				]
+					"availableLanguage": ["Russian", "Uzbek"]
+				}
 			}
 		</script>
 		<slot name="head" />
 
-		<!-- Google Analytics (Partytown) -->
-		<script type="text/partytown">
-			window.dataLayer = window.dataLayer || [];
-			function gtag() {
-				dataLayer.push(arguments);
-			}
-			gtag("js", new Date());
-			gtag("config", "G-JY3NFE8NM9");
-		</script>
-		<script
-			type="text/partytown"
-			async
-			src="https://www.googletagmanager.com/gtag/js?id=G-JY3NFE8NM9"></script>
-
-		<!-- GA Event Tracking (main thread proxy for Partytown) -->
+		{/* Google Analytics: включается переменной PUBLIC_GA_ID при сборке.
+		    Пока у GPS24 нет своего счётчика, скрипты не подключаются. */}
+		{gaId && (
+			<>
+				<script is:inline type="text/partytown" define:vars={{ gaId }}>
+					window.dataLayer = window.dataLayer || [];
+					function gtag() {
+						dataLayer.push(arguments);
+					}
+					gtag("js", new Date());
+					gtag("config", gaId);
+				</script>
+				<script is:inline type="text/partytown" async src={`https://www.googletagmanager.com/gtag/js?id=${gaId}`}></script>
+			</>
+		)}
+		{gaId && (
 		<script is:inline>
 			window.dataLayer = window.dataLayer || [];
 			window.gtag = function () {
@@ -207,6 +204,7 @@ const ogImageUrl = getOgImageUrl(
 				}
 			});
 		</script>
+		)}
 	</head>
 	<body
 		class="bg-brand-gray text-slate-900 antialiased font-sans flex flex-col min-h-screen"

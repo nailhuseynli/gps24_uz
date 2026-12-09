@@ -1,22 +1,21 @@
 ---
+// Главная GPS24. Тексты — src/i18n/content/home.ts.
+import { ArrowRight, ArrowUpRight, Check } from "lucide-astro";
 import Layout from "../../layouts/Layout.astro";
-import DirectionsGrid from "../../components/blocks/DirectionsGrid.astro";
-import QuoteCTA from "../../components/blocks/QuoteCTA.astro";
-import SystemInfo from "../../components/blocks/SystemInfo.astro";
-import Partners from "../../components/blocks/Partners.astro";
-import FAQ from "../../components/blocks/FAQ.astro";
-import StatsPlaque from "../../components/blocks/StatsPlaque.astro";
+import QuoteCTA from "../blocks/QuoteCTA.astro";
+import FAQ from "../blocks/FAQ.astro";
+import Icon from "../landing/Icon.astro";
 import type { Locale, PageKey } from "../../i18n/types";
 import { defaultLocale } from "../../i18n/types";
-import { homeContent } from "../../i18n/content/home";
-import { t, getPageLabel } from "../../i18n/ui";
-import { ArrowRight } from "lucide-astro";
+import { getHomeContent } from "../../i18n/content/home";
+import { getPageLabel } from "../../i18n/ui";
 import { getRelativePath } from "../../i18n/slugs";
-import RecentPosts from "../../components/blocks/RecentPosts.astro";
-import { blogPostsContent } from "../../i18n/content/blog_posts";
-
-// Обложки статей — общая карта на весь сайт: src/config/blogImages.ts
-import { getBlogImage } from "../../config/blogImages";
+import {
+	ADDRESS,
+	MAIN_PHONE,
+	SALES_EMAIL,
+	SUPPORT_PHONES,
+} from "../../config/contacts";
 
 interface Props {
 	pageKey?: PageKey;
@@ -24,17 +23,14 @@ interface Props {
 }
 
 const { lang = defaultLocale } = Astro.props;
-const content = homeContent[lang];
-
-const benefits = content.benefits;
+const content = getHomeContent(lang);
 
 // Карточка «живого» объекта на первом экране: демонстрационные данные,
 // показывают, как выглядит мониторинг. Текст — на языке страницы.
 const live =
 	lang === "uz"
 		? {
-				tag: "Oʻzbekiston boʻylab 24/7 onlayn-monitoring",
-				title: "№ 1042 obyekt · harakatda",
+								title: "№ 1042 obyekt · harakatda",
 				vehicle: "KamAZ · 01 A 777 AA",
 				speed: "68 km/soat",
 				from: "TOSHKENT",
@@ -51,8 +47,7 @@ const live =
 				],
 			}
 		: {
-				tag: "Онлайн-мониторинг 24/7 по всему Узбекистану",
-				title: "Объект № 1042 · в движении",
+								title: "Объект № 1042 · в движении",
 				vehicle: "KamAZ · 01 A 777 AA",
 				speed: "68 км/ч",
 				from: "ТАШКЕНТ",
@@ -71,80 +66,27 @@ const live =
 // Лента событий прокручивается по кругу: первый элемент повторён в конце.
 const liveEvents = [...live.events, live.events[0]!];
 
-// Бегущая строка отраслей под первым экраном — ссылки на отраслевые страницы.
-const marqueeKeys: PageKey[] = [
-	"industries_trucking",
-	"industries_civil_construction",
-	"industries_public_transport",
-	"industries_taxi_rent",
-	"industries_logistics",
-	"industries_cold_chain",
-	"industries_machinery_service",
-	"industries_warehouse",
-];
-const marquee = marqueeKeys.map((key) => ({
-	label: getPageLabel(key, lang),
-	href: getRelativePath(key, lang),
-}));
+// Бегущая строка отраслей под первым экраном — ссылки на разделы страницы отраслей.
+const industriesPath = getRelativePath("industries_hub", lang);
+const marquee = content.industries.items.map((i) => ({ label: i.label, href: `${industriesPath}#${i.id}` }));
 const routePath = "M24 170 C 120 60, 210 230, 320 110 S 470 40, 540 130";
-const faqItems = content.faq;
-
-// Prepare Blog Posts
-// Три свежие статьи. Сортируем по isoDate: порядок объявления в файле
-// контента к дате не привязан, и на главной годами висели одни и те же
-// статьи, пока новые уходили в конец списка.
-const langBlogPosts = blogPostsContent[lang] || blogPostsContent.ru;
-const latestPosts = Object.entries(langBlogPosts)
-	.sort(
-		([, a]: [string, any], [, b]: [string, any]) =>
-			new Date(b.isoDate).getTime() - new Date(a.isoDate).getTime(),
-	)
-	.slice(0, 3)
-	.map(([key, post]: [string, any]) => ({
-		title: post.title,
-		date: post.date,
-		image: getBlogImage(post.imgKey),
-		link: getRelativePath(key as any, lang),
-	}));
 
 const schemaLocalBusiness = {
 	"@context": "https://schema.org",
 	"@type": "LocalBusiness",
 	"@id": "https://gps24.uz/#localbusiness",
 	name: "GPS24.UZ",
+	url: "https://gps24.uz/",
 	image: "https://gps24.uz/images/logo-600.png",
 	logo: "https://gps24.uz/images/logo-600.png",
 	parentOrganization: { "@id": "https://gps24.uz/#organization" },
-	// Основной телефон бизнеса — единый с карточкой контактов (отдел продаж).
-	// Поддержка вынесена отдельным contactPoint, чтобы у сущности был один
-	// главный номер, а роли номеров были явными.
-	telephone: "+998940633333",
+	telephone: MAIN_PHONE.e164,
 	contactPoint: [
-		{
-			"@type": "ContactPoint",
-			telephone: "+998940633333",
-			contactType: "sales",
-			areaServed: "UZ",
-			availableLanguage: ["Russian", "Uzbek", "English"],
-		},
-		{
-			"@type": "ContactPoint",
-			telephone: "+998900398008",
-			contactType: "customer support",
-			areaServed: "UZ",
-			availableLanguage: ["Russian", "Uzbek", "English"],
-		},
+		{ "@type": "ContactPoint", telephone: MAIN_PHONE.e164, contactType: "sales", areaServed: "UZ", availableLanguage: ["Russian", "Uzbek"] },
+		...SUPPORT_PHONES.map((p) => ({ "@type": "ContactPoint", telephone: p.e164, contactType: "customer support", areaServed: "UZ", availableLanguage: ["Russian", "Uzbek"] })),
 	],
-	email: "info@gps24.uz",
-	address: {
-		"@type": "PostalAddress",
-		streetAddress: "проспект Бунёдкор 15/1, Oltin Markazi, 3 этаж",
-		addressLocality: "Ташкент",
-		addressRegion: "Чиланзарский р-н",
-		postalCode: "100115",
-		addressCountry: "UZ",
-	},
-	url: "https://gps24.uz",
+	email: SALES_EMAIL,
+	address: { "@type": "PostalAddress", streetAddress: ADDRESS.street, addressLocality: ADDRESS.city, addressCountry: ADDRESS.country },
 	openingHoursSpecification: {
 		"@type": "OpeningHoursSpecification",
 		dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
@@ -154,18 +96,8 @@ const schemaLocalBusiness = {
 };
 ---
 
-<Layout
-	title={content.meta.title}
-	description={content.meta.description}
-	transparentHeader={true}
-	pageKey="home"
-	lang={lang}
->
-	<script
-		type="application/ld+json"
-		set:html={JSON.stringify(schemaLocalBusiness)}
-		is:inline
-	/>
+<Layout title={content.meta.title} description={content.meta.description} transparentHeader={true} lang={lang} pageKey="home">
+	<script type="application/ld+json" set:html={JSON.stringify(schemaLocalBusiness)} is:inline />
 
 	<section
 		id="top"
@@ -181,7 +113,7 @@ const schemaLocalBusiness = {
 					<span
 						class="w-2.5 h-2.5 rounded-full bg-brand-mint animate-pulse-dot"
 						aria-hidden="true"></span>
-					{live.tag}
+					{content.hero.tag}
 				</div>
 				<h1
 					class="font-serif font-black text-[40px] sm:text-5xl lg:text-[64px] leading-[1.02] tracking-[-0.03em] text-white mb-6"
@@ -195,32 +127,24 @@ const schemaLocalBusiness = {
 				</p>
 				<div class="flex flex-wrap gap-3.5 mb-11">
 					<a
-						href="#contact"
+						href="#quote"
 						class="inline-flex items-center gap-2.5 bg-brand-primary text-brand-dark font-extrabold text-base px-7 py-4 rounded-full hover:bg-brand-accent/85 hover:-translate-y-0.5 transition-all no-underline"
 						>{content.hero.cta}<ArrowRight class="w-[18px] h-[18px]" /></a
 					>
 					<a
-						href={getRelativePath("features", lang)}
+						href={getRelativePath("gps_monitoring", lang)}
 						class="inline-flex items-center gap-2.5 border border-white/25 text-white font-bold text-base px-6 py-4 rounded-full hover:bg-white/10 transition-all no-underline"
-						>{content.hero.features}</a
+						>{content.hero.secondary}</a
 					>
 				</div>
-				<div class="flex flex-wrap gap-x-9 gap-y-5">
-					{
-						benefits.map((item: any) => (
-							<div class="min-w-[120px]">
-								<div class="font-serif font-bold text-3xl lg:text-[34px] text-brand-primary tracking-[-0.02em]">
-									−{item.value}%
-								</div>
-								<div class="text-sm text-slate-400 leading-snug mt-1">
-									{item.label} {item.sublabel}
-								</div>
-							</div>
-						))
-					}
-				</div>
+				<ul class="flex flex-wrap gap-2.5 list-none p-0 m-0">
+					{content.hero.points.map((p) => (
+						<li class="inline-flex items-center gap-2 rounded-full bg-white/5 border border-white/10 px-3.5 py-2 text-sm font-semibold text-slate-200">
+							<Check class="w-4 h-4 text-brand-mint" aria-hidden="true" />{p}
+						</li>
+					))}
+				</ul>
 			</div>
-
 			<!-- Живая карточка объекта -->
 			<div class="lg:col-span-6 min-w-0 animate-rise [animation-delay:200ms]">
 				<div
@@ -349,37 +273,100 @@ const schemaLocalBusiness = {
 		</div>
 	</section>
 
-	<StatsPlaque lang={lang} />
 
-	<div>
-		<DirectionsGrid lang={lang} />
-		<SystemInfo lang={lang} />
-		<RecentPosts
-			title={t("home.blog_title", lang)}
-			posts={latestPosts}
-			blogLink={getRelativePath("blog", lang)}
-			moreLabel={t("home.blog_more", lang)}
-			readMoreLabel={t("home.blog_read", lang)}
-		/>
-		<Partners lang={lang} />
-	</div>
+	<!-- Решения -->
+	<section class="py-20 lg:py-28 bg-brand-gray">
+		<div class="container mx-auto px-5 sm:px-6">
+			<div class="max-w-3xl mb-12 lg:mb-14">
+				<div class="text-[13px] font-extrabold uppercase tracking-[0.14em] text-brand-primary mb-4">{content.solutions.eyebrow}</div>
+				<h2 class="font-serif font-bold text-[28px] sm:text-[34px] lg:text-[42px] leading-[1.1] tracking-[-0.02em] text-brand-dark">{content.solutions.title}</h2>
+			</div>
+			<div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+				{content.solutions.items.map((s, i) => (
+					<a
+						href={getRelativePath(s.key, lang)}
+						class={`group relative rounded-[28px] p-8 lg:p-10 no-underline overflow-hidden transition-all hover:-translate-y-1 ${i === 0 ? "bg-brand-dark text-white md:row-span-2 md:flex md:flex-col md:justify-end md:min-h-[420px]" : "bg-white border border-brand-border hover:border-brand-primary/50"}`}
+					>
+						{i === 0 && (
+							<svg viewBox="0 0 400 220" class="absolute inset-x-0 top-0 w-full opacity-70" aria-hidden="true">
+								<path d="M20 180 C 90 90, 160 200, 230 110 S 340 30, 390 70" fill="none" stroke="#3ddc97" stroke-width="3" stroke-linecap="round" class="route-draw" />
+								<circle cx="390" cy="70" r="8" fill="#ff6a00" />
+								<circle cx="390" cy="70" r="20" fill="#ff6a00" fill-opacity="0.2" class="animate-pulse-dot" />
+							</svg>
+						)}
+						<div class="relative">
+							<div class="flex items-start justify-between gap-4 mb-4">
+								<h3 class={`font-serif font-bold text-2xl lg:text-[28px] ${i === 0 ? "text-white" : "text-brand-dark"}`}>{getPageLabel(s.key, lang)}</h3>
+								<span class={`w-11 h-11 rounded-full grid place-items-center shrink-0 transition-colors ${i === 0 ? "bg-brand-primary text-brand-dark" : "bg-brand-gray text-brand-dark group-hover:bg-brand-primary"}`}><ArrowUpRight class="w-5 h-5" /></span>
+							</div>
+							<p class={`text-lg leading-relaxed max-w-md ${i === 0 ? "text-slate-400" : "text-brand-muted"}`}>{s.text}</p>
+						</div>
+					</a>
+				))}
+			</div>
+		</div>
+	</section>
 
-	<FAQ
-		title={content.faqTitle ||
-			(lang === "uz"
-				? "Ko'p so'raladigan savollar"
-				: lang === "en"
-					? "Frequently Asked Questions"
-					: "Популярные вопросы")}
-		items={faqItems}
-	/>
+	<!-- Что меняется -->
+	<section class="py-20 lg:py-28 bg-white">
+		<div class="container mx-auto px-5 sm:px-6">
+			<div class="max-w-3xl mb-12 lg:mb-14">
+				<div class="text-[13px] font-extrabold uppercase tracking-[0.14em] text-brand-primary mb-4">{content.gains.eyebrow}</div>
+				<h2 class="font-serif font-bold text-[28px] sm:text-[34px] lg:text-[42px] leading-[1.1] tracking-[-0.02em] text-brand-dark">{content.gains.title}</h2>
+			</div>
+			<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+				{content.gains.items.map((g) => (
+					<div class="group rounded-[24px] bg-brand-gray p-7 hover:bg-brand-dark transition-colors">
+						<div class="w-12 h-12 rounded-2xl bg-brand-dark text-brand-primary grid place-items-center mb-6 group-hover:bg-brand-primary group-hover:text-brand-dark transition-colors"><Icon name={g.icon} /></div>
+						<h3 class="font-serif font-bold text-lg text-brand-dark mb-3 group-hover:text-white transition-colors">{g.title}</h3>
+						<p class="text-brand-muted leading-relaxed group-hover:text-slate-400 transition-colors">{g.text}</p>
+					</div>
+				))}
+			</div>
+		</div>
+	</section>
 
-	{/* Final CTA - Text (30%), Form (70%) */}
-	<QuoteCTA
-		lang={lang}
-		label={content.contactSection.tag}
-		title={content.contactSection.title}
-		titleHtml
-		desc={content.contactSection.desc}
-	/>
+	<!-- Отрасли -->
+	<section class="py-20 lg:py-28 bg-brand-dark text-brand-gray">
+		<div class="container mx-auto px-5 sm:px-6">
+			<div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-6 mb-12">
+				<div>
+					<div class="text-[13px] font-extrabold uppercase tracking-[0.14em] text-brand-primary mb-4">{content.industries.eyebrow}</div>
+					<h2 class="font-serif font-bold text-[28px] sm:text-[34px] lg:text-[42px] leading-[1.1] tracking-[-0.02em] text-white">{content.industries.title}</h2>
+				</div>
+				<a href={industriesPath} class="inline-flex items-center gap-2 font-bold text-white hover:text-brand-primary no-underline shrink-0">{content.industries.more}<ArrowRight class="w-4 h-4" /></a>
+			</div>
+			<div class="grid grid-cols-2 lg:grid-cols-3 gap-4">
+				{content.industries.items.map((it) => (
+					<a href={`${industriesPath}#${it.id}`} class="group flex items-center gap-4 rounded-[22px] border border-white/10 bg-white/[0.03] p-5 lg:p-6 no-underline hover:border-brand-primary hover:bg-white/[0.06] transition-colors">
+						<span class="w-12 h-12 rounded-2xl bg-brand-primary/15 text-brand-primary grid place-items-center shrink-0 group-hover:bg-brand-primary group-hover:text-brand-dark transition-colors"><Icon name={it.icon} /></span>
+						<span class="font-bold text-white text-[15px] lg:text-base leading-snug">{it.label}</span>
+					</a>
+				))}
+			</div>
+		</div>
+	</section>
+
+	<!-- Подключение -->
+	<section class="py-20 lg:py-28 bg-brand-gray">
+		<div class="container mx-auto px-5 sm:px-6">
+			<div class="max-w-3xl mb-12 lg:mb-14">
+				<div class="text-[13px] font-extrabold uppercase tracking-[0.14em] text-brand-primary mb-4">{content.steps.eyebrow}</div>
+				<h2 class="font-serif font-bold text-[28px] sm:text-[34px] lg:text-[42px] leading-[1.1] tracking-[-0.02em] text-brand-dark">{content.steps.title}</h2>
+			</div>
+			<ol class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 list-none p-0 m-0">
+				{content.steps.items.map((step, i) => (
+					<li class="rounded-[24px] bg-white border border-brand-border p-7">
+						<div class="font-serif font-black text-[56px] leading-none text-brand-primary mb-6">{String(i + 1).padStart(2, "0")}</div>
+						<h3 class="font-serif font-bold text-lg text-brand-dark mb-3">{step.title}</h3>
+						<p class="text-brand-muted leading-relaxed">{step.text}</p>
+					</li>
+				))}
+			</ol>
+		</div>
+	</section>
+
+	<FAQ lang={lang} title={content.faq.title} items={content.faq.items} />
+
+	<QuoteCTA lang={lang} label={content.cta.tag} title={content.cta.title} desc={content.cta.desc} />
 </Layout>

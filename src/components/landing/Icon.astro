@@ -1,0 +1,31 @@
+---
+// Сопоставление имён из контента (IconName) с иконками lucide-astro.
+import {
+	Archive, Bell, Bus, Car, ChartLine, Construction, Cpu, CreditCard,
+	Droplet, Eye, FileChartColumn, Fuel, Gauge, Handshake, Headset, Hexagon,
+	Lock, Map, Package, Route, Settings, ShieldCheck, Smartphone, Store,
+	Target, Thermometer, TriangleAlert, Truck, Users, Video, Wheat, Wrench,
+} from "lucide-astro";
+import type { IconName } from "../../i18n/content/landing-types";
+
+interface Props {
+	name: IconName;
+	class?: string;
+}
+
+const icons: Record<IconName, any> = {
+	map: Map, route: Route, geofence: Hexagon, gauge: Gauge, bell: Bell,
+	report: FileChartColumn, phone: Smartphone, fuel: Fuel, droplet: Droplet,
+	alert: TriangleAlert, chart: ChartLine, card: CreditCard, cpu: Cpu,
+	video: Video, archive: Archive, eye: Eye, shield: ShieldCheck,
+	package: Package, bus: Bus, truck: Truck, crane: Construction, car: Car,
+	store: Store, wheat: Wheat, wrench: Wrench, settings: Settings,
+	headset: Headset, thermometer: Thermometer, lock: Lock, users: Users,
+	target: Target, handshake: Handshake,
+};
+
+const { name, class: className = "w-6 h-6" } = Astro.props;
+const Cmp = icons[name] ?? Map;
+---
+
+<Cmp class={className} aria-hidden="true" />

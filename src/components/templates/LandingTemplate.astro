@@ -1,0 +1,234 @@
+---
+// Общий шаблон страниц решений и разделов GPS24.
+// Контент — src/i18n/content/{solutions,sections}.ts, схема — landing-types.ts.
+import { Image } from "astro:assets";
+import { ArrowRight, Check } from "lucide-astro";
+import Layout from "../../layouts/Layout.astro";
+import Breadcrumbs from "../Breadcrumbs.astro";
+import FAQ from "../blocks/FAQ.astro";
+import QuoteCTA from "../blocks/QuoteCTA.astro";
+import Icon from "../landing/Icon.astro";
+import Visual from "../landing/Visual.astro";
+import type { Locale } from "../../i18n/types";
+import { getAbsoluteUrl, getRelativePath } from "../../i18n/slugs";
+import { landingPages, type LandingPageKey } from "../../i18n/content/landing";
+import { pick, type Tone } from "../../i18n/content/landing-types";
+import fmc920 from "../../assets/images/fmc920-side.png";
+import fmb140 from "../../assets/images/fmb140-side.png";
+import fmc130 from "../../assets/images/fmc130-side.png";
+import gv50 from "../../assets/images/queclink-gv50.png";
+
+interface Props {
+	lang: Locale;
+	pageKey: LandingPageKey;
+}
+
+const { lang, pageKey } = Astro.props;
+const content = pick(landingPages[pageKey], lang);
+const { hero, blocks, faq, cta, meta } = content;
+const deviceImages = { fmc920, fmb140, fmc130, gv50 };
+const heroVisual =
+	pageKey === "fuel_control" ? "fuel" : pageKey === "video_monitoring" ? "video" : "dashboard";
+
+const toneClass: Record<Tone, string> = {
+	light: "bg-white",
+	gray: "bg-brand-gray",
+	dark: "bg-brand-dark text-brand-gray",
+};
+const toneOf = (t?: Tone) => toneClass[t ?? "light"];
+
+const serviceSchema = {
+	"@context": "https://schema.org",
+	"@type": "Service",
+	name: hero.eyebrow,
+	description: meta.description,
+	url: getAbsoluteUrl(pageKey, lang),
+	areaServed: { "@type": "Country", name: "Uzbekistan" },
+	provider: { "@type": "Organization", name: "GPS24.UZ", url: "https://gps24.uz/" },
+};
+---
+
+<Layout title={meta.title} description={meta.description} lang={lang} pageKey={pageKey} transparentHeader>
+	{pageKey !== "about" && (
+		<script type="application/ld+json" set:html={JSON.stringify(serviceSchema)} is:inline />
+	)}
+
+	<!-- Первый экран -->
+	<section class="relative bg-brand-dark text-brand-gray overflow-hidden pt-[96px] lg:pt-[112px]">
+		<div class="absolute inset-0 pointer-events-none" aria-hidden="true">
+			<div class="absolute -top-32 -right-32 w-[520px] h-[520px] rounded-full bg-brand-primary/15 blur-3xl"></div>
+			<div class="absolute bottom-0 left-0 w-[420px] h-[420px] rounded-full bg-brand-mint/10 blur-3xl"></div>
+		</div>
+		<div class="relative container mx-auto px-5 sm:px-6">
+			<Breadcrumbs pageKey={pageKey} lang={lang} dark class="py-3" />
+		</div>
+		<div class="relative container mx-auto px-5 sm:px-6 pt-6 pb-16 lg:pb-24 grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-10 items-center">
+			<div class="lg:col-span-7 min-w-0 animate-rise">
+				<div class="inline-flex items-center gap-2.5 border border-white/15 rounded-full pl-2.5 pr-3.5 py-2 text-[13px] font-semibold text-slate-300 mb-7">
+					<span class="w-2.5 h-2.5 rounded-full bg-brand-primary animate-pulse-dot" aria-hidden="true"></span>
+					{hero.eyebrow}
+				</div>
+				<h1 class="font-serif font-black text-[34px] sm:text-[44px] lg:text-[56px] leading-[1.05] tracking-[-0.03em] text-white mb-6 text-balance">
+					{hero.title}
+				</h1>
+				<p class="text-lg lg:text-xl text-slate-400 leading-relaxed max-w-2xl mb-8">{hero.lead}</p>
+				<ul class="flex flex-wrap gap-2.5 mb-10 list-none p-0">
+					{hero.points.map((p) => (
+						<li class="inline-flex items-center gap-2 rounded-full bg-white/5 border border-white/10 px-3.5 py-2 text-sm font-semibold text-slate-200">
+							<Check class="w-4 h-4 text-brand-mint" aria-hidden="true" />{p}
+						</li>
+					))}
+				</ul>
+				<div class="flex flex-wrap gap-3.5">
+					<a href="#quote" class="inline-flex items-center gap-2.5 bg-brand-primary text-brand-dark font-extrabold text-base px-7 py-4 rounded-full hover:-translate-y-0.5 hover:shadow-[0_12px_30px_-10px_rgba(255,106,0,0.7)] transition-all no-underline">
+						{hero.cta}<ArrowRight class="w-[18px] h-[18px]" />
+					</a>
+					{hero.secondary && (
+						<a href={getRelativePath(hero.secondary.page, lang)} class="inline-flex items-center gap-2.5 border border-white/25 text-white font-bold text-base px-6 py-4 rounded-full hover:bg-white/10 transition-all no-underline">
+							{hero.secondary.label}
+						</a>
+					)}
+				</div>
+			</div>
+			<div class="lg:col-span-5 min-w-0 hidden sm:block">
+				<Visual kind={heroVisual} lang={lang} dark />
+			</div>
+		</div>
+	</section>
+
+	{blocks.map((block) => {
+		const head = (
+			<div class="max-w-3xl mb-12 lg:mb-14">
+				{block.eyebrow && (
+					<div class="text-[13px] font-extrabold uppercase tracking-[0.14em] text-brand-primary mb-4">{block.eyebrow}</div>
+				)}
+				<h2 class="font-serif font-bold text-[28px] sm:text-[34px] lg:text-[42px] leading-[1.1] tracking-[-0.02em] text-balance">{block.title}</h2>
+				{"lead" in block && block.lead && <p class="text-lg text-brand-muted mt-5 leading-relaxed">{block.lead}</p>}
+			</div>
+		);
+
+		if (block.type === "cards") return (
+			<section class={`py-20 lg:py-28 ${toneOf(block.tone)}`}>
+				<div class="container mx-auto px-5 sm:px-6">
+					{head}
+					<div class={`grid grid-cols-1 sm:grid-cols-2 gap-5 ${block.columns === 2 ? "" : "lg:grid-cols-3"}`}>
+						{block.items.map((item) => (
+							<div class="group rounded-[24px] bg-white border border-brand-border p-7 hover:border-brand-primary/50 hover:-translate-y-1 hover:shadow-[0_24px_50px_-30px_rgba(14,17,22,0.4)] transition-all">
+								<div class="w-12 h-12 rounded-2xl bg-brand-dark text-brand-primary grid place-items-center mb-6 group-hover:bg-brand-primary group-hover:text-brand-dark transition-colors">
+									<Icon name={item.icon} />
+								</div>
+								<h3 class="font-serif font-bold text-lg text-brand-dark mb-3">{item.title}</h3>
+								<p class="text-brand-muted leading-relaxed">{item.text}</p>
+							</div>
+						))}
+					</div>
+				</div>
+			</section>
+		);
+
+		if (block.type === "steps") return (
+			<section class={`py-20 lg:py-28 ${toneOf(block.tone)}`}>
+				<div class="container mx-auto px-5 sm:px-6">
+					{head}
+					<ol class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 list-none p-0">
+						{block.items.map((step, i) => (
+							<li class="relative rounded-[24px] bg-brand-dark text-brand-gray p-7 overflow-hidden">
+								<div class="font-serif font-black text-[56px] leading-none text-brand-primary/90 mb-6">{String(i + 1).padStart(2, "0")}</div>
+								<h3 class="font-serif font-bold text-lg text-white mb-3">{step.title}</h3>
+								<p class="text-slate-400 leading-relaxed">{step.text}</p>
+							</li>
+						))}
+					</ol>
+				</div>
+			</section>
+		);
+
+		if (block.type === "split") return (
+			<section class={`py-20 lg:py-28 ${toneOf(block.tone)}`}>
+				<div class="container mx-auto px-5 sm:px-6 grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-center">
+					<div>
+						{block.eyebrow && <div class="text-[13px] font-extrabold uppercase tracking-[0.14em] text-brand-primary mb-4">{block.eyebrow}</div>}
+						<h2 class="font-serif font-bold text-[28px] sm:text-[34px] lg:text-[42px] leading-[1.1] tracking-[-0.02em] text-brand-dark mb-6 text-balance">{block.title}</h2>
+						{block.text.map((p) => <p class="text-lg text-brand-muted leading-relaxed mb-4">{p}</p>)}
+						<ul class="mt-6 space-y-3 list-none p-0">
+							{block.bullets.map((b) => (
+								<li class="flex gap-3 text-brand-dark font-semibold">
+									<span class="mt-0.5 w-6 h-6 rounded-full bg-brand-mint/20 text-emerald-600 grid place-items-center shrink-0"><Check class="w-4 h-4" /></span>{b}
+								</li>
+							))}
+						</ul>
+						{block.link && (
+							<a href={getRelativePath(block.link.page, lang)} class="inline-flex items-center gap-2 mt-8 font-bold text-brand-dark hover:text-brand-primary no-underline">
+								{block.link.label}<ArrowRight class="w-4 h-4" />
+							</a>
+						)}
+					</div>
+					<Visual kind={block.visual} lang={lang} />
+				</div>
+			</section>
+		);
+
+		if (block.type === "catalog") return (
+			<section class={`py-20 lg:py-28 ${toneOf(block.tone)}`}>
+				<div class="container mx-auto px-5 sm:px-6">
+					{head}
+					<div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+						{block.items.map((item) => (
+							<article id={item.id} class="scroll-mt-28 rounded-[28px] border border-brand-border bg-white p-7 lg:p-9 flex flex-col hover:border-brand-primary/50 transition-colors">
+								<div class="flex items-center gap-4 mb-5">
+									<div class="w-14 h-14 rounded-2xl bg-brand-primary/10 text-brand-primary grid place-items-center shrink-0"><Icon name={item.icon} class="w-7 h-7" /></div>
+									<h3 class="font-serif font-bold text-xl text-brand-dark">{item.title}</h3>
+								</div>
+								<p class="text-brand-muted leading-relaxed mb-5">{item.text}</p>
+								<ul class="flex flex-wrap gap-2 list-none p-0 mb-2">
+									{item.bullets.map((b) => <li class="rounded-full bg-brand-gray px-3 py-1.5 text-sm font-semibold text-brand-dark">{b}</li>)}
+								</ul>
+								{item.link && (
+									<a href={getRelativePath(item.link.page, lang)} class="mt-auto pt-5 inline-flex items-center gap-2 font-bold text-brand-dark hover:text-brand-primary no-underline">
+										{item.link.label}<ArrowRight class="w-4 h-4" />
+									</a>
+								)}
+							</article>
+						))}
+					</div>
+				</div>
+			</section>
+		);
+
+		if (block.type === "devices") return (
+			<section class={`py-20 lg:py-28 ${toneOf(block.tone)}`}>
+				<div class="container mx-auto px-5 sm:px-6">
+					{head}
+					<div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+						{block.items.map((d) => (
+							<article id={d.id} class="scroll-mt-28 rounded-[28px] border border-brand-border bg-white overflow-hidden grid grid-cols-1 sm:grid-cols-5">
+								<div class="sm:col-span-2 bg-brand-gray grid place-items-center p-6">
+									<Image src={deviceImages[d.image]} alt={d.name} widths={[240, 400]} sizes="(min-width: 640px) 220px, 80vw" class="w-full max-w-[220px] h-auto object-contain" />
+								</div>
+								<div class="sm:col-span-3 p-7">
+									<div class="text-[12px] font-extrabold uppercase tracking-[0.12em] text-brand-primary mb-2">{d.tag}</div>
+									<h3 class="font-serif font-bold text-xl text-brand-dark mb-3">{d.name}</h3>
+									<p class="text-brand-muted leading-relaxed mb-4">{d.text}</p>
+									<ul class="space-y-2 list-none p-0">
+										{d.specs.map((s) => <li class="flex gap-2 text-sm text-brand-dark"><Check class="w-4 h-4 mt-0.5 text-emerald-600 shrink-0" />{s}</li>)}
+									</ul>
+								</div>
+							</article>
+						))}
+					</div>
+					{block.note && <p class="mt-8 text-brand-muted">{block.note}</p>}
+				</div>
+			</section>
+		);
+	})}
+
+	{faq && (
+		<section class="py-20 lg:py-24 bg-white">
+			<div class="container mx-auto px-5 sm:px-6 max-w-4xl">
+				<FAQ lang={lang} items={faq.items} wrapSection={false} {...(faq.title ? { title: faq.title } : {})} />
+			</div>
+		</section>
+	)}
+
+	<QuoteCTA lang={lang} label={cta.tag} title={cta.title} desc={cta.desc} />
+</Layout>
