@@ -27,7 +27,7 @@ export const contactFormContent = {
 			rate_limited:
 				"Слишком много попыток. Пожалуйста, подождите несколько минут.",
 			lead_limit:
-				"Ваша заявка уже принята. Мы свяжемся с вами — или позвоните 1414.",
+				"Ваша заявка уже принята. Мы свяжемся с вами — или позвоните +998 93 550 24 24.",
 			name_required: "Пожалуйста, укажите имя.",
 			name_too_long: "Имя слишком длинное.",
 			phone_required: "Пожалуйста, укажите номер телефона.",
@@ -36,7 +36,7 @@ export const contactFormContent = {
 			email_invalid: "Укажите корректный e-mail или оставьте поле пустым.",
 			message_too_long: "Сообщение слишком длинное (до 1500 знаков).",
 			timeout:
-				"Сервер не ответил вовремя. Позвоните 1414 — мы примем заявку по телефону.",
+				"Сервер не ответил вовремя. Позвоните +998 93 550 24 24 — мы примем заявку по телефону.",
 			form_check:
 				"Не удалось проверить форму. Обновите страницу и отправьте заявку ещё раз.",
 		},
@@ -70,7 +70,7 @@ export const contactFormContent = {
 		errors: {
 			rate_limited: "Urinishlar juda ko'p. Iltimos, bir necha daqiqa kuting.",
 			lead_limit:
-				"So'rovingiz allaqachon qabul qilingan. Siz bilan bog'lanamiz — yoki 1414 ga qo'ng'iroq qiling.",
+				"So'rovingiz allaqachon qabul qilingan. Siz bilan bog'lanamiz — yoki +998 93 550 24 24 raqamiga qo'ng'iroq qiling.",
 			name_required: "Iltimos, ismingizni kiriting.",
 			name_too_long: "Ism juda uzun.",
 			phone_required: "Iltimos, telefon raqamingizni kiriting.",
@@ -79,7 +79,7 @@ export const contactFormContent = {
 			email_invalid: "To'g'ri e-mail kiriting yoki maydonni bo'sh qoldiring.",
 			message_too_long: "Xabar juda uzun (1500 belgigacha).",
 			timeout:
-				"Server o'z vaqtida javob bermadi. 1414 ga qo'ng'iroq qiling — so'rovni telefon orqali qabul qilamiz.",
+				"Server o'z vaqtida javob bermadi. +998 93 550 24 24 raqamiga qo'ng'iroq qiling — so'rovni telefon orqali qabul qilamiz.",
 			form_check:
 				"Formani tekshirib bo'lmadi. Sahifani yangilang va so'rovni qayta yuboring.",
 		},
@@ -111,7 +111,7 @@ export const contactFormContent = {
 		errors: {
 			rate_limited: "Too many attempts. Please wait a few minutes.",
 			lead_limit:
-				"Your request has already been received. We will contact you — or call 1414.",
+				"Your request has already been received. We will contact you — or call +998 93 550 24 24.",
 			name_required: "Please enter your name.",
 			name_too_long: "The name is too long.",
 			phone_required: "Please enter your phone number.",
@@ -120,7 +120,7 @@ export const contactFormContent = {
 			email_invalid: "Please enter a valid e-mail or leave the field empty.",
 			message_too_long: "The message is too long (up to 1500 characters).",
 			timeout:
-				"The server did not respond in time. Call 1414 — we will take your request by phone.",
+				"The server did not respond in time. Call +998 93 550 24 24 — we will take your request by phone.",
 			form_check:
 				"We could not verify the form. Please reload the page and send your request again.",
 		},

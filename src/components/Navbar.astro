@@ -7,7 +7,7 @@ import type { Locale, PageKey } from "../i18n/types";
 import { defaultLocale, locales } from "../i18n/types";
 import { getRelativePath } from "../i18n/slugs";
 import { getPageLabel, t } from "../i18n/ui";
-import { SHORT_NUMBER, SHORT_NUMBER_HREF } from "../config/contacts";
+import { MAIN_PHONE } from "../config/contacts";
 
 interface Props {
 	transparent?: boolean;
@@ -108,9 +108,9 @@ const menuLabel = uz ? "Menyu" : "Меню";
 					</a>
 				))}
 			</div>
-			<a href={SHORT_NUMBER_HREF} class="flex items-center gap-2 no-underline text-white hover:text-brand-primary transition-colors" aria-label={`${t("contact.short_number", lang)} ${SHORT_NUMBER}`}>
+			<a href={`tel:${MAIN_PHONE.e164}`} class="flex items-center gap-2 no-underline text-white hover:text-brand-primary transition-colors" aria-label={`${uz ? "Qo'ng'iroq qilish" : "Позвонить"}: ${MAIN_PHONE.display}`}>
 				<Phone class="w-[18px] h-[18px] text-brand-primary" />
-				<span class="font-serif font-black text-lg tracking-tight">{SHORT_NUMBER}</span>
+				<span class="hidden 2xl:inline font-bold text-[15px] whitespace-nowrap">{MAIN_PHONE.display}</span>
 			</a>
 			<a href={ctaHref} class="hidden lg:inline-flex items-center gap-2 bg-brand-primary text-brand-dark font-extrabold text-[14px] px-5 py-2.5 rounded-full no-underline hover:-translate-y-0.5 transition-transform">
 				{ctaLabel}

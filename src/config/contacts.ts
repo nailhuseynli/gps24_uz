@@ -1,18 +1,13 @@
 // Единый источник контактов GPS24 для всего сайта: шапка, подвал, форма,
 // страница контактов, политика конфиденциальности и разметка Schema.org.
 //
-// Адрес подтверждён 2026-12-09. Телефоны, почта и короткий номер
-// перенесены с gogps.uz и ждут подтверждения. Меняйте их только здесь.
-
-/** Короткий номер набирается только внутри мобильных сетей Узбекистана,
- * поэтому рядом всегда стоит полный номер. В Schema.org не указываем. */
-export const SHORT_NUMBER = "1414";
-export const SHORT_NUMBER_HREF = `tel:${SHORT_NUMBER}`;
+// Адрес и телефоны подтверждены 2026-12-09. Почта и юрлицо перенесены
+// с gogps.uz и ждут подтверждения. Меняйте контакты только здесь.
 
 export interface PhoneNumber {
-	/** Как показывать: +998 94 063 33 33 */
+	/** Как показывать: +998 93 550 24 24 */
 	display: string;
-	/** Для ссылки tel: и разметки: +998940633333 */
+	/** Для ссылки tel: и разметки: +998935502424 */
 	e164: string;
 }
 
@@ -21,8 +16,12 @@ const phone = (display: string): PhoneNumber => ({
 	e164: display.replace(/[^\d+]/g, ""),
 });
 
-export const SALES_PHONES: PhoneNumber[] = [phone("+998 94 063 33 33"), phone("+998 95 118 99 99")];
-export const SUPPORT_PHONES: PhoneNumber[] = [phone("+998 90 039 80 08")];
+/** Отдел продаж: подключение и цены. Первый номер — основной по всему сайту. */
+export const SALES_PHONES: PhoneNumber[] = [phone("+998 93 550 24 24"), phone("+998 94 655 24 24")];
+/** Сервис: техническая поддержка. */
+export const SUPPORT_PHONES: PhoneNumber[] = [phone("+998 93 389 24 24")];
+/** Финансовый отдел: счета, оплаты, документы. */
+export const FINANCE_PHONES: PhoneNumber[] = [phone("+998 94 808 24 24")];
 export const MAIN_PHONE = SALES_PHONES[0]!;
 
 export const SALES_EMAIL = "info@gps24.uz";

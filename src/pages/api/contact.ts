@@ -364,7 +364,7 @@ export const POST: APIRoute = async ({ request, clientAddress, site, url }) => {
 			return fail(
 				429,
 				"lead_limit",
-				"Заявка уже принята. Мы свяжемся с вами — или позвоните 1414.",
+				"Заявка уже принята. Мы свяжемся с вами — или позвоните +998 93 550 24 24.",
 			);
 		}
 

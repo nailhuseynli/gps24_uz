@@ -34,7 +34,7 @@ const {
 } = Astro.props;
 
 import { contactFormContent } from "../i18n/content/contact_form";
-import { SHORT_NUMBER, SHORT_NUMBER_HREF, MAIN_PHONE, SALES_EMAIL, ADDRESS } from "../config/contacts";
+import { SALES_PHONES, SALES_EMAIL, ADDRESS } from "../config/contacts";
 
 const t = contactFormContent[lang] || contactFormContent[defaultLocale];
 ---
@@ -91,18 +91,14 @@ const t = contactFormContent[lang] || contactFormContent[defaultLocale];
 										<p class="text-[9px] text-slate-500 font-bold uppercase tracking-[0.2em] mb-1.5">
 											{t.phoneLabel}
 										</p>
-										<a
-											href={SHORT_NUMBER_HREF}
-											class="block text-4xl font-extrabold text-white tracking-tight leading-none hover:text-brand-primary transition-colors no-underline"
-										>
-											{SHORT_NUMBER}
-										</a>
-										<a
-											href={`tel:${MAIN_PHONE.e164}`}
-											class="block mt-1.5 text-sm font-bold text-slate-400 hover:text-white transition-colors no-underline"
-										>
-											{MAIN_PHONE.display}
-										</a>
+										{SALES_PHONES.map((p, i) => (
+											<a
+												href={`tel:${p.e164}`}
+												class={`block no-underline transition-colors hover:text-brand-primary ${i === 0 ? "text-2xl font-extrabold text-white tracking-tight" : "mt-1.5 text-sm font-bold text-slate-400"}`}
+											>
+												{p.display}
+											</a>
+										))}
 									</div>
 								</div>
 								<div class="flex items-center gap-5">

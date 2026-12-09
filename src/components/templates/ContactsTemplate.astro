@@ -1,19 +1,17 @@
 ---
 // Контакты GPS24. Номера, почта и адрес — src/config/contacts.ts.
-import { Phone, MapPin, Clock, Headset } from "lucide-astro";
+import { Phone, MapPin, Clock, Headset, Wallet } from "lucide-astro";
 import Layout from "../../layouts/Layout.astro";
 import Breadcrumbs from "../Breadcrumbs.astro";
 import ContactForm from "../ContactForm.astro";
 import type { Locale } from "../../i18n/types";
 import { defaultLocale } from "../../i18n/types";
-import { t } from "../../i18n/ui";
 import {
 	ADDRESS,
 	MAIN_PHONE,
 	SALES_EMAIL,
 	SALES_PHONES,
-	SHORT_NUMBER,
-	SHORT_NUMBER_HREF,
+	FINANCE_PHONES,
 	SOCIAL_LINKS,
 	SUPPORT_EMAIL,
 	SUPPORT_PHONES,
@@ -34,7 +32,9 @@ const c = uz
 			h1: "Aloqa",
 			lead: "Uskuna tanlash, ulash narxi yoki ishlab turgan tizim bo'yicha savollar — qo'ng'iroq qiling yoki ariza qoldiring.",
 			sales: "Ulash va narxlar",
-			support: "Texnik yordam",
+			support: "Servis",
+			finance: "Moliya bo'limi",
+			call: "Sotuv bo'limi",
 			phone: "Telefon",
 			email: "Email",
 			address: "Manzil",
@@ -46,7 +46,9 @@ const c = uz
 			h1: "Контакты",
 			lead: "Подбор оборудования, стоимость подключения или вопросы по работающей системе — позвоните или оставьте заявку.",
 			sales: "Подключение и цены",
-			support: "Техническая поддержка",
+			support: "Сервис",
+			finance: "Финансовый отдел",
+			call: "Отдел продаж",
 			phone: "Телефон",
 			email: "Email",
 			address: "Адрес",
@@ -56,6 +58,7 @@ const c = uz
 const departments = [
 	{ icon: Phone, title: c.sales, phones: SALES_PHONES, email: SALES_EMAIL },
 	{ icon: Headset, title: c.support, phones: SUPPORT_PHONES, email: SUPPORT_EMAIL },
+	{ icon: Wallet, title: c.finance, phones: FINANCE_PHONES, email: null },
 ];
 
 const schema = {
@@ -96,11 +99,11 @@ const schema = {
 					<h1 class="font-serif font-black text-[40px] sm:text-6xl tracking-[-0.03em] text-white mb-6">{c.h1}</h1>
 					<p class="text-lg lg:text-xl text-slate-400 leading-relaxed max-w-2xl">{c.lead}</p>
 				</div>
-				<a href={SHORT_NUMBER_HREF} class="lg:col-span-5 flex items-center gap-5 rounded-[28px] bg-white/5 border border-white/10 p-6 no-underline group hover:border-brand-primary transition-colors">
+				<a href={`tel:${MAIN_PHONE.e164}`} class="lg:col-span-5 flex items-center gap-5 rounded-[28px] bg-white/5 border border-white/10 p-6 no-underline group hover:border-brand-primary transition-colors">
 					<span class="w-16 h-16 rounded-2xl bg-brand-primary text-brand-dark grid place-items-center shrink-0"><Phone class="w-8 h-8" /></span>
 					<span>
-						<span class="block text-[11px] font-bold uppercase tracking-[0.2em] text-slate-500 mb-1">{t("contact.short_number", lang)}</span>
-						<span class="block font-serif font-black text-5xl text-white leading-none group-hover:text-brand-primary transition-colors">{SHORT_NUMBER}</span>
+						<span class="block text-[11px] font-bold uppercase tracking-[0.2em] text-slate-500 mb-1">{c.call}</span>
+						<span class="block font-serif font-black text-2xl sm:text-3xl text-white leading-none whitespace-nowrap group-hover:text-brand-primary transition-colors">{MAIN_PHONE.display}</span>
 					</span>
 				</a>
 			</div>
@@ -108,7 +111,7 @@ const schema = {
 	</section>
 
 	<section class="py-16 lg:py-20 bg-brand-gray">
-		<div class="container mx-auto px-5 sm:px-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+		<div class="container mx-auto px-5 sm:px-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-5">
 			{departments.map((d) => (
 				<div class="rounded-[24px] bg-white border border-brand-border p-7">
 					<div class="w-12 h-12 rounded-2xl bg-brand-dark text-brand-primary grid place-items-center mb-5"><d.icon class="w-6 h-6" /></div>
@@ -116,7 +119,7 @@ const schema = {
 					<ul class="space-y-1 list-none p-0 mb-3">
 						{d.phones.map((p) => <li><a href={`tel:${p.e164}`} class="font-bold text-brand-dark hover:text-brand-primary no-underline">{p.display}</a></li>)}
 					</ul>
-					<a href={`mailto:${d.email}`} class="text-brand-muted hover:text-brand-primary no-underline">{d.email}</a>
+					{d.email && <a href={`mailto:${d.email}`} class="text-brand-muted hover:text-brand-primary no-underline">{d.email}</a>}
 				</div>
 			))}
 			<div class="rounded-[24px] bg-white border border-brand-border p-7">

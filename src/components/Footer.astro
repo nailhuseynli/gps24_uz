@@ -11,8 +11,8 @@ import {
 	ADDRESS,
 	SALES_EMAIL,
 	SALES_PHONES,
-	SHORT_NUMBER,
-	SHORT_NUMBER_HREF,
+	SUPPORT_PHONES,
+	FINANCE_PHONES,
 	SOCIAL_LINKS,
 	WORK_HOURS,
 } from "../config/contacts";
@@ -30,6 +30,11 @@ const columns: { title: string; keys: PageKey[] }[] = [
 	{ title: uz ? "Yechimlar" : "Решения", keys: ["gps_monitoring", "fuel_control", "video_monitoring", "equipment_hub"] },
 	{ title: "GPS24", keys: ["services_hub", "industries_hub", "about", "contacts"] },
 ];
+const phoneGroups = [
+	{ label: uz ? "Sotuv bo'limi" : "Отдел продаж", phones: SALES_PHONES, main: true },
+	{ label: uz ? "Servis" : "Сервис", phones: SUPPORT_PHONES, main: false },
+	{ label: uz ? "Moliya bo'limi" : "Финансовый отдел", phones: FINANCE_PHONES, main: false },
+];
 const logoAlt = uz
 	? "GPS24.UZ — O'zbekistonda transport GPS-monitoringi"
 	: "GPS24.UZ — GPS-мониторинг транспорта в Узбекистане";
@@ -43,17 +48,18 @@ const logoAlt = uz
 				<span class="sr-only">{logoAlt}</span>
 			</a>
 			<p class="max-w-sm leading-relaxed">{t("footer.description", lang)}</p>
-			<div>
-				<a href={SHORT_NUMBER_HREF} class="flex items-baseline gap-3 no-underline group">
-					<span class="font-serif font-black text-5xl text-brand-primary tracking-tight leading-none group-hover:opacity-80 transition">{SHORT_NUMBER}</span>
-					<span class="text-xs font-bold uppercase tracking-widest text-slate-500">{t("contact.short_number", lang)}</span>
-				</a>
-				<div class="mt-3 flex flex-wrap gap-x-5 gap-y-1">
-					{SALES_PHONES.map((p) => (
-						<a href={`tel:${p.e164}`} class="font-bold text-slate-200 hover:text-brand-primary no-underline">{p.display}</a>
-					))}
-				</div>
-			</div>
+			<dl class="space-y-3 m-0">
+				{phoneGroups.map((g) => (
+					<div>
+						<dt class="text-[11px] font-bold uppercase tracking-[0.16em] text-slate-500 mb-1">{g.label}</dt>
+						<dd class="m-0 flex flex-wrap gap-x-5 gap-y-1">
+							{g.phones.map((p) => (
+								<a href={`tel:${p.e164}`} class={`font-bold no-underline hover:text-brand-primary ${g.main ? "font-serif text-2xl text-white" : "text-slate-200"}`}>{p.display}</a>
+							))}
+						</dd>
+					</div>
+				))}
+			</dl>
 		</div>
 
 		{columns.map((col) => (
