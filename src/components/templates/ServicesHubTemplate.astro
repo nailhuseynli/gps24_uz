@@ -1,0 +1,460 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import Breadcrumbs from "../../components/Breadcrumbs.astro";
+import {
+	Cpu,
+	Fuel,
+	Video,
+	Compass,
+	Lock,
+	Thermometer,
+	Activity,
+	Database,
+	Wrench,
+	Zap,
+	Globe,
+	Scale,
+	Construction,
+	Wheat,
+} from "lucide-astro";
+import QuoteCTA from "../../components/blocks/QuoteCTA.astro";
+import { getImage } from "astro:assets";
+
+import type { Locale, PageKey } from "../../i18n/types";
+import { defaultLocale } from "../../i18n/types";
+import { servicesHubContent } from "../../i18n/content/services-hub";
+
+import monitoringImage from "../../assets/images/pages/features/monitoring_positioning.jpg";
+import fuelImage from "../../assets/images/pages/features/fuel_control.jpg";
+import videoImage from "../../assets/images/pages/features/video_telematics.jpg";
+import cargoImage from "../../assets/images/pages/features/cargo_security.jpg";
+import weightImage from "../../assets/images/pages/features/weight_control.jpg";
+import gpsMockup from "../../assets/images/gps_platform_mockup.jpg";
+import maintenanceImage from "../../assets/images/pages/features/maintenance.jpg";
+import coldImage from "../../assets/images/pages/features/cold_chain.jpg";
+import agroImage from "../../assets/images/pages/features/agro_control.jpg";
+import fleetImage from "../../assets/images/pages/features/fleet_management.jpg";
+import eventsImage from "../../assets/images/pages/features/events_notifications.jpg";
+import containerImage from "../../assets/images/pages/features/container_tracking.jpg";
+import integrationImage from "../../assets/images/pages/features/integration_api.jpg";
+import analyticsImage from "../../assets/images/pages/features/analytics_reporting.jpg";
+import { getRelativePath } from "../../i18n/slugs";
+
+interface Props {
+	pageKey?: PageKey;
+	lang?: Locale;
+}
+
+const { lang = defaultLocale } = Astro.props;
+const content = servicesHubContent[lang];
+
+const optMonitoring = await getImage({
+	src: monitoringImage,
+	format: "webp",
+	width: 800,
+});
+const optFuel = await getImage({ src: fuelImage, format: "webp", width: 800 });
+const optVideo = await getImage({
+	src: videoImage,
+	format: "webp",
+	width: 800,
+});
+const optCargo = await getImage({
+	src: cargoImage,
+	format: "webp",
+	width: 800,
+});
+const optWeight = await getImage({
+	src: weightImage,
+	format: "webp",
+	width: 800,
+});
+const optGps = await getImage({ src: gpsMockup, format: "webp", width: 800 });
+const optMaintenance = await getImage({
+	src: maintenanceImage,
+	format: "webp",
+	width: 800,
+});
+const optCold = await getImage({ src: coldImage, format: "webp", width: 800 });
+const optAgro = await getImage({ src: agroImage, format: "webp", width: 800 });
+const optFleet = await getImage({
+	src: fleetImage,
+	format: "webp",
+	width: 800,
+});
+const optEvents = await getImage({
+	src: eventsImage,
+	format: "webp",
+	width: 800,
+});
+const optContainer = await getImage({
+	src: containerImage,
+	format: "webp",
+	width: 800,
+});
+const optIntegration = await getImage({
+	src: integrationImage,
+	format: "webp",
+	width: 800,
+});
+const optAnalytics = await getImage({
+	src: analyticsImage,
+	format: "webp",
+	width: 800,
+});
+
+const services = [
+	{
+		title:
+			lang === "uz"
+				? "GPS trekerlarni o'rnatish"
+				: lang === "en"
+					? "GPS Trackers Installation"
+					: "Установка GPS-трекеров",
+		desc:
+			lang === "uz"
+				? "Teltonika, Ruptela, Queclink uskunalarini professional o'rnatish. Yopiq o'rnatish, plombalash va sozlash."
+				: lang === "en"
+					? "Professional installation of Teltonika, Ruptela, Queclink equipment. Hidden installation, sealing and configuration."
+					: "Профессиональный монтаж оборудования Teltonika, Ruptela, Queclink. Скрытая установка, пломбировка и настройка.",
+		slug: getRelativePath("services_gps_install", lang),
+		image: optMonitoring.src,
+		icon: Cpu,
+	},
+	{
+		title:
+			lang === "uz"
+				? "Yonilg'i darajasi datchiklari"
+				: lang === "en"
+					? "Fuel Level Sensors"
+					: "Датчики уровня топлива",
+		desc:
+			lang === "uz"
+				? "Yuqori aniqlikdagi sig'imli DUD (Escort, Omnicomm) o'rnatish. Baklarni tarirovkalash, yoqilg'i quyish va to'kishlarni nazorat qilish."
+				: lang === "en"
+					? "Installation of high-precision capacitive FLS (Escort, Omnicomm). Tank calibration, control of refuelings and drains."
+					: "Установка высокоточных ёмкостных ДУТ (Эскорт, Omnicomm). Тарировка баков, контроль заправок и сливов.",
+		slug: getRelativePath("services_fuel_sensors", lang),
+		image: optFuel.src,
+		icon: Fuel,
+	},
+	{
+		title:
+			lang === "uz"
+				? "Video kuzatuv"
+				: lang === "en"
+					? "Video Monitoring"
+					: "Видеонаблюдение",
+		desc:
+			lang === "uz"
+				? "Transport vositalarini video monitoring qilish tizimlari (MDVR). Onlayn translyatsiya, qattiq diskka yozish, salonni nazorat qilish."
+				: lang === "en"
+					? "Vehicle video monitoring systems (MDVR). Online broadcast, recording to hard drive, cabin control."
+					: "Системы видеомониторинга транспорта (MDVR). Онлайн-трансляция, запись на жесткий диск, контроль салона.",
+		slug: getRelativePath("services_video_monitoring", lang),
+		image: optVideo.src,
+		icon: Video,
+	},
+	{
+		title:
+			lang === "uz"
+				? "Eshik ochilish datchiklari"
+				: lang === "en"
+					? "Door Opening Sensors"
+					: "Датчики открытия дверей",
+		desc:
+			lang === "uz"
+				? "Yuk bo'limiga kirishni nazorat qilish. Muzlatkichlar va furgonlar uchun magnit gerkonlar va elektron qulflar."
+				: lang === "en"
+					? "Access control to the cargo compartment. Magnetic reed switches and electronic locks for refrigerators and vans."
+					: "Контроль доступа в грузовой отсек. Магнитные герконы и электронные замки для рефрижераторов и фургонов.",
+		slug: getRelativePath("services_door_sensors", lang),
+		image: optCargo.src,
+		icon: Lock,
+	},
+	{
+		title:
+			lang === "uz"
+				? "O'qqa tushadigan yukni nazorat qilish"
+				: lang === "en"
+					? "Axle Load Control"
+					: "Контроль осевой нагрузки",
+		desc:
+			lang === "uz"
+				? "Pnevmoyostiqlarga bosim datchiklarini yoki ressorlarga tenzodatchiklarni o'rnatish. Ortiqcha yukni nazorat qilish."
+				: lang === "en"
+					? "Installation of pressure sensors in air bags or strain gauges on springs. Overload control."
+					: "Установка датчиков давления в пневмоподушках или тензодатчиков на рессоры. Контроль перегруза.",
+		slug: getRelativePath("services_axle_load", lang),
+		image: optWeight.src,
+		icon: Scale,
+	},
+	{
+		title:
+			lang === "uz"
+				? "Dasturiy ta'minotni sozlash (Wialon)"
+				: lang === "en"
+					? "Software Configuration (Wialon)"
+					: "Настройка ПО (Wialon)",
+		desc:
+			lang === "uz"
+				? "Hisoblarni yaratish, datchiklarni, hisobotlarni, bildirishnomalarni va ma'lumotlarni qayta translyatsiya qilishni sozlash."
+				: lang === "en"
+					? "Creating accounts, configuring sensors, reports, notifications, and data retransmission."
+					: "Создание учетных записей, настройка датчиков, отчетов, уведомлений и ретрансляции данных.",
+		slug: getRelativePath("software_hub", lang), // Links to Software Hub as there is no specific "Software Setup" service page
+		image: optGps.src,
+		icon: Database,
+	},
+	{
+		title:
+			lang === "uz"
+				? "Sayyor xizmat ko'rsatish"
+				: lang === "en"
+					? "On-site Service"
+					: "Выездное обслуживание",
+		desc:
+			lang === "uz"
+				? "Uskunalarni diagnostika qilish va ta'mirlash uchun O'zbekistonning istalgan nuqtasiga servis brigadasining tezkor chiqishi."
+				: lang === "en"
+					? "Prompt departure of the service team to anywhere in Uzbekistan for diagnostics and repair of equipment."
+					: "Оперативный выезд сервисной бригады в любую точку Узбекистана для диагностики и ремонта оборудования.",
+		slug: getRelativePath("services_on_site", lang),
+		image: optMaintenance.src,
+		icon: Wrench,
+	},
+	{
+		title:
+			lang === "uz"
+				? "Harorat monitoringi"
+				: lang === "en"
+					? "Temperature Monitoring"
+					: "Температурный мониторинг",
+		desc:
+			lang === "uz"
+				? "Muzlatkichlar va termobudkalarni nazorat qilish uchun simli va Bluetooth termodatchiklarni o'rnatish."
+				: lang === "en"
+					? "Installation of wired and Bluetooth temperature sensors for monitoring refrigerators and thermal booths."
+					: "Установка проводных и Bluetooth термодатчиков для контроля рефрижераторов и термобудок.",
+		slug: getRelativePath("services_temperature", lang),
+		image: optCold.src,
+		icon: Thermometer,
+	},
+	{
+		title:
+			lang === "uz"
+				? "Qiyalik burchagi datchiklari"
+				: lang === "en"
+					? "Tilt Angle Sensors"
+					: "Датчики угла наклона",
+		desc:
+			lang === "uz"
+				? "Maxsus texnika mexanizmlarining ishlashini nazorat qilish: kuzovni ko'tarish, mikserni aylantirish, cho'mich yoki strela ishi."
+				: lang === "en"
+					? "Monitoring the operation of special equipment mechanisms: body lifting, mixer rotation, bucket or boom operation."
+					: "Контроль работы механизмов спецтехники: подъем кузова, вращение миксера, работа ковша или стрелы.",
+		slug: getRelativePath("services_tilt_sensors", lang),
+		image: optAgro.src,
+		icon: Compass,
+	},
+	{
+		title:
+			lang === "uz"
+				? "CAN-shinaga ulanish"
+				: lang === "en"
+					? "CAN-bus Connection"
+					: "Подключение к CAN-шине",
+		desc:
+			lang === "uz"
+				? "Avtomobil bort kompyuterining standart ma'lumotlarini o'qish: xarajat, aylanishlar, harorat, gaz pedali."
+				: lang === "en"
+					? "Reading standard on-board computer data: consumption, RPM, temperature, gas pedal."
+					: "Считывание штатных данных бортового компьютера: расход, обороты, температура, педаль газа.",
+		slug: getRelativePath("services_can_shina", lang),
+		image: optFleet.src,
+		icon: Activity,
+	},
+	{
+		title:
+			lang === "uz"
+				? "Antifrod tizimlari"
+				: lang === "en"
+					? "Anti-fraud Systems"
+					: "Антифрод системы",
+		desc:
+			lang === "uz"
+				? "Taksi va ijaraga beriladigan avtomobillar uchun fotokameralar, yo'lovchilar mavjudligi datchiklari va xavf tugmachalarini o'rnatish."
+				: lang === "en"
+					? "Installation of photo cameras, passenger presence sensors, and panic buttons for taxis and rentals."
+					: "Установка фотокамер, датчиков присутствия пассажира и тревожных кнопок для такси и проката.",
+		slug: getRelativePath("services_antifraud", lang),
+		image: optEvents.src,
+		icon: Zap,
+	},
+	{
+		title:
+			lang === "uz"
+				? "Xalqaro monitoring"
+				: lang === "en"
+					? "International Monitoring"
+					: "Международный мониторинг",
+		desc:
+			lang === "uz"
+				? "Xorijda transportni nazorat qilish uchun rouming SIM-kartalarini sozlash va trafikni optimallashtirish."
+				: lang === "en"
+					? "Configuring roaming SIM cards and optimizing traffic for tracking transport abroad."
+					: "Настройка роуминговых SIM-карт и оптимизация трафика для контроля транспорта за границей.",
+		slug: getRelativePath("services_international", lang),
+		image: optContainer.src,
+		icon: Globe,
+	},
+	{
+		title:
+			lang === "uz"
+				? "1C bilan integratsiya"
+				: lang === "en"
+					? "1C Integration"
+					: "Интеграция с 1С",
+		desc:
+			lang === "uz"
+				? "Wialon va 1C:UAT, ERP-tizimlari o'rtasida ma'lumotlar almashinuvini sozlash. Yo'l varaqalarini avtomatik to'ldirish."
+				: lang === "en"
+					? "Configuring data exchange between Wialon and 1C:UAT, ERP systems. Automatic filling of waybills."
+					: "Настройка обмена данными между Wialon и 1С:УАТ, ERP-системами. Автоматическое заполнение путевых листов.",
+		slug: getRelativePath("services_erp", lang),
+		image: optIntegration.src,
+		icon: Database,
+	},
+	{
+		title:
+			lang === "uz"
+				? "Motor-soatlarni nazorat qilish"
+				: lang === "en"
+					? "Engine Hours Control"
+					: "Контроль моточасов",
+		desc:
+			lang === "uz"
+				? "Maxsus texnikaning ishlash vaqtini aniq hisobga olish uchun generator yoki o't oldirish qulfiga ulanish."
+				: lang === "en"
+					? "Connection to a generator or ignition lock for accurate accounting of the operating time of special equipment."
+					: "Подключение к генератору или замку зажигания для точного учета времени работы спецтехники.",
+		slug: getRelativePath("services_engine_hours", lang),
+		image: optAnalytics.src,
+		icon: Activity,
+	},
+];
+---
+
+<Layout
+	title={content.seo.title}
+	description={content.seo.description}
+	pageKey="services_hub"
+	lang={lang}
+>
+	{/* Page Header */}
+	<section class="pt-32 pb-10 bg-white border-b border-slate-100">
+		<div class="container mx-auto px-6 text-center">
+			<h1
+				class="text-3xl md:text-5xl font-bold text-slate-900 mb-4 font-sans tracking-tight uppercase"
+			>
+				{content.hero.title}
+			</h1>
+			<p class="text-slate-500 max-w-2xl mx-auto">
+				{content.hero.desc}
+			</p>
+		</div>
+	</section>
+
+	<Breadcrumbs pageKey="services_hub" lang={lang} />
+
+	{/* Services Grid */}
+	<section class="pt-10 pb-16 bg-[#F8FAFC]">
+		<div class="container mx-auto px-6">
+			<div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+				{
+					services.map((service) => {
+						const Icon = service.icon;
+						return (
+							<a
+								href={service.slug}
+								class="bg-white overflow-hidden shadow-sm hover:shadow-xl transition-all duration-500 group border border-slate-100 flex flex-col h-full block"
+							>
+								{/* Image Header */}
+								<div class="relative h-48 overflow-hidden">
+									<img
+										src={service.image}
+										alt={service.title}
+										width="800"
+										height="500"
+										class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+									/>
+									<div class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
+									<div class="absolute bottom-4 left-4">
+										<div class="w-10 h-10 bg-[#008744] flex items-center justify-center text-white shadow-lg">
+											<Icon class="w-5 h-5" />
+										</div>
+									</div>
+								</div>
+
+								{/* Content */}
+								<div class="p-6 flex flex-col flex-1">
+									<h3 class="text-lg font-bold text-slate-900 mb-3 leading-tight group-hover:text-[#008744] transition-colors">
+										{service.title}
+									</h3>
+									<p class="text-slate-500 text-sm leading-relaxed mb-6">
+										{service.desc}
+									</p>
+								</div>
+							</a>
+						);
+					})
+				}
+			</div>
+		</div>
+	</section>
+
+	{/* Specialized Solutions Block (Merged Agriculture/Construction request) */}
+	<section class="py-24 bg-[#021F33] relative overflow-hidden text-white">
+		<div class="container mx-auto px-6">
+			<div class="max-w-4xl mx-auto text-center">
+				<h2 class="text-3xl font-bold mb-8">
+					{content.specialized.title}
+				</h2>
+				<div class="grid md:grid-cols-2 gap-8 text-left">
+					<div
+						class="p-8 bg-white/5 border border-white/10 hover:bg-white/10 transition-colors"
+					>
+						<Construction class="w-10 h-10 text-[#008744] mb-4" />
+						<h3 class="text-xl font-bold mb-3">
+							{content.specialized.construction.title}
+						</h3>
+						<p class="text-slate-300 text-sm leading-relaxed">
+							{content.specialized.construction.desc}
+						</p>
+					</div>
+					<div
+						class="p-8 bg-white/5 border border-white/10 hover:bg-white/10 transition-colors"
+					>
+						<Wheat class="w-10 h-10 text-[#008744] mb-4" />
+						<h3 class="text-xl font-bold mb-3">
+							{content.specialized.agro.title}
+						</h3>
+						<p class="text-slate-300 text-sm leading-relaxed">
+							{content.specialized.agro.desc}
+						</p>
+					</div>
+				</div>
+			</div>
+		</div>
+	</section>
+
+	{/* Final CTA - Text (30%), Form (70%) */}
+	<QuoteCTA
+		lang={lang}
+		label={content.cta.label}
+		title={content.cta.title}
+		titleHtml
+		desc={content.cta.desc}
+		dept={content.cta.dept}
+	/>
+</Layout>

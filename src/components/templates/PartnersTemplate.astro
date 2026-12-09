@@ -1,0 +1,195 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import Breadcrumbs from "../../components/Breadcrumbs.astro";
+import { ShieldCheck, Zap } from "lucide-astro";
+import { Image } from "astro:assets";
+
+import gurtamLogo from "../../assets/images/partners/gurtam.svg";
+import teltonikaLogo from "../../assets/images/partners/teltonika.jpg";
+import escortLogo from "../../assets/images/partners/escort.png";
+import howenLogo from "../../assets/images/partners/howen.png";
+import azercosmosLogo from "../../assets/images/pages/satellite/azercosmos-logo.png";
+import partnershipHero from "../../assets/images/partners/partnership_hero.jpg";
+
+import type { Locale, PageKey } from "../../i18n/types";
+import { defaultLocale } from "../../i18n/types";
+import { partnersContent } from "../../i18n/content/partners";
+import { getRelativePath } from "../../i18n/slugs";
+
+interface Props {
+	pageKey?: any;
+	lang?: Locale;
+}
+
+const { lang = defaultLocale } = Astro.props;
+const content = partnersContent[lang];
+const pageKey: PageKey = "partners";
+
+const partnerAltPrefix =
+	lang === "uz"
+		? "Hamkor logotipi:"
+		: lang === "en"
+			? "Partner logo:"
+			: "Логотип партнёра:";
+
+const logos = [
+	gurtamLogo,
+	teltonikaLogo,
+	escortLogo,
+	howenLogo,
+	azercosmosLogo,
+];
+
+const partners = content.partners.map((partner: any) => ({
+	...partner,
+	logo: logos[partner.logoIdx],
+}));
+---
+
+<Layout
+	title={`${content.seo.title} - GPS24.UZ`}
+	description={content.seo.description}
+	pageKey={pageKey}
+	lang={lang}
+>
+	<section class="pt-32 pb-12 bg-slate-50 border-b border-slate-200">
+		<div class="container mx-auto px-6 text-center">
+			<h1
+				class="text-3xl md:text-5xl font-bold text-slate-900 mb-6 font-sans tracking-tight uppercase"
+			>
+				{content.hero.title}
+			</h1>
+			<p
+				class="text-slate-500 max-w-2xl mx-auto font-light leading-relaxed text-lg"
+			>
+				{content.hero.description}
+			</p>
+			<div class="mt-8 flex justify-center">
+				<Breadcrumbs pageKey={pageKey} lang={lang} />
+			</div>
+		</div>
+	</section>
+
+	<section class="py-24 bg-white">
+		<div class="container mx-auto px-6">
+			<div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+				{
+					partners.map((partner: any) => (
+						<div class="bg-[#F8FAFC] border border-slate-100 p-10 hover:bg-white hover:shadow-2xl transition-all duration-500 group flex flex-col">
+							<div class="h-16 flex items-center mb-8">
+								<Image
+									src={partner.logo}
+									alt={`${partnerAltPrefix} ${partner.name}`}
+									width={180}
+									height={64}
+									loading="lazy"
+									decoding="async"
+									class="h-full w-auto object-contain max-w-[180px]"
+								/>
+							</div>
+
+							<div class="mb-6 flex gap-2">
+								<span class="px-2 py-1 bg-brand-primary/10 text-brand-primary text-[10px] font-bold uppercase tracking-wider">
+									{partner.type}
+								</span>
+								<span class="px-2 py-1 bg-slate-200 text-slate-600 text-[10px] font-bold uppercase tracking-wider">
+									{partner.country}
+								</span>
+							</div>
+
+							<p class="text-slate-500 font-light leading-relaxed text-sm mb-8 flex-1">
+								{partner.desc}
+							</p>
+
+							<div class="pt-6 border-t border-slate-200 flex items-center justify-between text-[11px] font-bold text-slate-400 uppercase tracking-[0.2em]">
+								{content.cardLabels.statusPrompt}{" "}
+								<span class="text-slate-900">{partner.status}</span>
+							</div>
+						</div>
+					))
+				}
+			</div>
+		</div>
+	</section>
+
+	{/* Cooperation info */}
+	<section class="py-24 bg-slate-900 text-white">
+		<div class="container mx-auto px-6">
+			<div class="grid lg:grid-cols-2 gap-12 lg:gap-20 items-center">
+				<div>
+					<h2
+						class="text-3xl md:text-5xl font-bold mb-8 italic tracking-tight"
+						set:html={content.cooperation.title}
+					/>
+					<div class="space-y-8">
+						<div class="flex gap-6">
+							<div
+								class="w-12 h-12 bg-white/5 flex items-center justify-center shrink-0"
+							>
+								<ShieldCheck class="w-6 h-6 text-brand-primary" />
+							</div>
+							<div>
+								<h3 class="font-bold text-xl mb-2">
+									{content.cooperation.features[0].title}
+								</h3>
+								<p class="text-slate-400 font-light leading-relaxed">
+									{content.cooperation.features[0].desc}
+								</p>
+							</div>
+						</div>
+						<div class="flex gap-6">
+							<div
+								class="w-12 h-12 bg-white/5 flex items-center justify-center shrink-0"
+							>
+								<Zap class="w-6 h-6 text-brand-primary" />
+							</div>
+							<div>
+								<h3 class="font-bold text-xl mb-2">
+									{content.cooperation.features[1].title}
+								</h3>
+								<p class="text-slate-400 font-light leading-relaxed">
+									{content.cooperation.features[1].desc}
+								</p>
+							</div>
+						</div>
+					</div>
+				</div>
+				<div class="relative group">
+					<div
+						class="absolute inset-0 bg-brand-primary mix-blend-multiply opacity-20 transition-opacity group-hover:opacity-0"
+					>
+					</div>
+					<img
+						src={partnershipHero.src}
+						alt={lang === "uz"
+							? "Rukopojatie hamkorlar GPS24.UZ bilan ish boshlashda"
+							: lang === "en"
+								? "Handshake of partners starting to work with GPS24.UZ"
+								: "Рукопожатие партнёров при старте работы с GPS24.UZ"}
+						width="1200"
+						height="900"
+						loading="lazy"
+						decoding="async"
+						class="w-full aspect-[4/3] object-cover"
+					/>
+				</div>
+			</div>
+		</div>
+	</section>
+
+	<section class="py-20 bg-white">
+		<div class="container mx-auto px-6 text-center">
+			<h3 class="text-2xl font-bold text-slate-900 mb-6 tracking-tight">
+				{content.cta.title}
+			</h3>
+			<p class="text-slate-500 mb-10 max-w-xl mx-auto">
+				{content.cta.description}
+			</p>
+			<a
+				href={getRelativePath("contacts", lang)}
+				class="inline-block px-10 py-5 border-2 border-brand-primary text-brand-primary font-bold uppercase tracking-widest hover:bg-brand-primary hover:text-brand-dark transition-all no-underline"
+				>{content.cta.buttonText}</a
+			>
+		</div>
+	</section>
+</Layout>

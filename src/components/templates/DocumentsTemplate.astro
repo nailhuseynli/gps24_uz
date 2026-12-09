@@ -1,0 +1,87 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import Breadcrumbs from "../../components/Breadcrumbs.astro";
+import { FileText, Download } from "lucide-astro";
+
+import type { Locale, PageKey } from "../../i18n/types";
+import { defaultLocale } from "../../i18n/types";
+import { documentsContent } from "../../i18n/content/documents";
+
+interface Props {
+	pageKey?: any;
+	lang?: Locale;
+}
+
+const { lang = defaultLocale } = Astro.props;
+const content = documentsContent[lang];
+const pageKey: PageKey = "documents";
+---
+
+<Layout
+	title={`${content.seo.title} - GPS24.UZ`}
+	description={content.seo.description}
+	pageKey={pageKey}
+	lang={lang}
+>
+	<section class="pt-32 pb-12 bg-slate-50 border-b border-slate-200">
+		<div class="container mx-auto px-6 text-center">
+			<h1
+				class="text-3xl md:text-5xl font-bold text-slate-900 mb-6 font-sans tracking-tight uppercase"
+			>
+				{content.hero.title}
+			</h1>
+			<p
+				class="text-slate-500 max-w-2xl mx-auto font-light leading-relaxed text-lg"
+			>
+				{content.hero.description}
+			</p>
+			<div class="mt-8 flex justify-center">
+				<Breadcrumbs pageKey={pageKey} lang={lang} />
+			</div>
+		</div>
+	</section>
+
+	<section class="py-24 bg-white">
+		<div class="container mx-auto px-6">
+			<div class="grid lg:grid-cols-3 gap-12 lg:gap-20">
+				{
+					content.docs.map((group: any) => (
+						<div>
+							<div class="flex items-center gap-4 mb-10 border-b-2 border-slate-900 pb-4">
+								<h2 class="text-xl font-black text-slate-900 uppercase tracking-widest">
+									{group.category}
+								</h2>
+							</div>
+							<div class="space-y-4">
+								{group.items.map((doc: any) => (
+									<div class="p-6 bg-[#F8FAFC] border border-slate-100 hover:bg-white hover:shadow-xl hover:border-brand-primary/30 transition-all duration-300 group cursor-pointer">
+										<div class="flex items-start justify-between gap-4">
+											<div class="flex gap-4">
+												<div class="w-10 h-10 bg-white border border-slate-200 flex items-center justify-center shrink-0 group-hover:bg-brand-primary transition-colors duration-500">
+													<FileText class="w-5 h-5 text-slate-500 group-hover:text-white" />
+												</div>
+												<div>
+													<h3 class="text-sm font-bold text-slate-900 mb-2 group-hover:text-brand-primary transition-colors leading-snug">
+														{doc.title}
+													</h3>
+													<div class="flex items-center gap-3 text-[10px] font-bold text-slate-400 uppercase tracking-widest">
+														<span>{doc.format}</span>
+														<span class="w-1 h-1 bg-slate-200" />
+														<span>{doc.size}</span>
+													</div>
+												</div>
+											</div>
+											<div class="text-slate-300 group-hover:text-brand-primary transition-colors">
+												<Download class="w-5 h-5" />
+											</div>
+										</div>
+									</div>
+								))}
+							</div>
+						</div>
+					))
+				}
+			</div>
+		</div>
+	</section>
+</Layout>

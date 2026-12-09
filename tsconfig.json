@@ -1,0 +1,11 @@
+{
+  "extends": "astro/tsconfigs/strictest",
+  // Refresh comment to trigger type check update
+  "include": [
+    ".astro/types.d.ts",
+    "**/*"
+  ],
+  "exclude": [
+    "dist"
+  ]
+}

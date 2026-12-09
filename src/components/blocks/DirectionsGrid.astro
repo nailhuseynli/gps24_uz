@@ -1,0 +1,147 @@
+---
+import type { ImageMetadata } from "astro";
+import { ArrowUpRight } from "lucide-astro";
+import { Image } from "astro:assets";
+import realtimeTracking from "../../assets/images/realtime_tracking_dashboard_visual.png";
+import busOnHighway from "../../assets/images/bus_on_highway.png";
+import videoMonitoringImage from "../../assets/images/blocks/directions/video_monitoring_grid.jpg";
+import fuelControlImage from "../../assets/images/blocks/directions/fuel_control_grid.jpg";
+import startSoftware from "../../assets/images/blocks/directions/start_software.jpg";
+import startServices from "../../assets/images/blocks/directions/start_services.jpg";
+
+import type { Locale } from "../../i18n/types";
+import { defaultLocale } from "../../i18n/types";
+import { homeContent } from "../../i18n/content/home";
+import { getRelativePath } from "../../i18n/slugs";
+import type { PageKey } from "../../i18n/types";
+
+interface Props {
+	lang?: Locale;
+}
+
+const { lang = defaultLocale } = Astro.props;
+const t = homeContent[lang].directions;
+const trLink = (key: PageKey) => getRelativePath(key, lang);
+
+const directions = [
+	{
+		title: t.items.gps.title,
+		description: t.items.gps.desc,
+		image: realtimeTracking,
+		link: trLink("gps_monitoring"),
+		size: "small",
+		isLocal: true,
+	},
+	{
+		title: t.items.video.title,
+		description: t.items.video.desc,
+		image: videoMonitoringImage,
+		link: trLink("video_monitoring"),
+		size: "small",
+		isLocal: true,
+	},
+	{
+		title: t.items.fuel.title,
+		description: t.items.fuel.desc,
+		image: fuelControlImage,
+		link: trLink("fuel_control"),
+		size: "small",
+		isLocal: true,
+	},
+	{
+		title: t.items.solutions.title,
+		description: t.items.solutions.desc,
+		cta: t.items.solutions.cta,
+		image: busOnHighway,
+		link: trLink("industries_hub"),
+		size: "large",
+		isLocal: true,
+	},
+	{
+		title: t.items.software.title,
+		description: t.items.software.desc,
+		cta: t.items.software.cta,
+		image: startSoftware,
+		link: trLink("software_hub"),
+		size: "large",
+		isLocal: true,
+	},
+	{
+		title: t.items.services.title,
+		description: t.items.services.desc,
+		cta: t.items.services.cta,
+		image: startServices,
+		link: trLink("services_hub"),
+		size: "large",
+		isLocal: true,
+	},
+];
+---
+
+<section id="directions-section" class="py-24 bg-white font-sans">
+	<div class="container mx-auto px-6">
+		<div class="text-center max-w-3xl mx-auto mb-16">
+			<h2 class="text-4xl md:text-5xl font-bold text-slate-900 mb-6 font-serif">
+				{t.title}
+			</h2>
+			<p class="text-lg text-slate-500 leading-relaxed font-medium">
+				{t.subtitle}
+			</p>
+		</div>
+
+		<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+			{
+				directions.map((dir) => (
+					<a
+						href={dir.link}
+						class={`group relative overflow-hidden rounded-2xl border border-brand-border bg-slate-900 text-white transition-all hover:shadow-2xl hover:shadow-slate-200/50 no-underline flex flex-col ${dir.size === "large" ? "h-[400px]" : "h-[240px]"}`}
+					>
+						{/* Background Image */}
+						<div class="absolute inset-0 z-0">
+							<Image
+								src={dir.image as ImageMetadata}
+								alt={dir.title}
+								title={dir.title}
+								width={dir.size === "large" ? 800 : 400}
+								height={dir.size === "large" ? 400 : 240}
+								class="w-full h-full object-cover opacity-60 group-hover:scale-105 transition-transform duration-700"
+								widths={
+									dir.size === "large" ? [400, 600, 800, 1200] : [360, 480, 720]
+								}
+								sizes={
+									dir.size === "large"
+										? "(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+										: "(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+								}
+								quality={40}
+								loading="lazy"
+								fetchpriority="low"
+							/>
+							<div class="absolute inset-0 bg-gradient-to-t from-slate-900 via-slate-900/40 to-transparent" />
+						</div>
+
+						{/* Content */}
+						<div class="relative z-10 mt-auto p-8">
+							<h3
+								class={`font-bold mb-3 ${dir.size === "large" ? "text-2xl font-serif" : "text-xl font-sans uppercase tracking-tight"}`}
+							>
+								{dir.title}
+							</h3>
+
+							{dir.size === "large" ? (
+								<p class="text-slate-300 text-[15px] leading-relaxed mb-6 opacity-0 group-hover:opacity-100 transform translate-y-4 group-hover:translate-y-0 transition-all duration-300">
+									{dir.description}
+								</p>
+							) : null}
+
+							<div class="flex items-center gap-2 text-brand-primary font-bold text-xs uppercase tracking-widest transition-colors group-hover:text-white">
+								{dir.cta || dir.description}
+								<ArrowUpRight class="w-4 h-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+							</div>
+						</div>
+					</a>
+				))
+			}
+		</div>
+	</div>
+</section>

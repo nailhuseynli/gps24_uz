@@ -1,0 +1,21 @@
+---
+export const prerender = true;
+
+import SoftwareTemplate from "../../components/templates/SoftwareTemplate.astro";
+
+export async function getStaticPaths() {
+    return [
+        { params: { slug: "hecterra" } },
+        { params: { slug: "eco-driving" } },
+        { params: { slug: "nimbus" } },
+        { params: { slug: "fleetrun" } },
+        { params: { slug: "fuel-management" } },
+        { params: { slug: "logistics" } },
+        { params: { slug: "wiatag" } },
+    ];
+}
+
+const { slug } = Astro.params;
+---
+
+<SoftwareTemplate lang="ru" slug={slug!} />

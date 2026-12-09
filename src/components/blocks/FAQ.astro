@@ -1,0 +1,153 @@
+---
+import { ChevronDown } from "lucide-astro";
+import { defaultLocale } from "../../i18n/types";
+import type { Locale } from "../../i18n/types";
+
+interface FAQItem {
+	question: string;
+	answer: string;
+}
+
+interface Props {
+	title?: string;
+	items: FAQItem[];
+	wrapSection?: boolean;
+	lang?: Locale;
+}
+
+const {
+	lang = defaultLocale,
+	title = lang === "uz"
+		? "Ko'p so'raladigan savollar"
+		: lang === "en"
+			? "Frequently Asked Questions"
+			: "Часто задаваемые вопросы",
+	items,
+	wrapSection = true,
+} = Astro.props;
+
+// Generate JSON-LD for Search Engines
+const faqSchema = {
+	"@context": "https://schema.org",
+	"@type": "FAQPage",
+	mainEntity: items.map((item) => ({
+		"@type": "Question",
+		name: item.question,
+		acceptedAnswer: {
+			"@type": "Answer",
+			text: item.answer.replace(/<[^>]*>?/gm, ""), // Remove HTML tags for clean schema text
+		},
+	})),
+};
+---
+
+{
+	items && items.length > 0 && (
+		<>
+			<script
+				is:inline
+				type="application/ld+json"
+				set:html={JSON.stringify(faqSchema)}
+			/>
+			{wrapSection ? (
+				<section class="py-24 bg-white">
+					<div class="container mx-auto px-6 max-w-4xl">
+						{title && (
+							<h2 class="text-3xl md:text-5xl font-bold text-slate-900 mb-16 font-serif text-center">
+								{title}
+							</h2>
+						)}
+
+						<div class="border-t border-slate-200">
+							{items.map((item, index) => (
+								<div class="faq-item group border-b border-slate-200">
+									<button
+										type="button"
+										class="w-full flex items-center justify-between py-7 text-left cursor-pointer bg-transparent border-none outline-none"
+										aria-expanded="false"
+										data-index={index}
+									>
+										<span class="text-lg md:text-xl font-medium text-slate-800 group-aria-expanded:text-brand-primary transition-colors pr-8">
+											{item.question}
+										</span>
+										<div class="w-6 h-6 flex items-center justify-center shrink-0 text-slate-400 group-aria-expanded:text-brand-primary transition-all">
+											<ChevronDown class="w-6 h-6 transition-transform duration-300 group-aria-expanded:rotate-180" />
+										</div>
+									</button>
+
+									<div class="faq-content max-h-0 overflow-hidden transition-all duration-300 ease-in-out">
+										<div
+											class="pb-8 text-slate-500 text-lg leading-relaxed font-light"
+											set:html={item.answer}
+										/>
+									</div>
+								</div>
+							))}
+						</div>
+					</div>
+				</section>
+			) : (
+				<div class="max-w-4xl mx-auto">
+					{title && (
+						<h2 class="text-3xl md:text-5xl font-bold text-slate-900 mb-12 font-serif text-center">
+							{title}
+						</h2>
+					)}
+					<div class="border-t border-slate-200">
+						{items.map((item, index) => (
+							<div class="faq-item group border-b border-slate-200">
+								<button
+									type="button"
+									class="w-full flex items-center justify-between py-7 text-left cursor-pointer bg-transparent border-none outline-none"
+									aria-expanded="false"
+									data-index={index}
+								>
+									<span class="text-lg md:text-xl font-medium text-slate-800 group-aria-expanded:text-brand-primary transition-colors pr-8">
+										{item.question}
+									</span>
+									<div class="w-6 h-6 flex items-center justify-center shrink-0 text-slate-400 group-aria-expanded:text-brand-primary transition-all">
+										<ChevronDown class="w-6 h-6 transition-transform duration-300 group-aria-expanded:rotate-180" />
+									</div>
+								</button>
+
+								<div class="faq-content max-h-0 overflow-hidden transition-all duration-300 ease-in-out">
+									<div
+										class="pb-8 text-slate-500 text-lg leading-relaxed font-light"
+										set:html={item.answer}
+									/>
+								</div>
+							</div>
+						))}
+					</div>
+				</div>
+			)}
+		</>
+	)
+}
+
+<script>
+	function setupFaq() {
+		const items = document.querySelectorAll(".faq-item");
+
+		items.forEach((item) => {
+			const button = item.querySelector("button");
+			const content = item.querySelector(".faq-content") as HTMLElement;
+
+			button?.addEventListener("click", () => {
+				const isExpanded = button.getAttribute("aria-expanded") === "true";
+
+				// Update state
+				button.setAttribute("aria-expanded", (!isExpanded).toString());
+
+				if (!isExpanded) {
+					content.style.maxHeight = content.scrollHeight + "px";
+				} else {
+					content.style.maxHeight = "0px";
+				}
+			});
+		});
+	}
+
+	setupFaq();
+	document.addEventListener("astro:after-swap", setupFaq);
+</script>

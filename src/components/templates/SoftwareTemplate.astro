@@ -1,0 +1,454 @@
+---
+import { getSoftwareData } from "../../i18n/content/software";
+import { Image } from "astro:assets";
+
+import Layout from "../../layouts/Layout.astro";
+import Breadcrumbs from "../Breadcrumbs.astro";
+import { getRelativePath } from "../../i18n/slugs";
+import {
+	ChevronRight,
+	CheckCircle2,
+	ShieldCheck,
+	AlertTriangle,
+} from "lucide-astro";
+import FAQ from "../blocks/FAQ.astro";
+import QuoteCTA from "../blocks/QuoteCTA.astro";
+import { t as uiT } from "../../i18n/ui";
+import type { Locale, PageKey } from "../../i18n/types";
+import { defaultLocale } from "../../i18n/types";
+
+export interface Props {
+	pageKey?: PageKey;
+	lang?: Locale;
+	slug: string;
+}
+
+const { lang = defaultLocale, slug: propSlug } = Astro.props;
+
+const slug = propSlug.replace("_", "-");
+
+const slugToPageKey: Record<string, PageKey> = {
+	hecterra: "software_hecterra",
+	"eco-driving": "software_eco_driving",
+	nimbus: "software_nimbus",
+	fleetrun: "software_fleetrun",
+	"fuel-management": "software_fuel_management",
+	logistics: "software_logistics",
+	wiatag: "software_wiatag",
+};
+
+const data = getSoftwareData(lang, slug);
+const pageKey = slugToPageKey[slug];
+
+if (!data || !pageKey) {
+	console.error(`Missing data for slug: ${slug}`);
+}
+
+const softwareTitle =
+	lang === "ru" ? "ПО" : lang === "uz" ? "Dasturlar" : "Software";
+const heroAltPrefix =
+	lang === "uz"
+		? "Bo‘limga fon tasviri"
+		: lang === "en"
+			? "Background image for section"
+			: "Фоновое изображение к разделу";
+---
+
+<Layout
+	title={data
+		? data.seoTitle
+			? data.seoTitle
+			: `${data.title} — ${uiT("nav.software", lang)} | GPS24.UZ`
+		: "Content Not Found"}
+	description={data?.seoDesc || data?.heroDesc}
+	pageKey={pageKey || "software_hub"}
+	lang={lang}
+>
+	{
+		data && pageKey ? (
+			<>
+				{/* Hero Section */}
+				<section class="relative min-h-[500px] flex items-center pt-32 pb-20 overflow-hidden bg-slate-900 border-b border-white/5">
+					<div class="absolute inset-0">
+						<Image
+							src={data.heroImg}
+							alt={`${heroAltPrefix}: ${data.title}`}
+							width={1920}
+							height={1080}
+							widths={[800, 1200, 1600]}
+							sizes="(max-width: 640px) 100vw, (max-width: 1024px) 100vw, 1600px"
+							quality={55}
+							format="webp"
+							loading="eager"
+							fetchpriority="high"
+							class="w-full h-full object-cover opacity-60 scale-105"
+						/>
+						<div class="absolute inset-0 bg-gradient-to-r from-slate-900 via-slate-900/40 to-transparent" />
+						<div class="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-slate-900 to-transparent" />
+					</div>
+
+					<div class="container mx-auto px-6 relative z-10">
+						<div class="max-w-4xl">
+							<nav class="flex items-center gap-2 text-white/60 text-[10px] font-bold uppercase tracking-widest mb-10">
+								<a
+									href={getRelativePath("home", lang)}
+									class="hover:text-white transition-colors no-underline"
+								>
+									GPS24
+								</a>
+								<ChevronRight class="w-3 h-3 text-white/30" />
+								<span class="text-white/80">{softwareTitle}</span>
+								<ChevronRight class="w-3 h-3 text-white/30" />
+								<span class="text-white">{data.title}</span>
+							</nav>
+							<h1 class="text-3xl md:text-5xl lg:text-6xl font-bold text-white mb-6 leading-[1.1] tracking-tight">
+								{data.heroTitle}
+							</h1>
+							<p
+								class="text-white/60 text-lg md:text-xl mb-12 leading-relaxed max-w-2xl font-light"
+								set:html={data.heroDesc}
+							/>
+							<div class="flex flex-wrap gap-4">
+								<a
+									href={getRelativePath("contacts", lang)}
+									class="inline-block bg-[#008744] hover:bg-[#007038] text-white font-bold py-4 px-10 transition-all uppercase tracking-[0.2em] text-[10px] shadow-xl"
+								>
+									{data.ui.requestDemo}
+								</a>
+							</div>
+						</div>
+					</div>
+				</section>
+
+				<Breadcrumbs pageKey={pageKey} lang={lang} currentLabel={data.title} />
+
+				{/* Extra Blocks (Alternating Image/Text) */}
+				{data.extraBlocks &&
+					data.extraBlocks.map((block: any, idx: number) => (
+						<section
+							class={`py-20 overflow-hidden ${idx % 2 === 1 ? "bg-slate-50" : "bg-white"}`}
+						>
+							<div class="container mx-auto px-6">
+								<div
+									class={`max-w-6xl mx-auto flex flex-col lg:flex-row items-center gap-12 lg:gap-20 ${block.reverse ? "lg:flex-row-reverse" : ""}`}
+								>
+									<div class="w-full lg:w-1/2">
+										<div class="relative group">
+											<div class="absolute -inset-4 bg-[#008744]/5 scale-95 opacity-0 group-hover:scale-100 group-hover:opacity-100 transition-all duration-500" />
+											{block.img && (
+												<Image
+													src={block.img}
+													alt={block.title}
+													width={800}
+													height={500}
+													widths={[400, 600, 800]}
+													sizes="(max-width: 640px) 100vw, (max-width: 1024px) 100vw, 640px"
+													quality={60}
+													format="webp"
+													loading="lazy"
+													decoding="async"
+													class="relative w-full aspect-[16/10] lg:aspect-[16/9] object-cover shadow-2xl transition-transform duration-700 group-hover:scale-[1.02]"
+												/>
+											)}
+										</div>
+									</div>
+									<div class="w-full lg:w-1/2">
+										<h2 class="text-2xl md:text-3xl lg:text-4xl font-bold text-slate-900 mb-6 leading-[1.2] tracking-tight">
+											{block.title}
+										</h2>
+										<p
+											class="text-slate-500 text-base md:text-lg leading-relaxed"
+											set:html={block.desc}
+										/>
+									</div>
+								</div>
+							</div>
+						</section>
+					))}
+
+				{/* Problems Section */}
+				<section class="py-20 bg-white border-t border-slate-50">
+					<div class="container mx-auto px-6">
+						<div class="text-center mb-16">
+							<h2 class="text-2xl md:text-4xl font-bold text-slate-900 mb-4">
+								{data.problemsTitle}
+							</h2>
+							<div class="w-20 h-1 bg-brand-primary mx-auto mb-6" />
+						</div>
+
+						<div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+							{data.problems.map((prob: any) => (
+								<div class="p-8 bg-[#F8FAFC] border border-slate-100 hover:border-[#008744]/30 hover:bg-white hover:shadow-2xl transition-all duration-300 group">
+									<div class="w-12 h-12 bg-white shadow-sm flex items-center justify-center mb-6 group-hover:bg-amber-50 transition-colors">
+										<AlertTriangle class="w-6 h-6 text-amber-500" />
+									</div>
+									<h3 class="text-lg font-bold text-slate-900 mb-3 group-hover:text-brand-primary transition-colors">
+										{prob.title}
+									</h3>
+									<p
+										class="text-slate-500 text-sm leading-relaxed"
+										set:html={prob.desc}
+									/>
+								</div>
+							))}
+						</div>
+					</div>
+				</section>
+
+				{/* Tools Tabs Section */}
+				<section class="py-20 bg-[#F8FAFC] overflow-hidden">
+					<div class="container mx-auto px-6">
+						<div class="text-center mb-16">
+							<h2 class="text-2xl md:text-4xl font-bold text-slate-900 mb-4">
+								{data.toolsTitle}
+							</h2>
+							<div class="w-20 h-1 bg-brand-primary mx-auto" />
+						</div>
+
+						<div class="max-w-6xl mx-auto software-tabs-container">
+							{/* Tabs Header */}
+							<div class="flex flex-wrap justify-center gap-2 mb-12 bg-white p-2 shadow-sm border border-slate-100 w-fit mx-auto">
+								{data.tools.map((tool: any, idx: number) => (
+									<button
+										class={`tab-trigger px-8 py-4 font-bold text-[10px] uppercase tracking-widest transition-all ${idx === 0 ? "bg-[#008744] text-white shadow-xl" : "bg-transparent text-slate-400 hover:text-slate-600"}`}
+										data-tab={idx}
+									>
+										{tool.label}
+									</button>
+								))}
+							</div>
+
+							{/* Tabs Content */}
+							<div class="bg-white shadow-2xl overflow-hidden border border-slate-100">
+								{data.tools.map((tool: any, idx: number) => (
+									<div
+										class={`tab-content ${idx === 0 ? "flex" : "hidden"} flex-col lg:flex-row transition-all duration-500`}
+										data-tab-content={idx}
+									>
+										<div class="w-full lg:w-1/2 p-12 lg:p-16 flex flex-col justify-center">
+											<span class="text-[#008744] font-bold text-[10px] uppercase tracking-[0.2em] mb-4">
+												{data.ui.tool}
+												{idx + 1}
+											</span>
+											<h3 class="text-2xl md:text-3xl font-bold text-slate-900 mb-6">
+												{tool.title}
+											</h3>
+											<div class="w-12 h-1 bg-slate-100 mb-8" />
+											<p
+												class="text-slate-500 text-lg leading-relaxed mb-10"
+												set:html={tool.desc}
+											/>
+											<div class="flex flex-col gap-4">
+												<div class="flex items-center gap-3 text-slate-900 font-bold text-sm">
+													<div class="w-6 h-6 bg-[#008744]/10 flex items-center justify-center">
+														<CheckCircle2 class="w-4 h-4 text-[#008744]" />
+													</div>
+													<span>{data.ui.auto}</span>
+												</div>
+												<div class="flex items-center gap-3 text-slate-900 font-bold text-sm">
+													<div class="w-6 h-6 bg-[#008744]/10 flex items-center justify-center">
+														<CheckCircle2 class="w-4 h-4 text-[#008744]" />
+													</div>
+													<span>{data.ui.report}</span>
+												</div>
+											</div>
+										</div>
+										<div class="w-full lg:w-1/2 relative bg-slate-900 overflow-hidden aspect-video">
+											{tool.img && (
+												<Image
+													src={tool.img}
+													alt={tool.title}
+													width={800}
+													height={450}
+													widths={[400, 600, 800]}
+													sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 600px"
+													quality={60}
+													format="webp"
+													loading="lazy"
+													decoding="async"
+													class="w-full h-full object-cover opacity-80 group-hover:scale-105 transition-all duration-700"
+												/>
+											)}
+											<div class="absolute inset-0 bg-gradient-to-l from-transparent to-slate-900/40" />
+										</div>
+									</div>
+								))}
+							</div>
+						</div>
+					</div>
+				</section>
+
+				{/* Benefits Section */}
+				<section class="py-20 bg-white border-t border-slate-50">
+					<div class="container mx-auto px-6">
+						<div class="text-center mb-16">
+							<h2 class="text-2xl md:text-4xl font-bold text-slate-900 mb-4">
+								{data.advantagesTitle}
+							</h2>
+							<div class="w-20 h-1 bg-brand-primary mx-auto mb-6" />
+						</div>
+
+						<div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+							{data.advantages.map((adv: any) => (
+								<div class="p-8 bg-[#F8FAFC] border border-slate-100 hover:border-[#008744]/30 hover:bg-white hover:shadow-2xl transition-all duration-300 group">
+									<div class="w-12 h-12 bg-white shadow-sm flex items-center justify-center mb-6 group-hover:bg-[#008744]/10 transition-colors">
+										<ShieldCheck class="w-6 h-6 text-[#008744]" />
+									</div>
+									<h3 class="text-lg font-bold text-slate-900 mb-3 group-hover:text-brand-primary transition-colors">
+										{adv.title}
+									</h3>
+									<p
+										class="text-slate-500 text-sm leading-relaxed"
+										set:html={adv.desc}
+									/>
+								</div>
+							))}
+						</div>
+					</div>
+				</section>
+
+				<FAQ
+					title={data.ui.faqTitle}
+					items={data.faqs.map((f: any) => ({
+						question: f.q,
+						answer: f.a,
+					}))}
+				/>
+
+				{/* CTA Form */}
+				<QuoteCTA
+					lang={lang}
+					title={data.quoteTitle || uiT("contact.quote_title", lang)}
+					desc={
+						data.quoteDesc ||
+						(lang === "ru"
+							? `Узнайте, как решение ${data.title} может оптимизировать бизнес-процессы вашей компании.`
+							: lang === "uz"
+								? `Kompaniyangizning biznes jarayonlarini ${data.title} yechimi qanday optimallashtirishi mumkinligini bilib oling.`
+								: `Find out how the ${data.title} solution can optimize your company's business processes.`)
+					}
+				/>
+			</>
+		) : (
+			<div class="pt-32 pb-20 text-center">
+				<h2 class="text-2xl font-bold">
+					{lang === "uz"
+						? "Kontent topilmadi"
+						: lang === "en"
+							? "Content Not Found"
+							: "Контент не найден"}
+				</h2>
+				<p class="text-slate-500">
+					{lang === "uz"
+						? "So'ralgan dastur kontenti mavjud emas."
+						: lang === "en"
+							? "The requested software content is missing."
+							: "Запрошенный контент программы отсутствует."}
+				</p>
+			</div>
+		)
+	}
+	<script>
+		function setupSoftwareTabs() {
+			const containers = document.querySelectorAll(".software-tabs-container");
+
+			containers.forEach((container) => {
+				const triggers = container.querySelectorAll(".tab-trigger");
+				const contents = container.querySelectorAll("[data-tab-content]");
+
+				triggers.forEach((trigger) => {
+					trigger.addEventListener("click", () => {
+						const tabId =
+							trigger.getAttribute("data-target") ||
+							trigger.getAttribute("data-tab");
+
+						// Reset buttons
+						triggers.forEach((t) => {
+							t.classList.remove("bg-[#008744]", "text-white", "shadow-xl");
+							t.classList.add(
+								"bg-transparent",
+								"text-slate-400",
+								"hover:text-slate-600",
+							);
+						});
+
+						// Activate button
+						trigger.classList.add("bg-[#008744]", "text-white", "shadow-xl");
+						trigger.classList.remove(
+							"bg-transparent",
+							"text-slate-400",
+							"hover:text-slate-600",
+						);
+
+						// Switch content
+						contents.forEach((content) => {
+							if (
+								content.getAttribute("data-target") === tabId ||
+								content.getAttribute("data-tab-content") === tabId
+							) {
+								content.classList.remove("hidden");
+								content.classList.add("flex", "fade-in");
+							} else {
+								content.classList.add("hidden");
+								content.classList.remove("flex", "fade-in");
+							}
+						});
+					});
+				});
+			});
+		}
+
+		setupSoftwareTabs();
+		document.addEventListener("astro:after-swap", setupSoftwareTabs);
+	</script>
+
+	<style>
+		[x-cloak] {
+			display: none !important;
+		}
+
+		/* Smooth reveal animations */
+		.reveal {
+			opacity: 0;
+			transform: translateY(20px);
+			transition: all 0.6s ease-out;
+		}
+		.reveal.active {
+			opacity: 1;
+			transform: translateY(0);
+		}
+		.fade-in {
+			animation: fadeIn 0.6s ease-out forwards;
+		}
+		@keyframes fadeIn {
+			from {
+				opacity: 0;
+				transform: translateY(10px);
+			}
+			to {
+				opacity: 1;
+				transform: translateY(0);
+			}
+		}
+	</style>
+
+	<script is:inline>
+		document.addEventListener("DOMContentLoaded", () => {
+			const observer = new IntersectionObserver(
+				(entries) => {
+					entries.forEach((entry) => {
+						if (entry.isIntersecting) {
+							entry.target.classList.add("active");
+						}
+					});
+				},
+				{ threshold: 0.1 },
+			);
+
+			document.querySelectorAll("section").forEach((section) => {
+				section.classList.add("reveal");
+				observer.observe(section);
+			});
+		});
+	</script>
+</Layout>

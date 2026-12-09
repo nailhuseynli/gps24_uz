@@ -1,0 +1,653 @@
+---
+/**
+ * ServicesTemplate.astro
+ * Renders a single service (uslugi) page.
+ *
+ * Props:
+ *   lang  - 'ru' | 'uz' | 'en'
+ *   slug  - service slug (e.g. 'ustanovka-gps')
+ */
+
+import Layout from "../../layouts/Layout.astro";
+import Breadcrumbs from "../../components/Breadcrumbs.astro";
+import QuoteCTA from "../../components/blocks/QuoteCTA.astro";
+import FAQ from "../../components/blocks/FAQ.astro";
+import RelatedServices from "../../components/blocks/RelatedServices.astro";
+import { serviceRelatedLinks } from "../../config/related-links";
+import { Image } from "astro:assets";
+import {
+	CheckCircle2,
+	Shield,
+	Zap as ZapIcon,
+	BarChart3,
+	Settings,
+	ShieldCheck,
+	ChevronRight,
+	AlertTriangle,
+} from "lucide-astro";
+
+import { uslugiData } from "../../data/uslugi";
+import { servicesContent } from "../../i18n/content/services";
+import type { PageKey, Locale } from "../../i18n/types";
+import { getRelativePath, routes } from "../../i18n/slugs";
+import type { ImageMetadata } from "astro";
+import { t as uiT } from "../../i18n/ui";
+
+interface Props {
+	pageKey?: PageKey;
+	lang: Locale;
+	slug: string;
+}
+
+const { lang, slug } = Astro.props;
+const heroAltPrefix =
+	lang === "uz"
+		? "Bo‘limga fon tasviri"
+		: lang === "en"
+			? "Background image for section"
+			: "Фоновое изображение к разделу";
+
+// ── Image/asset data (always from source) ───────────────────────────────────
+const imgService = uslugiData.find((s) => s.slug === slug);
+
+if (!imgService) {
+	console.error(`Missing imgService for service: ${slug}`);
+}
+
+// ── PageKey mapping ─────────────────────────────────────────────────────────
+// Only RU slugs are needed here: src/pages/[lang]/[...slug].astro always
+// resolves `dataSlug` from `routes[pageKey].ru` before passing it as `slug`
+// to this template, regardless of the current `lang`. The UZ/EN slug
+// entries that used to live here were therefore always dead lookups.
+const slugToPageKey: Record<string, PageKey> = {
+	"ustanovka-gps": "services_gps_install",
+	"datchiki-topliva": "services_fuel_sensors",
+	"osevaya-nagruzka": "services_axle_load",
+	videonablyudenie: "services_video_monitoring",
+	"datchiki-naklona": "services_tilt_sensors",
+	"datchiki-dverey": "services_door_sensors",
+	"temperaturnyy-monitoring": "services_temperature",
+	motochasy: "services_engine_hours",
+	"erp-integratsiya": "services_erp",
+	"vyezdnoe-obsluzhivanie": "services_on_site",
+	"predotvrashchenie-khishcheniy": "services_antifraud",
+	"mezhdunarodnyy-monitoring": "services_international",
+	"can-shina": "services_can_shina",
+};
+
+// ── Text data with fallback to Russian ─────────────────────────────────────
+const ruList = (servicesContent.ru as any[]) ?? [];
+const langList = lang !== "ru" ? ((servicesContent[lang] as any[]) ?? []) : [];
+
+const pageKey = slugToPageKey[slug] as PageKey;
+
+// Find the content using PageKey instead of slug
+const ruSlug = routes[pageKey]?.ru?.split("/").pop();
+const langSlug = routes[pageKey]?.[lang]?.split("/").pop();
+
+const ruText = ruList.find((s) => s.slug === ruSlug) ?? {};
+const langText = langList.find((s) => s.slug === langSlug) ?? {};
+
+function t(key: string): string {
+	const translated = langText[key];
+	return translated && translated !== "" ? translated : (ruText[key] ?? "");
+}
+
+function tArr<T extends Record<string, any>>(key: string): T[] {
+	const ruArr: T[] = ruText[key] ?? [];
+	const lArr: T[] = langText[key] ?? [];
+	return ruArr.map((ruItem: T, i: number) => {
+		const lItem = lArr[i] ?? {};
+		const merged: any = {};
+		for (const k of Object.keys(ruItem)) {
+			const lv = (lItem as any)[k];
+			merged[k] = lv && lv !== "" ? lv : (ruItem as any)[k];
+		}
+		return merged as T;
+	});
+}
+
+// ── PageKey mapping ─────────────────────────────────────────────────────────
+
+const hubUrl = getRelativePath("services_hub", lang);
+const homeUrl = getRelativePath("home", lang);
+
+// ── Composed text fields ────────────────────────────────────────────────────
+const title = t("title");
+// Необязательные SEO-поля: если у услуги задан свой seoTitle/seoDesc в контенте —
+// используем их, иначе собираем из заголовка и описания (прежнее поведение).
+const seoTitle = t("seoTitle");
+const seoDesc = t("seoDesc");
+const heroTitle = t("heroTitle");
+const heroDesc = t("heroDesc");
+const introTitle = t("introTitle") || "Решение ваших бизнес-задач";
+const intro = t("intro");
+
+const benefits = tArr<{ title: string; desc: string }>("benefits");
+const steps = tArr<{ title: string; desc: string }>("steps");
+const faqs = tArr<{ question: string; answer: string }>("faqs");
+
+// Extra blocks & Tabs merging logic is handled by finalExtraBlocks below.
+
+// Tabs — merge images from source tabs
+function mergeTabs(ruTabs: any[], srcTabs: any[], lTabs: any[]): any[] {
+	return ruTabs.map((ruTab: any, i: number) => {
+		const lTab = lTabs?.[i] ?? {};
+		const srcTab = srcTabs?.[i] ?? {};
+		return {
+			id: ruTab.id,
+			label: lTab.label && lTab.label !== "" ? lTab.label : ruTab.label,
+			title: lTab.title && lTab.title !== "" ? lTab.title : ruTab.title,
+			desc: lTab.desc && lTab.desc !== "" ? lTab.desc : ruTab.desc,
+			img: srcTab.img,
+		};
+	});
+}
+
+// Build extraBlocks with tabs merged too
+const finalExtraBlocks = (imgService?.extraBlocks ?? []).map(
+	(srcBlock: any, i: number) => {
+		const ruB = ruText["extraBlocks"]?.[i] ?? {};
+		const lB = langText["extraBlocks"]?.[i] ?? {};
+		const base = {
+			type: srcBlock.type,
+			reverse: srcBlock.reverse ?? false,
+			title:
+				lB.title && lB.title !== "" ? lB.title : (ruB.title ?? srcBlock.title),
+			desc: lB.desc && lB.desc !== "" ? lB.desc : (ruB.desc ?? srcBlock.desc),
+			img: srcBlock.img,
+		};
+		if (srcBlock.type === "tabs") {
+			const ruTabs = ruB.tabs ?? srcBlock.tabs ?? [];
+			const lTabs = lB.tabs ?? [];
+			const srcTabs = srcBlock.tabs ?? [];
+			return { ...base, tabs: mergeTabs(ruTabs, srcTabs, lTabs) };
+		}
+		if (srcBlock.type === "problems") {
+			const ruItems = ruB.items ?? srcBlock.items ?? [];
+			const lItems = lB.items ?? [];
+			return {
+				...base,
+				items: ruItems.map((ruItem: any, j: number) => {
+					const lItem = lItems[j] ?? {};
+					return {
+						title:
+							lItem.title && lItem.title !== "" ? lItem.title : ruItem.title,
+						desc: lItem.desc && lItem.desc !== "" ? lItem.desc : ruItem.desc,
+					};
+				}),
+			};
+		}
+		return base;
+	},
+);
+
+// ── Schema.org Service markup ───────────────────────────────────────────────
+const serviceSchema = {
+	"@context": "https://schema.org",
+	"@type": "Service",
+	name: title,
+	description: heroDesc ? heroDesc.replace(/<[^>]*>?/gm, "") : "",
+	serviceType: title,
+	areaServed: { "@type": "Country", name: "Uzbekistan" },
+	provider: {
+		"@type": "Organization",
+		name: "GPS24.UZ",
+		url: "https://gps24.uz",
+		telephone: "+998 94 063 33 33",
+	},
+	url: `https://gps24.uz${getRelativePath(pageKey, lang)}`,
+};
+---
+
+<Layout
+	title={imgService ? seoTitle || `${title} - GPS24.UZ` : "404 - GPS24.UZ"}
+	description={seoDesc || (heroDesc ? heroDesc.replace(/<[^>]*>?/gm, "") : "")}
+	pageKey={pageKey}
+	lang={lang}
+>
+	<script
+		slot="head"
+		type="application/ld+json"
+		set:html={JSON.stringify(serviceSchema)}
+	/>
+	{
+		imgService ? (
+			<>
+				{/* Hero */}
+				<section class="relative min-h-[500px] flex items-center pt-32 pb-20 bg-slate-900 overflow-hidden border-b border-white/5">
+					<div class="absolute inset-0 z-0">
+						<div class="absolute inset-0 bg-gradient-to-r from-slate-900 via-slate-900/40 to-transparent z-10" />
+						<Image
+							src={imgService.image}
+							alt={`${heroAltPrefix}: ${title}`}
+							width={1920}
+							height={1080}
+							widths={[800, 1200, 1600]}
+							sizes="(max-width: 640px) 100vw, (max-width: 1024px) 100vw, 1600px"
+							quality={55}
+							format="webp"
+							loading="eager"
+							fetchpriority="high"
+							class="w-full h-full object-cover opacity-60 scale-105"
+						/>
+						<div class="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-slate-900 to-transparent" />
+					</div>
+
+					<div class="container mx-auto px-6 relative z-10">
+						<div class="max-w-4xl">
+							<nav class="flex items-center gap-2 text-white/60 text-[10px] font-bold uppercase tracking-widest mb-10">
+								<a
+									href={homeUrl}
+									class="hover:text-white transition-colors no-underline uppercase tracking-[0.2em]"
+								>
+									{uiT("nav.home", lang)}
+								</a>
+								<ChevronRight class="w-3 h-3 text-white/30" />
+								<a
+									href={hubUrl}
+									class="hover:text-white transition-colors no-underline uppercase tracking-[0.2em]"
+								>
+									{uiT("nav.services", lang)}
+								</a>
+								<ChevronRight class="w-3 h-3 text-white/30" />
+								<span class="text-white uppercase tracking-[0.2em]">
+									{title}
+								</span>
+							</nav>
+							<h1 class="text-3xl md:text-5xl lg:text-6xl font-bold text-white mb-6 leading-[1.1] tracking-tight">
+								{heroTitle}
+							</h1>
+							<p class="text-white/60 text-lg md:text-xl font-light leading-relaxed mb-12 max-w-2xl">
+								{heroDesc}
+							</p>
+							<a
+								href="#quote"
+								class="inline-block bg-[#008744] hover:bg-[#007038] text-white font-bold py-4 px-10 transition-all uppercase tracking-[0.2em] text-[10px] shadow-xl no-underline"
+							>
+								{lang === "uz"
+									? "So'rov qoldirish"
+									: lang === "en"
+										? "Leave a request"
+										: "Оставить заявку"}
+							</a>
+						</div>
+					</div>
+				</section>
+
+				<Breadcrumbs pageKey={pageKey} lang={lang} currentLabel={title} />
+
+				{/* Intro + Extra Blocks */}
+				<section class="py-24 bg-white">
+					<div class="container mx-auto px-6">
+						<div
+							class={`grid lg:grid-cols-2 gap-12 lg:gap-20 items-center ${finalExtraBlocks.length ? "mb-16" : "mb-24"}`}
+						>
+							<div class="max-w-2xl">
+								<h2 class="text-2xl md:text-3xl lg:text-4xl font-bold text-slate-900 mb-8 leading-[1.2] tracking-tight">
+									{introTitle}
+								</h2>
+								<div class="text-slate-500 text-base md:text-lg leading-relaxed font-light">
+									{intro}
+								</div>
+							</div>
+							{imgService.introImg ? (
+								<div class="relative group">
+									<div class="absolute -inset-4 bg-[#008744]/5 scale-95 opacity-0 group-hover:scale-100 group-hover:opacity-100 transition-all duration-500" />
+									<Image
+										src={imgService.introImg}
+										alt={introTitle}
+										width={800}
+										height={500}
+										widths={[400, 600, 800]}
+										sizes="(max-width: 640px) 100vw, (max-width: 1024px) 100vw, 640px"
+										quality={60}
+										format="webp"
+										loading="lazy"
+										decoding="async"
+										class="relative z-10 w-full aspect-video object-cover shadow-2xl transition-transform duration-700 group-hover:scale-[1.02]"
+									/>
+								</div>
+							) : (
+								<div class="grid grid-cols-2 gap-4">
+									<div class="bg-slate-50 p-8 flex flex-col items-center text-center justify-center border border-slate-100">
+										<Shield class="w-10 h-10 text-brand-primary mb-4" />
+										<span class="text-slate-900 font-bold uppercase tracking-widest text-[10px]">
+											Надежность
+										</span>
+									</div>
+									<div class="bg-slate-900 p-8 flex flex-col items-center text-center justify-center text-white">
+										<ZapIcon class="w-10 h-10 text-brand-primary mb-4" />
+										<span class="font-bold uppercase tracking-widest text-[10px]">
+											Скорость
+										</span>
+									</div>
+									<div class="bg-slate-900 p-8 flex flex-col items-center text-center justify-center text-white">
+										<BarChart3 class="w-10 h-10 text-brand-primary mb-4" />
+										<span class="font-bold uppercase tracking-widest text-[10px]">
+											Точность
+										</span>
+									</div>
+									<div class="bg-slate-50 p-8 flex flex-col items-center text-center justify-center border border-slate-100">
+										<Settings class="w-10 h-10 text-brand-primary mb-4" />
+										<span class="text-slate-900 font-bold uppercase tracking-widest text-[10px]">
+											Технологии
+										</span>
+									</div>
+								</div>
+							)}
+						</div>
+
+						{/* Dynamic Extra Blocks */}
+						{finalExtraBlocks.map((block) => {
+							if (block.type === "image-text") {
+								return (
+									<div
+										class={`flex flex-col lg:flex-row items-center gap-12 lg:gap-20 py-20 border-t border-slate-50 ${block.reverse ? "lg:flex-row-reverse" : ""}`}
+									>
+										<div class="w-full lg:w-1/2">
+											<h2 class="text-2xl md:text-3xl lg:text-4xl font-bold text-slate-900 mb-6 leading-[1.2] tracking-tight">
+												{block.title}
+											</h2>
+											<p class="text-slate-500 text-base md:text-lg leading-relaxed whitespace-pre-line font-light">
+												{block.desc}
+											</p>
+										</div>
+										{block.img && (
+											<div class="w-full lg:w-1/2 relative group">
+												<div class="absolute -inset-4 bg-[#008744]/5 scale-95 opacity-0 group-hover:scale-100 group-hover:opacity-100 transition-all duration-500" />
+												<Image
+													src={block.img as ImageMetadata}
+													alt={block.title}
+													width={800}
+													height={500}
+													widths={[400, 600, 800]}
+													sizes="(max-width: 640px) 100vw, (max-width: 1024px) 100vw, 640px"
+													quality={60}
+													format="webp"
+													loading="lazy"
+													decoding="async"
+													class="relative w-full aspect-[16/10] lg:aspect-[16/9] object-cover shadow-2xl transition-transform duration-700 group-hover:scale-[1.02]"
+												/>
+											</div>
+										)}
+									</div>
+								);
+							}
+
+							if (block.type === "problems") {
+								return (
+									<div class="py-24 border-t border-slate-50">
+										<div class="text-center mb-16">
+											<h2 class="text-2xl md:text-4xl font-bold text-slate-900 mb-4">
+												{block.title}
+											</h2>
+											<div class="w-20 h-1 bg-brand-primary mx-auto mb-6" />
+											<p class="text-slate-500 max-w-2xl mx-auto">
+												{block.desc}
+											</p>
+										</div>
+										<div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+											{(block as any).items?.map((item: any) => (
+												<div class="p-8 bg-[#F8FAFC] border border-slate-100 hover:border-[#008744]/30 hover:bg-white hover:shadow-2xl transition-all duration-300 group">
+													<div class="w-12 h-12 bg-white shadow-sm flex items-center justify-center mb-6 group-hover:bg-amber-50 transition-colors">
+														<AlertTriangle class="w-6 h-6 text-amber-500" />
+													</div>
+													<h3 class="font-bold text-slate-900 mb-3 group-hover:text-brand-primary transition-colors">
+														{item.title}
+													</h3>
+													<p class="text-sm text-slate-500 leading-relaxed font-light">
+														{item.desc}
+													</p>
+												</div>
+											))}
+										</div>
+									</div>
+								);
+							}
+
+							if (block.type === "tabs") {
+								return (
+									<div
+										id="equipment-tabs"
+										class="py-24 border-t border-slate-50 equipment-tabs-container"
+									>
+										<div class="text-center mb-16">
+											<h2 class="text-2xl md:text-4xl font-bold text-slate-900 mb-4">
+												{block.title}
+											</h2>
+											<div class="w-20 h-1 bg-brand-primary mx-auto" />
+										</div>
+										<div class="flex flex-wrap justify-center gap-2 mb-12 bg-white p-2 shadow-sm border border-slate-100 w-fit mx-auto">
+											{(block as any).tabs?.map((tab: any, idx: number) => (
+												<button
+													class={`tab-btn px-8 py-4 font-bold text-[10px] uppercase tracking-widest transition-all ${idx === 0 ? "bg-[#008744] text-white shadow-xl" : "bg-transparent text-slate-400 hover:text-slate-600"}`}
+													data-target={`${slug}-${tab.id}`}
+												>
+													{tab.label}
+												</button>
+											))}
+										</div>
+										<div class="max-w-6xl mx-auto bg-white shadow-2xl overflow-hidden border border-slate-100">
+											{(block as any).tabs?.map((tab: any, idx: number) => (
+												<div
+													id={`${slug}-${tab.id}`}
+													class={`tab-content ${idx === 0 ? "flex" : "hidden"} flex-col lg:flex-row transition-all duration-500`}
+												>
+													<div class="w-full lg:w-1/2 p-12 lg:p-16 flex flex-col justify-center">
+														<span class="text-[#008744] font-bold text-[10px] uppercase tracking-[0.2em] mb-4">
+															{lang === "uz"
+																? "Variant"
+																: lang === "en"
+																	? "Option"
+																	: "Вариант"}{" "}
+															#{idx + 1}
+														</span>
+														<h3 class="text-2xl md:text-3xl font-bold text-slate-900 mb-6">
+															{tab.title}
+														</h3>
+														<div class="w-12 h-1 bg-slate-100 mb-8" />
+														<p class="text-slate-500 text-lg leading-relaxed mb-10 font-light">
+															{tab.desc}
+														</p>
+														<div class="flex items-center gap-4 text-[#008744] font-bold uppercase tracking-widest text-[10px]">
+															<CheckCircle2 class="w-5 h-5" />
+															{lang === "uz"
+																? "O'rnatishga tayyor"
+																: lang === "en"
+																	? "Ready for installation"
+																	: "Готово к установке"}
+														</div>
+													</div>
+													{tab.img && (
+														<div class="w-full lg:w-1/2 relative bg-slate-900 overflow-hidden aspect-video">
+															<Image
+																src={tab.img as ImageMetadata}
+																alt={tab.title}
+																width={800}
+																height={450}
+																widths={[400, 600, 800]}
+																sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 600px"
+																quality={60}
+																format="webp"
+																loading="lazy"
+																decoding="async"
+																class="w-full h-full object-cover opacity-80"
+															/>
+															<div class="absolute inset-0 bg-gradient-to-l from-transparent to-slate-900/40" />
+														</div>
+													)}
+												</div>
+											))}
+										</div>
+									</div>
+								);
+							}
+							return null;
+						})}
+
+						{/* Benefits */}
+						<div class="py-24 border-t border-slate-50">
+							<div class="text-center mb-16">
+								<h2 class="text-2xl md:text-4xl font-bold text-slate-900 mb-4">
+									{lang === "uz"
+										? "Nima uchun bizni tanlashadi"
+										: lang === "en"
+											? "Why choose us"
+											: "Почему выбирают нас"}
+								</h2>
+								<div class="w-20 h-1 bg-brand-primary mx-auto" />
+							</div>
+							<div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+								{benefits.map((benefit) => (
+									<div class="p-8 bg-[#F8FAFC] border border-slate-100 hover:border-[#008744]/30 hover:bg-white hover:shadow-2xl transition-all duration-300 group flex flex-col h-full">
+										<div class="w-12 h-12 bg-white shadow-sm flex items-center justify-center mb-6 group-hover:bg-[#008744]/10 transition-colors">
+											<ShieldCheck class="w-6 h-6 text-[#008744]" />
+										</div>
+										<h3 class="text-lg font-bold text-slate-900 mb-3 group-hover:text-brand-primary transition-colors">
+											{benefit.title}
+										</h3>
+										<p
+											class="text-slate-500 text-sm leading-relaxed font-light flex-1"
+											set:html={benefit.desc}
+										/>
+									</div>
+								))}
+							</div>
+						</div>
+					</div>
+				</section>
+
+				{/* How We Work */}
+				<section class="py-24 bg-slate-900 text-white overflow-hidden relative border-t border-white/5">
+					<div class="absolute top-0 right-0 w-1/2 h-full bg-[#008744]/5 -skew-x-12 translate-x-1/2" />
+					<div class="container mx-auto px-6 relative z-10">
+						<div class="text-center mb-20">
+							<h2 class="text-3xl md:text-5xl font-bold mb-6 tracking-tight">
+								{lang === "uz"
+									? "Biz qanday ishlaymiz"
+									: lang === "en"
+										? "How we work"
+										: "Как мы работаем"}
+							</h2>
+							<div class="w-24 h-1 bg-[#008744] mx-auto" />
+						</div>
+						<div class="grid lg:grid-cols-3 gap-0 relative">
+							{steps.map((step, idx) => (
+								<div class="relative p-12 group hover:bg-white/5 transition-colors duration-500">
+									{idx < 2 && (
+										<div class="hidden lg:block absolute top-1/2 -right-4 w-8 h-px bg-white/20 z-10" />
+									)}
+									<div class="text-[120px] font-black text-white/5 absolute -top-4 -left-2 leading-none pointer-events-none group-hover:text-[#008744]/10 transition-colors">
+										{idx + 1}
+									</div>
+									<div class="relative z-10">
+										<h3 class="text-2xl font-bold mb-4">{step.title}</h3>
+										<p class="text-slate-400 font-light leading-relaxed">
+											{step.desc}
+										</p>
+									</div>
+								</div>
+							))}
+						</div>
+					</div>
+				</section>
+
+				{/* FAQ */}
+				<FAQ
+					title={
+						lang === "uz"
+							? "Ushbu xizmat bo'yicha savollar"
+							: lang === "en"
+								? "Questions about this service"
+								: "Вопросы об этой услуге"
+					}
+					items={faqs}
+				/>
+
+				{/* Related solutions (internal linking) */}
+				<RelatedServices
+					lang={lang}
+					keys={serviceRelatedLinks[ruSlug ?? slug] ?? []}
+				/>
+
+				{/* CTA Form */}
+				<QuoteCTA lang={lang} />
+			</>
+		) : (
+			<div class="py-32 text-center">
+				<h2 class="text-2xl font-bold">Content Not Found</h2>
+				<p class="text-slate-500">Service data is missing for "{slug}".</p>
+			</div>
+		)
+	}
+
+	<style>
+		.fade-in {
+			animation: fadeIn 0.7s ease-out forwards;
+		}
+		@keyframes fadeIn {
+			from {
+				opacity: 0;
+				transform: translateY(10px);
+			}
+			to {
+				opacity: 1;
+				transform: translateY(0);
+			}
+		}
+	</style>
+
+	<script>
+		function setupTabs() {
+			// Scope each tabs container separately
+			const tabContainers = document.querySelectorAll(
+				".equipment-tabs-container",
+			);
+
+			tabContainers.forEach((container) => {
+				const btns = container.querySelectorAll(".tab-btn");
+				const contents = container.querySelectorAll(".tab-content");
+
+				btns.forEach((btn) => {
+					btn.addEventListener("click", () => {
+						const target = btn.getAttribute("data-target");
+
+						// Update buttons in this container
+						btns.forEach((b) => {
+							b.classList.remove("bg-[#008744]", "text-white", "shadow-xl");
+							b.classList.add(
+								"bg-transparent",
+								"text-slate-400",
+								"hover:text-slate-600",
+							);
+							b.setAttribute("aria-selected", "false");
+						});
+						btn.classList.add("bg-[#008744]", "text-white", "shadow-xl");
+						btn.classList.remove(
+							"bg-transparent",
+							"text-slate-400",
+							"hover:text-slate-600",
+						);
+						btn.setAttribute("aria-selected", "true");
+
+						// Toggle contents in this container
+						contents.forEach((content) => {
+							if (content.id === target) {
+								content.classList.remove("hidden");
+								content.classList.add("flex", "fade-in");
+							} else {
+								content.classList.add("hidden");
+								content.classList.remove("flex", "fade-in");
+							}
+						});
+					});
+				});
+			});
+		}
+
+		// Run on page load and after Astro swaps
+		setupTabs();
+		document.addEventListener("astro:after-swap", setupTabs);
+	</script>
+</Layout>

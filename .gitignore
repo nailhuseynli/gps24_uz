@@ -1,0 +1,38 @@
+# build output
+dist/
+# generated types
+.astro/
+
+# dependencies
+node_modules/
+
+# logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+
+# environment variables
+.env
+.env.production
+
+# macOS-specific files
+.DS_Store
+
+# jetbrains setting folder
+.idea/
+
+# VS Code workspace (keep .vscode/ for shared settings if committed intentionally)
+.vscode/*.log
+
+# Migration artefacts (kept out of repo; do not reintroduce)
+*.bak
+*.ts.bak
+build_log.txt
+href_matches.txt
+error_log.html
+dehqonchilik.html
+
+# Claude Code workspace
+.claude/

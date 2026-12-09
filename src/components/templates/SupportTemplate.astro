@@ -1,0 +1,222 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import Breadcrumbs from "../../components/Breadcrumbs.astro";
+import ContactForm from "../../components/ContactForm.astro";
+import FAQ from "../../components/blocks/FAQ.astro";
+import {
+	Phone,
+	MessageCircle,
+	Clock,
+	ShieldCheck,
+	Headphones,
+	Play,
+	Wrench,
+} from "lucide-astro";
+import { Image } from "astro:assets";
+import supportHero from "../../assets/images/pages/support/support_hero.jpg";
+import supportVideo from "../../assets/images/pages/support/support_video_guide.jpg";
+
+import type { Locale, PageKey } from "../../i18n/types";
+import { defaultLocale } from "../../i18n/types";
+import { supportContent } from "../../i18n/content/support";
+
+interface Props {
+	pageKey?: any;
+	lang?: Locale;
+}
+
+const { lang = defaultLocale } = Astro.props;
+const content = supportContent[lang];
+const pageKey: PageKey = "support";
+
+const supportAlt =
+	lang === "uz"
+		? "GPS24.UZ texnik qo'llab-quvvatlash jamoasi"
+		: lang === "en"
+			? "GPS24.UZ technical support team"
+			: "Команда технической поддержки GPS24.UZ";
+
+const slaItems = [
+	{ ...content.sla[0], icon: Clock },
+	{ ...content.sla[1], icon: Headphones },
+	{ ...content.sla[2], icon: ShieldCheck },
+	{ ...content.sla[3], icon: Wrench },
+];
+---
+
+<Layout
+	title={`${content.seo.title} | GPS24.UZ`}
+	description={content.seo.description}
+	pageKey={pageKey}
+	lang={lang}
+>
+	{/* Hero Section */}
+	<section class="relative pt-32 pb-20 bg-[#021F33] overflow-hidden">
+		<div class="absolute inset-0 opacity-10">
+			<Image
+				src={supportHero}
+				alt={supportAlt}
+				width={1920}
+				height={1080}
+				widths={[800, 1200, 1600]}
+				sizes="(max-width: 640px) 100vw, (max-width: 1024px) 100vw, 1600px"
+				quality={55}
+				format="webp"
+				loading="eager"
+				fetchpriority="high"
+				class="w-full h-full object-cover"
+			/>
+		</div>
+		<div class="container mx-auto px-6 relative z-10">
+			<div class="flex flex-col lg:flex-row items-center gap-12">
+				<div class="lg:w-1/2">
+					<div
+						class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#008744]/20 border border-[#008744]/30 text-[#008744] font-bold text-[10px] uppercase tracking-widest mb-6"
+					>
+						<Headphones class="w-3 h-3" />
+						<span>{content.hero.badge}</span>
+					</div>
+					<h1
+						class="text-4xl md:text-5xl lg:text-6xl font-bold text-white mb-6 leading-tight"
+						set:html={content.hero.title}
+					/>
+					<p class="text-slate-400 text-lg leading-relaxed mb-8 max-w-lg">
+						{content.hero.description}
+					</p>
+
+					<div class="flex flex-col sm:flex-row gap-4">
+						<a
+							href="#contact"
+							class="inline-flex items-center justify-center gap-3 bg-[#008744] text-white px-8 py-4 font-bold uppercase tracking-widest hover:bg-[#007038] transition-all shadow-lg hover:shadow-[#008744]/50 no-underline text-xs"
+						>
+							<MessageCircle class="w-4 h-4" />
+							{content.hero.buttonText}
+						</a>
+						<a
+							href="tel:+998900398008"
+							class="inline-flex items-center justify-center gap-3 bg-white/10 text-white px-8 py-4 font-bold uppercase tracking-widest hover:bg-white/20 transition-all backdrop-blur-sm border border-white/10 no-underline text-xs"
+						>
+							<Phone class="w-4 h-4" />
+							{content.hero.phone}
+						</a>
+					</div>
+				</div>
+
+				<div class="lg:w-1/2 relative group">
+					<div
+						class="relative aspect-video bg-slate-900 overflow-hidden shadow-2xl border border-white/10"
+					>
+						<Image
+							src={supportVideo}
+							alt={lang === "uz"
+								? "GPS24.UZ texnik qo'llab-quvvatlash xizmati videosi"
+								: lang === "en"
+									? "GPS24.UZ technical support service video"
+									: "Видео о службе технической поддержки GPS24.UZ"}
+							width={800}
+							height={450}
+							widths={[400, 600, 800]}
+							sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 600px"
+							quality={60}
+							format="webp"
+							loading="lazy"
+							decoding="async"
+							class="absolute inset-0 w-full h-full object-cover opacity-60 group-hover:scale-110 transition-transform duration-1000"
+						/>
+						<div class="absolute inset-0 flex items-center justify-center">
+							<div
+								class="w-20 h-20 bg-white/20 backdrop-blur-md flex items-center justify-center rounded-full hover:scale-110 transition-transform cursor-pointer group-hover:bg-[#008744]/20 border border-white/30"
+							>
+								<div
+									class="w-16 h-16 bg-white flex items-center justify-center rounded-full shadow-lg"
+								>
+									<Play class="w-6 h-6 text-[#008744] fill-[#008744] ml-1" />
+								</div>
+							</div>
+						</div>
+						<div
+							class="absolute bottom-6 left-6 right-6 p-4 bg-black/40 backdrop-blur-sm border-l-4 border-[#008744]"
+						>
+							<p class="text-white font-bold text-sm">
+								{content.hero.videoPrompt}
+							</p>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</section>
+
+	{/* SLA / Quality Section */}
+	<section class="py-24 bg-white">
+		<div class="container mx-auto px-6">
+			<div class="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
+				{
+					slaItems.map((item: any) => {
+						const Icon = item.icon;
+						return (
+							<div class="p-8 bg-slate-50 hover:bg-white hover:shadow-xl transition-all duration-300 border border-slate-100 group">
+								<div class="w-12 h-12 bg-white flex items-center justify-center shadow-sm mb-6 group-hover:scale-110 transition-transform duration-300">
+									<Icon class="w-6 h-6 text-[#008744]" />
+								</div>
+								<h3 class="text-lg font-bold text-slate-900 mb-3 group-hover:text-[#008744] transition-colors">
+									{item.title}
+								</h3>
+								<p class="text-slate-500 text-sm leading-relaxed">
+									{item.desc}
+								</p>
+							</div>
+						);
+					})
+				}
+			</div>
+		</div>
+	</section>
+
+	<Breadcrumbs pageKey={pageKey} lang={lang} />
+
+	{/* Section 3: FAQ */}
+	<FAQ title={content.faqSection.title} items={content.faqSection.items} />
+
+	{/* Final CTA - Text (30%), Form (70%) */}
+	<div class="bg-slate-50 py-32 border-t border-slate-200">
+		<div class="container mx-auto px-6">
+			<div class="grid lg:grid-cols-10 gap-12 lg:gap-20 items-center">
+				{/* Left: Text Content (30%) */}
+				<div class="lg:col-span-3">
+					<span
+						class="text-brand-primary font-bold uppercase tracking-[0.4em] text-[10px] mb-6 block"
+						>{content.finalCta.badge}</span
+					>
+					<h2
+						class="text-3xl md:text-5xl font-bold text-slate-900 mb-8 font-serif tracking-tight leading-tight"
+						set:html={content.finalCta.title}
+					/>
+					<p
+						class="text-slate-500 text-lg mb-8 font-light leading-relaxed max-w-md"
+					>
+						{content.finalCta.description}
+					</p>
+					<div
+						class="flex items-center gap-4 text-brand-primary font-bold uppercase tracking-[0.2em] text-[10px]"
+					>
+						<div class="w-12 h-[1px] bg-brand-primary"></div>
+						{content.finalCta.department}
+					</div>
+				</div>
+
+				{/* Right: Form Card (70%) */}
+				<div class="lg:col-span-7">
+					<ContactForm
+						lang={lang}
+						showFaq={false}
+						showAddress={true}
+						showSidebar={true}
+						fullWidth={true}
+						className="p-0 bg-transparent"
+					/>
+				</div>
+			</div>
+		</div>
+	</div>
+</Layout>

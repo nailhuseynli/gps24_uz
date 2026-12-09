@@ -1,0 +1,228 @@
+---
+import {
+	locales,
+	defaultLocale,
+	type PageKey,
+	type Locale,
+} from "../../i18n/types";
+import { routes } from "../../i18n/slugs";
+
+// ── Templates ──────────────────────────────────────────────────────────────
+import HomeTemplate from "../../components/templates/HomeTemplate.astro";
+import AboutTemplate from "../../components/templates/AboutTemplate.astro";
+import HistoryTemplate from "../../components/templates/HistoryTemplate.astro";
+import AwardsTemplate from "../../components/templates/AwardsTemplate.astro";
+import ClientsTemplate from "../../components/templates/ClientsTemplate.astro";
+import ReviewsTemplate from "../../components/templates/ReviewsTemplate.astro";
+import PartnersTemplate from "../../components/templates/PartnersTemplate.astro";
+import CareersTemplate from "../../components/templates/CareersTemplate.astro";
+import ContactsTemplate from "../../components/templates/ContactsTemplate.astro";
+import SupportTemplate from "../../components/templates/SupportTemplate.astro";
+import BlogTemplate from "../../components/templates/BlogTemplate.astro";
+import BlogPostTemplate from "../../components/templates/BlogPostTemplate.astro";
+import SitemapTemplate from "../../components/templates/SitemapTemplate.astro";
+import DocumentsTemplate from "../../components/templates/DocumentsTemplate.astro";
+import PrivacyTemplate from "../../components/templates/PrivacyTemplate.astro";
+import TermsTemplate from "../../components/templates/TermsTemplate.astro";
+import OfferTemplate from "../../components/templates/OfferTemplate.astro";
+import DemoTemplate from "../../components/templates/DemoTemplate.astro";
+
+import FeaturesTemplate from "../../components/templates/FeaturesTemplate.astro";
+import GpsMonitoringTemplate from "../../components/templates/GpsMonitoringTemplate.astro";
+import FuelControlTemplate from "../../components/templates/FuelControlTemplate.astro";
+import VideoMonitoringTemplate from "../../components/templates/VideoMonitoringTemplate.astro";
+
+import SatelliteHubTemplate from "../../components/templates/SatelliteHubTemplate.astro";
+import SatelliteTemplate from "../../components/templates/SatelliteTemplate.astro";
+import ServicesHubTemplate from "../../components/templates/ServicesHubTemplate.astro";
+import ServicesTemplate from "../../components/templates/ServicesTemplate.astro";
+import IndustriesHubTemplate from "../../components/templates/IndustriesHubTemplate.astro";
+import IndustryTemplate from "../../components/templates/IndustryTemplate.astro";
+import SoftwareHubTemplate from "../../components/templates/SoftwareHubTemplate.astro";
+import SoftwareTemplate from "../../components/templates/SoftwareTemplate.astro";
+import WialonTemplate from "../../components/templates/WialonTemplate.astro";
+import EquipmentHubTemplate from "../../components/templates/EquipmentHubTemplate.astro";
+import EquipmentTemplate from "../../components/templates/EquipmentTemplate.astro";
+
+export const prerender = true;
+
+export function getStaticPaths() {
+	const paths: Array<{
+		params: { lang: string; slug: string };
+		props: { pageKey: PageKey };
+	}> = [];
+
+	const targetLocales = locales.filter((lang) => lang !== defaultLocale);
+
+	for (const lang of targetLocales) {
+		for (const [key, slugs] of Object.entries(routes) as [
+			PageKey,
+			Record<Locale, string | undefined>,
+		][]) {
+			const slug = slugs[lang];
+			if (slug) {
+				paths.push({
+					params: { lang, slug },
+					props: { pageKey: key },
+				});
+			}
+		}
+	}
+
+	return paths;
+}
+
+const { lang, slug } = Astro.params;
+const typedLang = (lang ?? defaultLocale) as Locale;
+const { pageKey } = Astro.props;
+
+// Extract the last part of the slug for sub-page templates
+const slugParts = slug?.split("/") ?? [];
+const subSlug = slugParts[slugParts.length - 1] ?? "";
+
+// Derived slug for data lookup (always use the Russian slug as the key)
+const dataSlug = routes[pageKey]?.ru?.split("/").pop() || subSlug;
+---
+
+{pageKey === "home" && <HomeTemplate lang={typedLang} />}
+{pageKey === "about" && <AboutTemplate lang={typedLang} />}
+{pageKey === "history" && <HistoryTemplate lang={typedLang} />}
+{pageKey === "awards" && <AwardsTemplate lang={typedLang} />}
+{pageKey === "clients" && <ClientsTemplate lang={typedLang} />}
+{pageKey === "reviews" && <ReviewsTemplate lang={typedLang} />}
+{pageKey === "partners" && <PartnersTemplate lang={typedLang} />}
+{pageKey === "careers" && <CareersTemplate lang={typedLang} />}
+{pageKey === "contacts" && <ContactsTemplate lang={typedLang} />}
+{pageKey === "support" && <SupportTemplate lang={typedLang} />}
+{pageKey === "blog" && <BlogTemplate lang={typedLang} />}
+{
+	pageKey === "blog_taxi_fraud" && (
+		<BlogPostTemplate lang={typedLang} postKey="blog_taxi_fraud" />
+	)
+}
+{
+	pageKey === "blog_gnss_vs_gps" && (
+		<BlogPostTemplate lang={typedLang} postKey="blog_gnss_vs_gps" />
+	)
+}
+{
+	pageKey === "blog_eco_driving" && (
+		<BlogPostTemplate lang={typedLang} postKey="blog_eco_driving" />
+	)
+}
+{
+	pageKey === "blog_agri" && (
+		<BlogPostTemplate lang={typedLang} postKey="blog_agri" />
+	)
+}
+{
+	pageKey === "blog_tachograph" && (
+		<BlogPostTemplate lang={typedLang} postKey="blog_tachograph" />
+	)
+}
+{
+	pageKey === "blog_special_equipment" && (
+		<BlogPostTemplate lang={typedLang} postKey="blog_special_equipment" />
+	)
+}
+{
+	pageKey === "blog_azercosmos" && (
+		<BlogPostTemplate lang={typedLang} postKey="blog_azercosmos" />
+	)
+}
+{pageKey === "sitemap" && <SitemapTemplate lang={typedLang} />}
+{pageKey === "documents" && <DocumentsTemplate lang={typedLang} />}
+{pageKey === "privacy" && <PrivacyTemplate lang={typedLang} />}
+{pageKey === "terms" && <TermsTemplate lang={typedLang} />}
+{pageKey === "public_offer" && <OfferTemplate lang={typedLang} />}
+{pageKey === "demo" && <DemoTemplate lang={typedLang} />}
+
+{pageKey === "features" && <FeaturesTemplate lang={typedLang} />}
+{pageKey === "gps_monitoring" && <GpsMonitoringTemplate lang={typedLang} />}
+{pageKey === "fuel_control" && <FuelControlTemplate lang={typedLang} />}
+{pageKey === "video_monitoring" && <VideoMonitoringTemplate lang={typedLang} />}
+
+{pageKey === "satellite_hub" && <SatelliteHubTemplate lang={typedLang} />}
+{
+	(pageKey === "satellite_telecom" ||
+		pageKey === "satellite_earth_observation" ||
+		pageKey === "satellite_ground_station" ||
+		pageKey === "satellite_training" ||
+		pageKey === "satellite_research" ||
+		pageKey === "satellite_academy") && (
+		<SatelliteTemplate lang={typedLang} slug={dataSlug} />
+	)
+}
+
+{pageKey === "services_hub" && <ServicesHubTemplate lang={typedLang} />}
+{
+	(pageKey === "services_gps_install" ||
+		pageKey === "services_fuel_sensors" ||
+		pageKey === "services_axle_load" ||
+		pageKey === "services_video_monitoring" ||
+		pageKey === "services_tilt_sensors" ||
+		pageKey === "services_door_sensors" ||
+		pageKey === "services_temperature" ||
+		pageKey === "services_engine_hours" ||
+		pageKey === "services_erp" ||
+		pageKey === "services_on_site" ||
+		pageKey === "services_antifraud" ||
+		pageKey === "services_international" ||
+		pageKey === "services_can_shina") && (
+		<ServicesTemplate lang={typedLang} slug={dataSlug} />
+	)
+}
+
+{pageKey === "industries_hub" && <IndustriesHubTemplate lang={typedLang} />}
+{
+	(pageKey === "industries_civil_construction" ||
+		pageKey === "industries_industrial_construction" ||
+		pageKey === "industries_road_construction" ||
+		pageKey === "industries_machinery_service" ||
+		pageKey === "industries_infrastructure" ||
+		pageKey === "industries_trucking" ||
+		pageKey === "industries_public_transport" ||
+		pageKey === "industries_taxi_rent" ||
+		pageKey === "industries_railway" ||
+		pageKey === "industries_airport_gse" ||
+		pageKey === "industries_ev_fleet" ||
+		pageKey === "industries_logistics" ||
+		pageKey === "industries_warehouse" ||
+		pageKey === "industries_container" ||
+		pageKey === "industries_cold_chain" ||
+		pageKey === "industries_ecommerce" ||
+		pageKey === "industries_fmcg" ||
+		pageKey === "industries_agriculture" ||
+		pageKey === "industries_crop_production" ||
+		pageKey === "industries_livestock" ||
+		pageKey === "industries_agro_holdings" ||
+		pageKey === "industries_agro_logistics" ||
+		pageKey === "industries_agro_processing") && (
+		<IndustryTemplate lang={typedLang} slug={dataSlug} />
+	)
+}
+
+{pageKey === "software_hub" && <SoftwareHubTemplate lang={typedLang} />}
+{
+	(pageKey === "software_hecterra" ||
+		pageKey === "software_eco_driving" ||
+		pageKey === "software_nimbus" ||
+		pageKey === "software_fleetrun" ||
+		pageKey === "software_fuel_management" ||
+		pageKey === "software_logistics" ||
+		pageKey === "software_wiatag") && (
+		<SoftwareTemplate lang={typedLang} slug={dataSlug} />
+	)
+}
+
+{pageKey === "wialon" && <WialonTemplate lang={typedLang} />}
+
+{pageKey === "equipment_hub" && <EquipmentHubTemplate lang={typedLang} />}
+{
+	(pageKey === "equipment_teltonika_130" ||
+		pageKey === "equipment_teltonika_140" ||
+		pageKey === "equipment_teltonika_920" ||
+		pageKey === "equipment_queclink_gv50") && (
+		<EquipmentTemplate lang={typedLang} slug={dataSlug} />
+	)
+}

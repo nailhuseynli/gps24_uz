@@ -1,0 +1,116 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import Breadcrumbs from "../../components/Breadcrumbs.astro";
+import { Star } from "lucide-astro";
+
+// We have mixed strings and imports in original file.
+// So let's handle the imported one properly:
+import licenseMintrans from "../../assets/images/awards/license_mintrans.jpg";
+
+import type { Locale, PageKey } from "../../i18n/types";
+import { defaultLocale } from "../../i18n/types";
+import { awardsContent } from "../../i18n/content/awards";
+
+interface Props {
+	pageKey?: any;
+	lang?: Locale;
+}
+
+const { lang = defaultLocale } = Astro.props;
+const content = awardsContent[lang];
+const pageKey: PageKey = "awards";
+
+// The mapped images
+const certImages = [
+	"/images/awards/teltonika_gold_partner_2025.jpg",
+	"/images/awards/teltonika_vip_gold_2023.jpg",
+	"/images/awards/teltonika_vip_gold_2025.jpg",
+	"/images/awards/teltonika_fmb120_milestone.jpg",
+	"/images/awards/glonass_partner_year_2024.jpeg",
+	"/images/awards/glonass_partner_year_2025.jpeg",
+	licenseMintrans.src, // using .src for the imported one to keep consistency with strings
+	"/images/awards/Wialon_top_50_global.jpeg",
+];
+
+const certs = content.certs.map((cert: any) => ({
+	...cert,
+	image: certImages[cert.imageIdx],
+}));
+---
+
+<Layout
+	title={`${content.seo.title} - GPS24.UZ`}
+	description={content.seo.description}
+	pageKey={pageKey}
+	lang={lang}
+>
+	<section class="pt-32 pb-12 bg-slate-50 border-b border-slate-200">
+		<div class="container mx-auto px-6 text-center">
+			<h1
+				class="text-3xl md:text-5xl font-bold text-slate-900 mb-6 font-sans tracking-tight uppercase"
+			>
+				{content.hero.title}
+			</h1>
+			<p
+				class="text-slate-500 max-w-2xl mx-auto font-light leading-relaxed text-lg"
+			>
+				{content.hero.description}
+			</p>
+			<div class="mt-8 flex justify-center">
+				<Breadcrumbs pageKey={pageKey} lang={lang} />
+			</div>
+		</div>
+	</section>
+
+	<section class="py-16 bg-white">
+		<div class="container mx-auto px-6">
+			<div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+				{
+					certs.map((cert: any) => (
+						<div class="flex flex-col border border-slate-100 bg-[#F8FAFC] group hover:shadow-xl transition-all duration-500">
+							<div class="aspect-[3/4] overflow-hidden bg-white border-b border-slate-100 italic">
+								<img
+									src={cert.image}
+									alt={cert.title}
+									width="600"
+									height="800"
+									class="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-700"
+								/>
+							</div>
+							<div class="p-6 relative">
+								<div class="absolute top-0 left-0 w-full h-1 bg-brand-primary scale-x-0 group-hover:scale-x-100 transition-transform origin-left duration-500" />
+								<div class="flex items-center gap-2 text-slate-400 font-bold uppercase tracking-widest text-[8px] mb-2">
+									<span class="text-brand-primary">{cert.type}</span>
+									<span class="w-1 h-1 bg-slate-300" />
+									{cert.year}
+								</div>
+								<h2 class="text-lg font-bold text-slate-900 mb-2 tracking-tight leading-tight">
+									{cert.title}
+								</h2>
+								<p class="text-slate-500 font-light leading-relaxed text-xs">
+									{cert.desc}
+								</p>
+							</div>
+						</div>
+					))
+				}
+			</div>
+		</div>
+	</section>
+
+	<section class="py-24 bg-white">
+		<div class="container mx-auto px-6 text-center">
+			<div
+				class="inline-block p-12 bg-slate-50 border border-slate-100 max-w-3xl"
+			>
+				<Star class="w-12 h-12 text-amber-400 mx-auto mb-6 fill-current" />
+				<h2 class="text-3xl font-bold text-slate-900 mb-6 tracking-tight">
+					{content.footer.title}
+				</h2>
+				<p class="text-slate-600 text-lg font-light leading-relaxed">
+					{content.footer.description}
+				</p>
+			</div>
+		</div>
+	</section>
+</Layout>

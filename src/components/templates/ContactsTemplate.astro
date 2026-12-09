@@ -1,0 +1,274 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import Breadcrumbs from "../../components/Breadcrumbs.astro";
+import ContactForm from "../../components/ContactForm.astro";
+import { Phone, Mail } from "lucide-astro";
+
+import type { Locale } from "../../i18n/types";
+import { defaultLocale } from "../../i18n/types";
+import { contactsContent } from "../../i18n/content/contacts";
+import { t as uiT } from "../../i18n/ui";
+import { SHORT_NUMBER, SHORT_NUMBER_HREF } from "../../config/contacts";
+
+interface Props {
+	pageKey?: any;
+	lang?: Locale;
+}
+
+const { lang = defaultLocale } = Astro.props;
+const content = contactsContent[lang];
+
+// ── Schema.org LocalBusiness (NAP for local SEO / Google Business) ───────────
+const streetAddress =
+	lang === "uz"
+		? "Bunyodkor shox ko'chasi 15/1, Oltin Markazi, 3-qavat"
+		: lang === "en"
+			? "Bunyodkor Ave. 15/1, Oltin Markazi, 3rd floor"
+			: "пр. Бунёдкор 15/1, Oltin Markazi, 3 этаж";
+const localBusinessSchema = {
+	"@context": "https://schema.org",
+	"@type": "LocalBusiness",
+	"@id": "https://gps24.uz/#localbusiness",
+	name: "GPS24.UZ",
+	url: "https://gps24.uz",
+	image: "https://gps24.uz/images/logo-600.png",
+	logo: "https://gps24.uz/images/logo-600.png",
+	parentOrganization: { "@id": "https://gps24.uz/#organization" },
+	telephone: "+998940633333",
+	email: "info@gps24.uz",
+	address: {
+		"@type": "PostalAddress",
+		streetAddress,
+		addressLocality: lang === "en" ? "Tashkent" : "Toshkent",
+		addressRegion: lang === "en" ? "Tashkent" : "Toshkent",
+		postalCode: "100115",
+		addressCountry: "UZ",
+	},
+	geo: {
+		"@type": "GeoCoordinates",
+		latitude: 41.285,
+		longitude: 69.204,
+	},
+	openingHoursSpecification: {
+		"@type": "OpeningHoursSpecification",
+		dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
+		opens: "09:00",
+		closes: "18:00",
+	},
+	areaServed: { "@type": "Country", name: "Uzbekistan" },
+	sameAs: [
+		"https://www.facebook.com/Gogpsuzbekistan",
+		"https://www.instagram.com/gps24.uz/",
+		"https://x.com/gps24uz",
+		"https://www.linkedin.com/company/gps24-uz/",
+		"https://www.youtube.com/@gps24uz",
+	],
+};
+---
+
+<Layout
+	title={content.seo.title}
+	description={content.seo.description}
+	pageKey="contacts"
+	lang={lang}
+>
+	<script
+		slot="head"
+		type="application/ld+json"
+		set:html={JSON.stringify(localBusinessSchema)}
+	/>
+	{/* Page Header */}
+	<section class="pt-32 pb-12 bg-slate-50 border-b border-slate-200">
+		<div class="container mx-auto px-6 text-center">
+			<h1
+				class="text-3xl md:text-5xl font-bold text-slate-900 mb-6 font-sans tracking-tight uppercase"
+			>
+				{content.hero.title}
+			</h1>
+			<p
+				class="text-slate-500 max-w-2xl mx-auto font-light leading-relaxed text-lg"
+			>
+				{content.hero.desc}
+			</p>
+			<a
+				href={SHORT_NUMBER_HREF}
+				class="mt-10 inline-flex items-center gap-5 no-underline group"
+			>
+				<span
+					class="w-16 h-16 bg-[#008744] text-white flex items-center justify-center shrink-0"
+				>
+					<Phone class="w-8 h-8" />
+				</span>
+				<span class="text-left">
+					<span
+						class="block text-[10px] font-bold uppercase tracking-[0.25em] text-slate-400 mb-1"
+					>
+						{uiT("contact.short_number", lang)}
+					</span>
+					<span
+						class="block text-6xl md:text-7xl font-extrabold text-slate-900 tracking-tight leading-none group-hover:text-[#008744] transition-colors"
+					>
+						{SHORT_NUMBER}
+					</span>
+				</span>
+			</a>
+			<div class="mt-8 flex justify-center">
+				<Breadcrumbs pageKey="contacts" lang={lang} />
+			</div>
+		</div>
+	</section>
+
+	<div class="relative z-20">
+		<ContactForm lang={lang} showFaq={false} showAddress={true} />
+	</div>
+
+	{/* Contact Departments Section */}
+	<section class="pb-24 bg-white">
+		<div class="container mx-auto px-6 max-w-6xl">
+			<div class="grid md:grid-cols-2 gap-16 lg:gap-20">
+				{/* Sales Department */}
+				<div>
+					<h2
+						class="text-2xl font-bold text-slate-900 mb-8 pb-4 border-b border-[#008744]/20"
+					>
+						{content.sales.title}
+					</h2>
+
+					<div class="space-y-8">
+						{/* Phone */}
+						<div class="flex items-start gap-5">
+							<div
+								class="w-12 h-12 bg-[#ebf7f0] flex items-center justify-center text-[#008744] shrink-0"
+							>
+								<Phone class="w-6 h-6" />
+							</div>
+							<div>
+								<span
+									class="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-2"
+								>
+									{content.sales.phoneLabel}
+								</span>
+								<div class="space-y-1">
+									{
+										content.sales.phones.map((phone: string) => (
+											<a
+												href={`tel:${phone.replace(/\s+/g, "")}`}
+												class="block text-lg font-bold text-slate-900 hover:text-[#008744] transition-colors"
+											>
+												{phone}
+											</a>
+										))
+									}
+								</div>
+							</div>
+						</div>
+
+						{/* Email */}
+						<div class="flex items-start gap-5">
+							<div
+								class="w-12 h-12 bg-[#ebf7f0] flex items-center justify-center text-[#008744] shrink-0"
+							>
+								<Mail class="w-6 h-6" />
+							</div>
+							<div>
+								<span
+									class="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-2"
+								>
+									{content.sales.emailLabel}
+								</span>
+								<a
+									href={`mailto:${content.sales.email}`}
+									class="text-lg font-bold text-[#008744] hover:underline"
+								>
+									{content.sales.email}
+								</a>
+							</div>
+						</div>
+					</div>
+				</div>
+
+				{/* Support Department */}
+				<div>
+					<h2
+						class="text-2xl font-bold text-slate-900 mb-8 pb-4 border-b border-[#008744]/20"
+					>
+						{content.support.title}
+					</h2>
+
+					<div class="space-y-8">
+						{/* Phone */}
+						<div class="flex items-start gap-5">
+							<div
+								class="w-12 h-12 bg-[#ebf7f0] flex items-center justify-center text-[#008744] shrink-0"
+							>
+								<Phone class="w-6 h-6" />
+							</div>
+							<div>
+								<span
+									class="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-2"
+								>
+									{content.support.phoneLabel}
+								</span>
+								<div class="space-y-1">
+									{
+										content.support.phones.map((phone: string) => (
+											<a
+												href={`tel:${phone.replace(/\s+/g, "")}`}
+												class="block text-lg font-bold text-slate-900 hover:text-[#008744] transition-colors"
+											>
+												{phone}
+											</a>
+										))
+									}
+								</div>
+							</div>
+						</div>
+
+						{/* Email */}
+						<div class="flex items-start gap-5">
+							<div
+								class="w-12 h-12 bg-[#ebf7f0] flex items-center justify-center text-[#008744] shrink-0"
+							>
+								<Mail class="w-6 h-6" />
+							</div>
+							<div>
+								<span
+									class="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-2"
+								>
+									{content.support.emailLabel}
+								</span>
+								<a
+									href={`mailto:${content.support.email}`}
+									class="text-lg font-bold text-[#008744] hover:underline"
+								>
+									{content.support.email}
+								</a>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</section>
+
+	{/* Map Section */}
+	<section
+		class="h-[400px] md:h-[500px] w-full bg-slate-200 border-t border-slate-300 relative"
+	>
+		<iframe
+			title={lang === "uz"
+				? "GPS24 ofisi xaritada"
+				: lang === "en"
+					? "GPS24 office on the map"
+					: "Офис GPS24 на карте"}
+			src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2997.7245297350173!2d69.22064237656261!3d41.29309940183759!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x38ae8b596198cea3%3A0xe3415c3c7e4b0c31!2sGPS24!5e0!3m2!1sru!2saz!4v1771059982117!5m2!1sru!2saz"
+			width="100%"
+			height="100%"
+			style="border:0;"
+			allowfullscreen=""
+			loading="lazy"
+			referrerpolicy="no-referrer-when-downgrade"
+		>
+		</iframe>
+	</section>
+</Layout>

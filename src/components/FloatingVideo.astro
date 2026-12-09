@@ -1,0 +1,172 @@
+---
+import { X, Volume2, VolumeX } from "lucide-astro";
+import type { Locale } from "../i18n/types";
+import { defaultLocale } from "../i18n/types";
+import { getRelativePath } from "../i18n/slugs";
+// Какое видео показывать и куда ведёт клик — меняется в src/config/media.ts
+import { FLOATING_VIDEO_SRC, FLOATING_VIDEO_LINK } from "../config/media";
+
+interface Props {
+	lang?: Locale;
+}
+
+const { lang = defaultLocale } = Astro.props;
+---
+
+<div
+	id="floating-video-container"
+	class="fixed bottom-[2%] left-[2%] z-50 w-56 md:w-[272px] rounded-2xl overflow-hidden shadow-2xl transition-all duration-500 transform translate-y-[200%] opacity-0 border-[3px] border-brand-primary/20 backdrop-blur-sm bg-black/40"
+>
+	<div class="relative w-full aspect-[9/16] bg-black group">
+		<a
+			href={getRelativePath(FLOATING_VIDEO_LINK, lang)}
+			class="absolute inset-0 z-0 block cursor-pointer"
+			aria-label="Go to Video Monitoring"></a>
+		<video
+			id="floating-video"
+			src={FLOATING_VIDEO_SRC}
+			loop
+			playsinline
+			preload="metadata"
+			class="w-full h-full object-cover pointer-events-none"></video>
+
+		<!-- Controls overlay, visible on hover or always visible to let user know -->
+		<div
+			class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-0"
+		>
+		</div>
+
+		<!-- Close Button -->
+		<button
+			id="floating-video-close"
+			class="absolute top-2 right-2 w-7 h-7 flex items-center justify-center bg-black/60 hover:bg-red-500/80 rounded-full text-white transition-all backdrop-blur-md border border-white/20 shadow-lg z-10 cursor-pointer pointer-events-auto mt-1 mr-1"
+			aria-label="Close video"
+		>
+			<X class="w-3.5 h-3.5" />
+		</button>
+
+		<!-- Mute Toggle -->
+		<button
+			id="floating-video-mute"
+			class="absolute bottom-3 right-3 w-8 h-8 flex items-center justify-center bg-black/60 hover:bg-brand-primary/80 rounded-full text-white transition-all backdrop-blur-md border border-white/20 shadow-lg z-10 cursor-pointer pointer-events-auto"
+			aria-label="Toggle mute"
+		>
+			<Volume2 id="volume-on-icon" class="w-4 h-4" style="display: block;" />
+			<VolumeX id="volume-off-icon" class="w-4 h-4" style="display: none;" />
+		</button>
+	</div>
+</div>
+
+<script>
+	document.addEventListener("DOMContentLoaded", () => {
+		const videoContainer = document.getElementById("floating-video-container");
+		const videoElement = document.getElementById(
+			"floating-video",
+		) as HTMLVideoElement;
+		const closeBtn = document.getElementById("floating-video-close");
+		const muteBtn = document.getElementById("floating-video-mute");
+		const volumeOnIcon = document.getElementById("volume-on-icon");
+		const volumeOffIcon = document.getElementById("volume-off-icon");
+		const directionsSection = document.getElementById("directions-section");
+
+		if (
+			!videoContainer ||
+			!videoElement ||
+			!closeBtn ||
+			!muteBtn ||
+			!volumeOnIcon ||
+			!volumeOffIcon
+		)
+			return;
+
+		// Initial unmuted state, but browsers will likely block unmuted autoplay.
+		// We set to unmuted anyway per requirements string "со звуком".
+		videoElement.muted = false;
+
+		// Close functionality
+		closeBtn.addEventListener("click", () => {
+			videoContainer.style.display = "none";
+			sessionStorage.setItem("floatingVideoClosed", "true");
+			if (!videoElement.paused) {
+				videoElement.pause();
+			}
+		});
+
+		// Mute toggle
+		muteBtn.addEventListener("click", () => {
+			videoElement.muted = !videoElement.muted;
+			if (videoElement.muted) {
+				volumeOnIcon.style.display = "none";
+				volumeOffIcon.style.display = "block";
+			} else {
+				volumeOnIcon.style.display = "block";
+				volumeOffIcon.style.display = "none";
+			}
+		});
+
+		// Scroll detection
+		if (sessionStorage.getItem("floatingVideoClosed") !== "true") {
+			let isVisible = false;
+
+			const handleScroll = () => {
+				const scrollY = window.scrollY;
+
+				// Calculate if directions section is in view or scrolled past
+				let showVideo = false;
+				if (directionsSection) {
+					const rect = directionsSection.getBoundingClientRect();
+					// If the top of the directions section is within the viewport (e.g. at least scrolled down to it)
+					if (rect.top <= window.innerHeight) {
+						showVideo = true;
+					}
+				} else {
+					// Fallback if section not found (just use scroll position)
+					showVideo = scrollY > window.innerHeight * 0.8;
+				}
+
+				// If scrolled back to very top (e.g., hero section top 20%), hide it
+				if (scrollY < window.innerHeight * 0.2) {
+					showVideo = false;
+				}
+
+				if (showVideo && !isVisible) {
+					isVisible = true;
+					videoContainer.classList.remove("translate-y-[200%]", "opacity-0");
+					videoContainer.classList.add("translate-y-0", "opacity-100");
+
+					// Attempt to play. Might fail with Uncaught (in promise) DOMException if not interacted yet
+					const playPromise = videoElement.play();
+					if (playPromise !== undefined) {
+						playPromise.catch(() => {
+							console.log("Autoplay blocked. User interaction required.");
+
+							// As a workaround, we will temporarily mute it to at least get it playing visually,
+							// but let's try to unmute it right after just in case the policy gives way,
+							// though usually it requires a direct click.
+							videoElement.muted = true;
+							volumeOnIcon.style.display = "none";
+							volumeOffIcon.style.display = "block";
+							videoElement
+								.play()
+								.catch((e) => console.error("Video play failed:", e));
+
+							// We can't auto-unmute without user interaction in most modern browsers.
+							// The user will have to click the mute button icon to hear the sound.
+						});
+					}
+				} else if (!showVideo && isVisible) {
+					isVisible = false;
+					videoContainer.classList.add("translate-y-[200%]", "opacity-0");
+					videoContainer.classList.remove("translate-y-0", "opacity-100");
+					videoElement.pause();
+				}
+			};
+
+			window.addEventListener("scroll", handleScroll, { passive: true });
+			// Initial check
+			handleScroll();
+		} else {
+			videoContainer.style.display = "none";
+		}
+	});
+</script>

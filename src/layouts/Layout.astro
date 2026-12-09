@@ -1,0 +1,220 @@
+---
+import "../styles/global.css";
+import Navbar from "../components/Navbar.astro";
+import Footer from "../components/Footer.astro";
+import type { Locale, PageKey } from "../i18n/types";
+import { defaultLocale } from "../i18n/types";
+import { getHreflangAlternates } from "../i18n/slugs";
+import { getOgImageUrl } from "../config/og";
+import cyrillicFont from "@fontsource-variable/manrope/files/manrope-cyrillic-wght-normal.woff2?url";
+import latinFont from "@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2?url";
+
+interface Props {
+	title: string;
+	description?: string;
+	transparentHeader?: boolean;
+	lang?: Locale;
+	pageKey?: PageKey;
+	// Своя картинка для соцсетей (путь от корня сайта, например
+	// "/_astro/cover.webp"). Без неё берётся общая — см. src/config/og.ts
+	ogImage?: string;
+}
+
+const {
+	lang = defaultLocale,
+	title,
+	description = lang === "uz"
+		? "GPS24.UZ - O'zbekistonda GPS-monitoring va yonilg'i nazorati tizimlari."
+		: lang === "en"
+			? "GPS24.UZ - GPS monitoring and fuel control systems in Uzbekistan."
+			: "GPS24.UZ - Системы GPS-мониторинга и контроля топлива в Узбекистане.",
+	transparentHeader = false,
+	pageKey,
+	ogImage,
+} = Astro.props;
+
+// Нормализуем бренд в Title: шаблоны дописывают " - GPS24.UZ", а часть
+// seo.title в контенте уже содержит бренд — получалось "… | GPS24.UZ - GPS24.UZ".
+// Схлопываем любой хвост из повторов бренда в один.
+const brandSuffix = /(?:\s*[-|–—]\s*GPS24\.UZ\s*)+$/i;
+const pageTitle = brandSuffix.test(title)
+	? `${title.replace(brandSuffix, "")} | GPS24.UZ`
+	: title;
+
+// Генерируем hreflang альтернативы если pageKey передан
+const alternates = pageKey ? getHreflangAlternates(pageKey) : [];
+
+// Canonical URL (trailingSlash: "always" in astro.config.mjs guarantees the slash)
+const canonicalUrl = new URL(Astro.url.pathname, Astro.site).href;
+
+// Безопасная часть политики безопасности содержимого — тегом meta в разметке.
+// Полная политика выставляется заголовком в src/middleware.ts, но middleware
+// не участвует в выдаче заранее собранных страниц — их отдаёт обработчик
+// статики, а заголовки им дописывает прокси. Эти три правила не зависят от
+// того, что на странице, и ничего не ломают: object-src 'none' запрещает
+// вставки <object>, base-uri 'self' не даёт подменить базовый адрес страницы,
+// form-action 'self' не пускает форму на чужой адрес. Остальные правила тегом
+// meta задавать нельзя: frame-ancestors он не поддерживает, а запрет скриптов
+// здесь сломал бы страницу ещё до того, как прокси успеет что-то добавить.
+
+// Картинка для соцсетей: своя у страницы либо языковая общая (src/config/og.ts)
+const ogImageUrl = getOgImageUrl(
+	lang,
+	ogImage,
+	Astro.site ?? "https://gps24.uz",
+);
+---
+
+<!doctype html>
+<html lang={lang}>
+	<head>
+		<meta charset="UTF-8" />
+		<meta
+			http-equiv="Content-Security-Policy"
+			content="object-src 'none'; base-uri 'self'; form-action 'self'"
+		/>
+		<meta name="description" content={description} />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+		<link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png" />
+		<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+		<link rel="manifest" href="/site.webmanifest" />
+		<meta name="theme-color" content="#0e1116" />
+		<meta name="generator" content={Astro.generator} />
+		<title>{pageTitle}</title>
+		<link rel="preconnect" href="https://gps24.uz" crossorigin />
+		<link rel="dns-prefetch" href="https://gps24.uz" />
+
+		{/* Canonical */}
+		<link rel="canonical" href={canonicalUrl} />
+
+		<link
+			rel="preload"
+			href={cyrillicFont}
+			as="font"
+			type="font/woff2"
+			crossorigin="anonymous"
+		/>
+		<link
+			rel="preload"
+			href={latinFont}
+			as="font"
+			type="font/woff2"
+			crossorigin="anonymous"
+		/>
+
+		{/* Hreflang для мультиязычности */}
+		{
+			alternates.map((link) => (
+				<link rel="alternate" hreflang={link.hreflang} href={link.href} />
+			))
+		}
+
+		<!-- Open Graph / Facebook -->
+		<meta property="og:type" content="website" />
+		<meta property="og:url" content={canonicalUrl} />
+		<meta property="og:title" content={pageTitle} />
+		<meta property="og:description" content={description} />
+		<meta property="og:site_name" content="GPS24.UZ" />
+		<meta property="og:image" content={ogImageUrl} />
+		<meta
+			property="og:locale"
+			content={lang === "ru" ? "ru_RU" : lang === "uz" ? "uz_UZ" : "en_US"}
+		/>
+
+		<!-- Twitter -->
+		<meta name="twitter:card" content="summary_large_image" />
+		<meta name="twitter:site" content="@gps24uz" />
+		<meta name="twitter:url" content={canonicalUrl} />
+		<meta name="twitter:title" content={pageTitle} />
+		<meta name="twitter:description" content={description} />
+		<meta name="twitter:image" content={ogImageUrl} />
+
+		<!-- JSON-LD WebSite: название сайта для сниппета в выдаче -->
+		<script type="application/ld+json" is:inline>
+			{
+				"@context": "https://schema.org",
+				"@type": "WebSite",
+				"name": "GPS24.UZ",
+				"url": "https://gps24.uz/",
+				"publisher": { "@id": "https://gps24.uz/#organization" }
+			}
+		</script>
+
+		<!-- JSON-LD Organization -->
+		<script type="application/ld+json" is:inline>
+			{
+				"@context": "https://schema.org",
+				"@type": "Organization",
+				"@id": "https://gps24.uz/#organization",
+				"name": "GPS24.UZ",
+				"url": "https://gps24.uz",
+				"logo": "https://gps24.uz/images/logo-600.png",
+				"contactPoint": {
+					"@type": "ContactPoint",
+					"telephone": "+998900398008",
+					"contactType": "customer service",
+					"areaServed": "UZ",
+					"availableLanguage": ["Russian", "Uzbek", "English"]
+				},
+				"sameAs": [
+					"https://www.facebook.com/Gogpsuzbekistan",
+					"https://www.instagram.com/gps24.uz/",
+					"https://x.com/gps24uz"
+				]
+			}
+		</script>
+		<slot name="head" />
+
+		<!-- Google Analytics (Partytown) -->
+		<script type="text/partytown">
+			window.dataLayer = window.dataLayer || [];
+			function gtag() {
+				dataLayer.push(arguments);
+			}
+			gtag("js", new Date());
+			gtag("config", "G-JY3NFE8NM9");
+		</script>
+		<script
+			type="text/partytown"
+			async
+			src="https://www.googletagmanager.com/gtag/js?id=G-JY3NFE8NM9"></script>
+
+		<!-- GA Event Tracking (main thread proxy for Partytown) -->
+		<script is:inline>
+			window.dataLayer = window.dataLayer || [];
+			window.gtag = function () {
+				window.dataLayer.push(arguments);
+			};
+
+			document.addEventListener("click", function (e) {
+				const link = e.target.closest("a");
+				if (!link) return;
+
+				// Это КЛИКИ по элементам интерфейса, а не подтверждённые лиды и сделки.
+				// Заявка фиксируется отдельно (generate_lead после успешной отправки
+				// формы), квалификация и сделка — только по данным CRM.
+				if (link.href && link.href.includes("/demo")) {
+					window.gtag("event", "click_demo", { button_name: "demo_access" });
+				} else if (link.href && link.href.includes("#contact")) {
+					window.gtag("event", "click_consultation", {
+						button_name: "free_consultation",
+					});
+				} else if (link.href && link.href.startsWith("tel:")) {
+					window.gtag("event", "click_phone", {
+						phone_number: link.href.replace("tel:", ""),
+					});
+				}
+			});
+		</script>
+	</head>
+	<body
+		class="bg-brand-gray text-slate-900 antialiased font-sans flex flex-col min-h-screen"
+	>
+		<Navbar transparent={transparentHeader} lang={lang} pageKey={pageKey} />
+		<main class={`flex-grow ${transparentHeader ? "" : "pt-[72px]"}`}>
+			<slot />
+		</main>
+		<Footer lang={lang} />
+	</body>
+</html>

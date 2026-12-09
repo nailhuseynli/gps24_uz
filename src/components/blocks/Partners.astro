@@ -1,0 +1,104 @@
+---
+import { Image } from "astro:assets";
+import teltonikaLogo from "../../assets/images/partners/teltonika.jpg";
+import gurtamLogo from "../../assets/images/partners/gurtam.svg";
+import escortLogo from "../../assets/images/partners/escort.png";
+import howenLogo from "../../assets/images/partners/howen.png";
+import type { Locale } from "../../i18n/types";
+import { defaultLocale } from "../../i18n/types";
+import { homeContent } from "../../i18n/content/home";
+
+interface Props {
+	lang?: Locale;
+}
+
+const { lang = defaultLocale } = Astro.props;
+const t = homeContent[lang].partners;
+
+const partnerAltPrefix =
+	lang === "uz"
+		? "Hamkor logotipi:"
+		: lang === "en"
+			? "Partner logo:"
+			: "Логотип партнёра:";
+---
+
+<section class="py-16 bg-slate-50 border-y border-slate-200">
+	<div class="container mx-auto px-6 text-center">
+		<h2 class="text-2xl font-bold text-slate-900 mb-12 font-serif">
+			{t.title}
+		</h2>
+
+		<div
+			class="flex flex-wrap justify-center items-center gap-12 md:gap-20 transition-all duration-500"
+		>
+			{/* Teltonika */}
+			<a
+				href="https://teltonika-gps.com/"
+				target="_blank"
+				rel="nofollow noopener"
+				class="hover:opacity-80 transition-all duration-300"
+			>
+				<Image
+					src={teltonikaLogo}
+					alt={`${partnerAltPrefix} Teltonika Telematics`}
+					title="Teltonika Telematics"
+					class="h-8 md:h-10 w-auto"
+					width={200}
+					height={40}
+				/>
+			</a>
+
+			{/* Gurtam */}
+			<a
+				href="https://gurtam.com/"
+				target="_blank"
+				rel="nofollow noopener"
+				class="hover:opacity-80 transition-all duration-300"
+			>
+				<Image
+					src={gurtamLogo}
+					alt={`${partnerAltPrefix} Gurtam`}
+					title="Gurtam"
+					class="h-8 md:h-10 w-auto"
+					width={200}
+					height={40}
+				/>
+			</a>
+
+			{/* Escort */}
+			<a
+				href="https://www.fmeter.ru/"
+				target="_blank"
+				rel="nofollow noopener"
+				class="hover:opacity-80 transition-all duration-300"
+			>
+				<Image
+					src={escortLogo}
+					alt={`${partnerAltPrefix} Escort Monitoring Systems`}
+					title="Escort Monitoring Systems"
+					class="h-8 md:h-10 w-auto"
+					width={200}
+					height={40}
+				/>
+			</a>
+
+			{/* Howen */}
+			<a
+				href="https://www.howentech.com/"
+				target="_blank"
+				rel="nofollow noopener"
+				class="hover:opacity-80 transition-all duration-300"
+			>
+				<Image
+					src={howenLogo}
+					alt={`${partnerAltPrefix} Howen Technologies`}
+					title="Howen Technologies"
+					class="h-16 md:h-18 w-auto"
+					width={200}
+					height={72}
+				/>
+			</a>
+		</div>
+	</div>
+</section>

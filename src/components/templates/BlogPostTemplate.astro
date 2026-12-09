@@ -1,0 +1,474 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import Breadcrumbs from "../Breadcrumbs.astro";
+import QuoteCTA from "../blocks/QuoteCTA.astro";
+import {
+	Calendar,
+	User,
+	ArrowLeft,
+	Clock,
+	Linkedin,
+	Twitter,
+	Copy,
+} from "lucide-astro";
+import { getImage } from "astro:assets";
+import type { Locale, PageKey } from "../../i18n/types";
+import { defaultLocale } from "../../i18n/types";
+import { blogPostsContent } from "../../i18n/content/blog_posts";
+import { getRelativePath } from "../../i18n/slugs";
+import { t as uiT } from "../../i18n/ui";
+
+// Import standard blog images
+// Обложки статей — общая карта на весь сайт: src/config/blogImages.ts
+import { getBlogImage } from "../../config/blogImages";
+
+interface Props {
+	pageKey?: PageKey;
+	lang?: Locale;
+	postKey: string;
+}
+
+const { lang = defaultLocale, postKey } = Astro.props;
+const typedPostKey = postKey as keyof typeof blogPostsContent.ru;
+
+const heroAltPrefix =
+	lang === "uz"
+		? "Maqola muqovasi"
+		: lang === "en"
+			? "Article cover"
+			: "Обложка статьи";
+
+const t = blogPostsContent[lang] || blogPostsContent.ru;
+const postData = t[typedPostKey];
+
+// Не у всех статей заданы seoTitle/seoDesc — сужаем тип через `in`,
+// чтобы не приводить объединение типов к any.
+const seoTitle =
+	"seoTitle" in postData && postData.seoTitle
+		? postData.seoTitle
+		: postData.title;
+const seoDesc =
+	"seoDesc" in postData && postData.seoDesc ? postData.seoDesc : postData.desc;
+
+const rawImage = getBlogImage(postData.imgKey);
+// fit: "cover" обязателен: без него портретный исходник растягивался до
+// 1920×2716 (545 КБ) и становился самым тяжёлым элементом страницы.
+const optimizedHeroImage = await getImage({
+	src: rawImage,
+	format: "webp",
+	width: 1600,
+	height: 900,
+	fit: "cover",
+	quality: 65,
+});
+
+// Время чтения считаем по тексту, а не пишем «5 мин» всем статьям подряд.
+const readingMinutes = Math.max(
+	1,
+	Math.round(
+		postData.content.replace(/<[^>]+>/g, " ").split(/\s+/).length / 180,
+	),
+);
+const ui = {
+	readTime:
+		lang === "uz"
+			? `${readingMinutes} daqiqa`
+			: lang === "en"
+				? `${readingMinutes} min`
+				: `${readingMinutes} мин`,
+	author:
+		lang === "uz"
+			? "Maqola muallifi"
+			: lang === "en"
+				? "Author"
+				: "Автор статьи",
+	share: lang === "uz" ? "Ulashish" : lang === "en" ? "Share" : "Поделиться",
+};
+
+// Inline article images ({{inline_image_1}} / {{inline_image_2}}) - always
+// served as optimized webp (not the raw source jpg) and lazy-loaded, since
+// they sit below the fold.
+const inlineImage1 = await getImage({
+	src: rawImage,
+	format: "webp",
+	width: 1200,
+	height: 675,
+	quality: 60,
+});
+const inlineImage2 = await getImage({
+	// Вторая картинка внутри статьи — сравнение трекеров, одна для всех статей.
+	src: getBlogImage("tracker"),
+	format: "webp",
+	width: 1200,
+	height: 675,
+	quality: 60,
+});
+
+const inlineImageText = {
+	ru: {
+		alt1: "Детализация процесса мониторинга",
+		caption1: "Рис 1. Детализация процесса мониторинга",
+		alt2: "Сравнение трекеров",
+		caption2: "Рис 2. Сравнение эффективности оборудования",
+	},
+	uz: {
+		alt1: "Monitoring jarayonining tafsiloti",
+		caption1: "1-rasm. Monitoring jarayonining tafsiloti",
+		alt2: "Trekerlarni solishtirish",
+		caption2: "2-rasm. Uskunalar samaradorligini solishtirish",
+	},
+	en: {
+		alt1: "Monitoring process detail",
+		caption1: "Fig 1. Monitoring process detail",
+		alt2: "Tracker comparison",
+		caption2: "Fig 2. Equipment efficiency comparison",
+	},
+}[lang] || {
+	alt1: "Детализация процесса мониторинга",
+	caption1: "Рис 1. Детализация процесса мониторинга",
+	alt2: "Сравнение трекеров",
+	caption2: "Рис 2. Сравнение эффективности оборудования",
+};
+
+// Dynamic Next Post Logic
+const blogRoutes: PageKey[] = [
+	"blog_azercosmos",
+	"blog_eco_driving",
+	"blog_taxi_fraud",
+	"blog_gnss_vs_gps",
+	"blog_agri",
+	"blog_tachograph",
+	"blog_special_equipment",
+];
+const currentIndex = blogRoutes.indexOf(postKey as PageKey);
+// If not found (e.g. key mismatch), default to first post
+const safeIndex = currentIndex === -1 ? 0 : currentIndex;
+const nextPostKey = blogRoutes[(safeIndex + 1) % blogRoutes.length]!;
+
+const nextPostData = (blogPostsContent[lang] || blogPostsContent.ru)[
+	nextPostKey as keyof typeof blogPostsContent.ru
+];
+const nextPostUrl = getRelativePath(nextPostKey, lang);
+// Structured Data Configuration
+const currentUrl = new URL(Astro.url.pathname, Astro.site || "https://gps24.uz")
+	.href;
+const schemaInLanguage =
+	lang === "uz" ? "uz-UZ" : lang === "en" ? "en-UZ" : "ru-UZ";
+
+const schema = {
+	"@context": "https://schema.org",
+	"@type": "BlogPosting",
+	mainEntityOfPage: {
+		"@type": "WebPage",
+		"@id": currentUrl,
+	},
+	headline: postData.title,
+	description: postData.desc,
+	image: [
+		new URL(optimizedHeroImage.src, Astro.site || "https://gps24.uz").href,
+	],
+	datePublished: postData.isoDate,
+	dateModified: postData.isoDate,
+	author: {
+		"@type": "Organization",
+		name: "GPS24.UZ",
+		url: "https://gps24.uz",
+	},
+	publisher: {
+		"@type": "Organization",
+		name: "GPS24.UZ",
+		logo: {
+			"@type": "ImageObject",
+			url: "https://gps24.uz/icon.svg",
+		},
+	},
+	inLanguage: schemaInLanguage,
+	isAccessibleForFree: true,
+};
+---
+
+<Layout
+	title={seoTitle}
+	description={seoDesc}
+	pageKey={postKey as PageKey}
+	lang={lang}
+	ogImage={optimizedHeroImage.src}
+>
+	<script
+		slot="head"
+		type="application/ld+json"
+		set:html={JSON.stringify(schema)}
+		is:inline
+	/>
+
+	<!-- Progress Bar (Optional, visual only for design) -->
+	<div class="fixed top-0 left-0 h-1 bg-brand-primary z-50 w-full shadow-sm">
+	</div>
+
+	<section class="pt-32 pb-12 bg-white">
+		<div class="container mx-auto px-6">
+			<div class="max-w-4xl mx-auto">
+				<!-- Breadcrumbs -->
+				<div class="mb-8 border-b border-slate-100 pb-4">
+					<Breadcrumbs
+						pageKey={postKey as PageKey}
+						lang={lang}
+						currentLabel={postData.title}
+					/>
+				</div>
+
+				<!-- Meta Top -->
+				<div class="flex flex-wrap items-center gap-4 mb-6">
+					<span
+						class="px-3 py-1 bg-slate-900 text-white text-[10px] font-bold uppercase tracking-widest"
+					>
+						{postData.tag}
+					</span>
+					<span
+						class="text-slate-400 text-xs font-bold uppercase tracking-wider flex items-center gap-2"
+					>
+						<Calendar class="w-3.5 h-3.5" />
+						{postData.date}
+					</span>
+					<span
+						class="text-slate-400 text-xs font-bold uppercase tracking-wider flex items-center gap-2"
+					>
+						<Clock class="w-3.5 h-3.5" />
+						{ui.readTime}
+					</span>
+				</div>
+
+				<!-- Title -->
+				<h1
+					class="text-4xl md:text-5xl lg:text-6xl font-extrabold text-slate-900 mb-8 leading-[1.1] tracking-tight"
+				>
+					{postData.title}
+				</h1>
+
+				<!-- Author Block (Minimal) -->
+				<div
+					class="flex items-center gap-4 mb-10 pb-10 border-b border-slate-200"
+				>
+					<div
+						class="w-12 h-12 bg-slate-100 flex items-center justify-center border border-slate-200"
+					>
+						<User class="w-6 h-6 text-slate-400" />
+					</div>
+					<div>
+						<div class="text-xs text-slate-500 uppercase tracking-widest mb-1">
+							{ui.author}
+						</div>
+						<div class="font-bold text-slate-900">{postData.author}</div>
+					</div>
+				</div>
+			</div>
+
+			<!-- Hero Image (Full Width Container style) -->
+			<div class="max-w-5xl mx-auto mb-16">
+				<div class="relative aspect-video bg-slate-100 border border-slate-200">
+					<img
+						src={optimizedHeroImage.src}
+						alt={`${heroAltPrefix}: ${postData.title}`}
+						width="1920"
+						height="1080"
+						fetchpriority="high"
+						class="w-full h-full object-cover"
+					/>
+				</div>
+				<p
+					class="mt-3 text-xs text-slate-400 text-right italic border-r-2 border-slate-200 pr-3"
+				>
+					Иллюстрация: {postData.title}
+				</p>
+			</div>
+
+			<!-- Main Layout: Sidebar + Content -->
+			<div class="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12">
+				<!-- Left Sidebar (Sticky Share & Nav) -->
+				<aside class="hidden lg:block lg:col-span-2 relative">
+					<div class="sticky top-32 space-y-8">
+						<div>
+							<span
+								class="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-4"
+								>{ui.share}</span
+							>
+							<div class="flex flex-col gap-3">
+								<button
+									class="share-btn w-10 h-10 flex items-center justify-center border border-slate-200 text-slate-500 hover:bg-slate-900 hover:text-white hover:border-slate-900 transition-colors"
+									data-platform="twitter"
+									aria-label="Share on Twitter"
+								>
+									<Twitter class="w-4 h-4" />
+								</button>
+								<button
+									class="share-btn w-10 h-10 flex items-center justify-center border border-slate-200 text-slate-500 hover:bg-[#0077b5] hover:text-white hover:border-[#0077b5] transition-colors"
+									data-platform="linkedin"
+									aria-label="Share on LinkedIn"
+								>
+									<Linkedin class="w-4 h-4" />
+								</button>
+								<button
+									class="share-btn w-10 h-10 flex items-center justify-center border border-slate-200 text-slate-500 hover:bg-brand-primary hover:text-brand-dark hover:border-brand-primary transition-colors"
+									data-platform="copy"
+									aria-label="Copy link"
+								>
+									<Copy class="w-4 h-4" />
+								</button>
+							</div>
+
+							<script>
+								// Share functionality wrapped for view transitions
+								document.addEventListener("astro:page-load", () => {
+									const shareButtons = document.querySelectorAll(".share-btn");
+									shareButtons.forEach((btn) => {
+										// Avoid attaching multiple listeners if running multiple times
+										const newBtn = btn.cloneNode(true) as HTMLButtonElement;
+										if (btn.parentNode) {
+											btn.parentNode.replaceChild(newBtn, btn);
+										}
+
+										newBtn.addEventListener("click", () => {
+											const platform = newBtn.getAttribute("data-platform");
+											const url = window.location.href;
+											const title = document.title;
+
+											if (platform === "twitter") {
+												window.open(
+													`https://twitter.com/intent/tweet?text=${encodeURIComponent(title)}&url=${encodeURIComponent(url)}`,
+													"_blank",
+												);
+											} else if (platform === "linkedin") {
+												window.open(
+													`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`,
+													"_blank",
+												);
+											} else if (platform === "copy") {
+												navigator.clipboard.writeText(url).then(() => {
+													const originalContent = newBtn.innerHTML;
+													newBtn.innerHTML =
+														'<span class="text-[10px] font-bold">Copied!</span>';
+													setTimeout(() => {
+														newBtn.innerHTML = originalContent;
+													}, 2000);
+												});
+											}
+										});
+									});
+								});
+							</script>
+						</div>
+					</div>
+				</aside>
+
+				<!-- Content Column -->
+				<div class="lg:col-span-8">
+					<!-- Lead Paragraph -->
+					<div
+						class="text-xl md:text-2xl font-light text-slate-900 leading-[1.6] mb-12 border-l-4 border-brand-primary pl-6"
+					>
+						{postData.desc}
+					</div>
+
+					<!-- Mobile Share Bar -->
+					<div
+						class="lg:hidden flex items-center gap-4 mb-10 pb-6 border-b border-slate-100"
+					>
+						<span
+							class="text-[10px] font-bold text-slate-400 uppercase tracking-widest"
+							>{ui.share}:</span
+						>
+						<div class="flex gap-2">
+							<button
+								class="share-btn w-9 h-9 flex items-center justify-center border border-slate-200 text-slate-500 hover:bg-slate-900 hover:text-white transition-colors"
+								data-platform="twitter"
+							>
+								<Twitter class="w-3.5 h-3.5" />
+							</button>
+							<button
+								class="share-btn w-9 h-9 flex items-center justify-center border border-slate-200 text-slate-500 hover:bg-[#0077b5] hover:text-white transition-colors"
+								data-platform="linkedin"
+							>
+								<Linkedin class="w-3.5 h-3.5" />
+							</button>
+							<button
+								class="share-btn w-9 h-9 flex items-center justify-center border border-slate-200 text-slate-500 hover:bg-brand-primary hover:text-brand-dark transition-colors"
+								data-platform="copy"
+							>
+								<Copy class="w-3.5 h-3.5" />
+							</button>
+						</div>
+					</div>
+
+					<article
+						class="prose prose-lg prose-slate max-w-none
+                        prose-headings:font-bold prose-headings:text-slate-900 prose-headings:tracking-tight
+                        prose-h2:text-3xl prose-h2:mt-12 prose-h2:mb-6 prose-h2:pb-4 prose-h2:border-b prose-h2:border-slate-200
+                        prose-p:text-slate-600 prose-p:leading-relaxed prose-p:mb-6
+                        prose-a:text-brand-primary prose-a:font-bold prose-a:no-underline hover:prose-a:underline
+                        prose-strong:text-slate-900 prose-strong:font-bold
+                        
+                        /* Strict Image Styles */
+                        prose-img:rounded-2xl prose-img:shadow-none prose-img:border prose-img:border-slate-200 prose-img:my-12 prose-img:w-full
+                        
+                        /* Strict Blockquote */
+                        prose-blockquote:border-l-4 prose-blockquote:border-slate-900
+                        prose-blockquote:bg-slate-50 prose-blockquote:text-slate-800
+                        prose-blockquote:py-6 prose-blockquote:px-8 prose-blockquote:my-10
+                        prose-blockquote:rounded-2xl prose-blockquote:not-italic prose-blockquote:font-medium
+                        
+                        /* Lists */
+                        prose-li:marker:text-slate-900 prose-ul:my-8"
+						set:html={postData.content
+							.replace(
+								"{{inline_image_1}}",
+								`<figure><img src="${inlineImage1.src}" alt="${inlineImageText.alt1}" width="1200" height="675" loading="lazy" decoding="async" /><figcaption class="text-center text-sm text-slate-500 mt-2">${inlineImageText.caption1}</figcaption></figure>`,
+							)
+							.replace(
+								"{{inline_image_2}}",
+								`<figure><img src="${inlineImage2.src}" alt="${inlineImageText.alt2}" width="1200" height="675" loading="lazy" decoding="async" /><figcaption class="text-center text-sm text-slate-500 mt-2">${inlineImageText.caption2}</figcaption></figure>`,
+							)}
+					/>
+				</div>
+
+				<!-- Right Sidebar (Optional or Empty spacer) -->
+				<div class="hidden lg:block lg:col-span-2"></div>
+			</div>
+
+			<!-- Footer Navigation -->
+			<div class="max-w-4xl mx-auto mt-20 pt-10 border-t-2 border-slate-900">
+				<div
+					class="flex flex-col md:flex-row justify-between items-center gap-6"
+				>
+					<a
+						href={getRelativePath("blog", lang)}
+						class="group flex items-center gap-4 text-slate-900 font-bold uppercase tracking-widest text-xs hover:text-brand-primary transition-colors"
+					>
+						<div
+							class="w-10 h-10 border border-slate-200 flex items-center justify-center group-hover:border-brand-primary transition-colors"
+						>
+							<ArrowLeft class="w-4 h-4" />
+						</div>
+						<span>{uiT("blog.back_to_list", lang)}</span>
+					</a>
+
+					<!-- Optional Next Post Suggestion -->
+					<div class="hidden md:block text-right">
+						<span
+							class="block text-[10px] text-slate-400 uppercase tracking-widest mb-1"
+							>{uiT("blog.next_post", lang)}</span
+						>
+						<a
+							href={nextPostUrl}
+							class="font-bold text-slate-900 hover:text-brand-primary transition-colors"
+						>
+							{nextPostData.title} &rarr;
+						</a>
+					</div>
+				</div>
+			</div>
+		</div>
+	</section>
+
+	<!-- Consultation Form Section -->
+	<QuoteCTA lang={lang} as="section" wide />
+</Layout>

@@ -1,0 +1,21 @@
+node_modules
+dist
+.astro
+.git
+.vscode
+.DS_Store
+npm-debug.log
+yarn-error.log
+pnpm-debug.log
+
+# Секреты не должны попадать в контекст сборки: Vite подставляет
+# import.meta.env.* в код при сборке, и токен запёкся бы в образ.
+.env
+.env.*
+
+# Не нужно серверу
+audit
+docs
+.claude
+.husky
+*.md

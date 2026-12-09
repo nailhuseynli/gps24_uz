@@ -1,0 +1,385 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import DirectionsGrid from "../../components/blocks/DirectionsGrid.astro";
+import QuoteCTA from "../../components/blocks/QuoteCTA.astro";
+import SystemInfo from "../../components/blocks/SystemInfo.astro";
+import Partners from "../../components/blocks/Partners.astro";
+import FAQ from "../../components/blocks/FAQ.astro";
+import StatsPlaque from "../../components/blocks/StatsPlaque.astro";
+import type { Locale, PageKey } from "../../i18n/types";
+import { defaultLocale } from "../../i18n/types";
+import { homeContent } from "../../i18n/content/home";
+import { t, getPageLabel } from "../../i18n/ui";
+import { ArrowRight } from "lucide-astro";
+import { getRelativePath } from "../../i18n/slugs";
+import RecentPosts from "../../components/blocks/RecentPosts.astro";
+import { blogPostsContent } from "../../i18n/content/blog_posts";
+
+// Обложки статей — общая карта на весь сайт: src/config/blogImages.ts
+import { getBlogImage } from "../../config/blogImages";
+
+interface Props {
+	pageKey?: PageKey;
+	lang?: Locale;
+}
+
+const { lang = defaultLocale } = Astro.props;
+const content = homeContent[lang];
+
+const benefits = content.benefits;
+
+// Карточка «живого» объекта на первом экране: демонстрационные данные,
+// показывают, как выглядит мониторинг. Текст — на языке страницы.
+const live =
+	lang === "uz"
+		? {
+				tag: "Oʻzbekiston boʻylab 24/7 onlayn-monitoring",
+				title: "№ 1042 obyekt · harakatda",
+				vehicle: "KamAZ · 01 A 777 AA",
+				speed: "68 km/soat",
+				from: "TOSHKENT",
+				to: "SAMARQAND",
+				events: [
+					{ time: "09:12", text: "«Sergeli ombori» geozonasidan chiqish" },
+					{ time: "10:40", text: "Yoqilgʻi quyish +120 l · Yangiyoʻl AYOQSH" },
+					{ time: "11:05", text: "Tezlik oshirildi: 92 km/soat" },
+				],
+				kpi: [
+					{ label: "Bugungi yurish", value: "214 km" },
+					{ label: "Yoqilgʻi", value: "186 l" },
+					{ label: "Motosoat", value: "5 s 20 d" },
+				],
+			}
+		: {
+				tag: "Онлайн-мониторинг 24/7 по всему Узбекистану",
+				title: "Объект № 1042 · в движении",
+				vehicle: "KamAZ · 01 A 777 AA",
+				speed: "68 км/ч",
+				from: "ТАШКЕНТ",
+				to: "САМАРКАНД",
+				events: [
+					{ time: "09:12", text: "Выезд из геозоны «Склад Сергели»" },
+					{ time: "10:40", text: "Заправка +120 л · АЗС Янгиюль" },
+					{ time: "11:05", text: "Превышение скорости 92 км/ч" },
+				],
+				kpi: [
+					{ label: "Пробег сегодня", value: "214 км" },
+					{ label: "Топливо", value: "186 л" },
+					{ label: "Моточасы", value: "5 ч 20 м" },
+				],
+			};
+// Лента событий прокручивается по кругу: первый элемент повторён в конце.
+const liveEvents = [...live.events, live.events[0]!];
+
+// Бегущая строка отраслей под первым экраном — ссылки на отраслевые страницы.
+const marqueeKeys: PageKey[] = [
+	"industries_trucking",
+	"industries_civil_construction",
+	"industries_public_transport",
+	"industries_taxi_rent",
+	"industries_logistics",
+	"industries_cold_chain",
+	"industries_machinery_service",
+	"industries_warehouse",
+];
+const marquee = marqueeKeys.map((key) => ({
+	label: getPageLabel(key, lang),
+	href: getRelativePath(key, lang),
+}));
+const routePath = "M24 170 C 120 60, 210 230, 320 110 S 470 40, 540 130";
+const faqItems = content.faq;
+
+// Prepare Blog Posts
+// Три свежие статьи. Сортируем по isoDate: порядок объявления в файле
+// контента к дате не привязан, и на главной годами висели одни и те же
+// статьи, пока новые уходили в конец списка.
+const langBlogPosts = blogPostsContent[lang] || blogPostsContent.ru;
+const latestPosts = Object.entries(langBlogPosts)
+	.sort(
+		([, a]: [string, any], [, b]: [string, any]) =>
+			new Date(b.isoDate).getTime() - new Date(a.isoDate).getTime(),
+	)
+	.slice(0, 3)
+	.map(([key, post]: [string, any]) => ({
+		title: post.title,
+		date: post.date,
+		image: getBlogImage(post.imgKey),
+		link: getRelativePath(key as any, lang),
+	}));
+
+const schemaLocalBusiness = {
+	"@context": "https://schema.org",
+	"@type": "LocalBusiness",
+	"@id": "https://gps24.uz/#localbusiness",
+	name: "GPS24.UZ",
+	image: "https://gps24.uz/images/logo-600.png",
+	logo: "https://gps24.uz/images/logo-600.png",
+	parentOrganization: { "@id": "https://gps24.uz/#organization" },
+	// Основной телефон бизнеса — единый с карточкой контактов (отдел продаж).
+	// Поддержка вынесена отдельным contactPoint, чтобы у сущности был один
+	// главный номер, а роли номеров были явными.
+	telephone: "+998940633333",
+	contactPoint: [
+		{
+			"@type": "ContactPoint",
+			telephone: "+998940633333",
+			contactType: "sales",
+			areaServed: "UZ",
+			availableLanguage: ["Russian", "Uzbek", "English"],
+		},
+		{
+			"@type": "ContactPoint",
+			telephone: "+998900398008",
+			contactType: "customer support",
+			areaServed: "UZ",
+			availableLanguage: ["Russian", "Uzbek", "English"],
+		},
+	],
+	email: "info@gps24.uz",
+	address: {
+		"@type": "PostalAddress",
+		streetAddress: "проспект Бунёдкор 15/1, Oltin Markazi, 3 этаж",
+		addressLocality: "Ташкент",
+		addressRegion: "Чиланзарский р-н",
+		postalCode: "100115",
+		addressCountry: "UZ",
+	},
+	url: "https://gps24.uz",
+	openingHoursSpecification: {
+		"@type": "OpeningHoursSpecification",
+		dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
+		opens: "09:00",
+		closes: "18:00",
+	},
+};
+---
+
+<Layout
+	title={content.meta.title}
+	description={content.meta.description}
+	transparentHeader={true}
+	pageKey="home"
+	lang={lang}
+>
+	<script
+		type="application/ld+json"
+		set:html={JSON.stringify(schemaLocalBusiness)}
+		is:inline
+	/>
+
+	<section
+		id="top"
+		class="relative bg-brand-dark text-brand-gray overflow-hidden pt-[96px] lg:pt-[120px]"
+	>
+		<div
+			class="container mx-auto px-5 sm:px-6 pb-14 lg:pb-20 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center"
+		>
+			<div class="lg:col-span-6 min-w-0 animate-rise">
+				<div
+					class="inline-flex items-center gap-2.5 border border-white/15 rounded-full pl-2.5 pr-3.5 py-2 text-[13px] font-semibold text-slate-300 mb-7"
+				>
+					<span
+						class="w-2.5 h-2.5 rounded-full bg-brand-mint animate-pulse-dot"
+						aria-hidden="true"></span>
+					{live.tag}
+				</div>
+				<h1
+					class="font-serif font-black text-[40px] sm:text-5xl lg:text-[64px] leading-[1.02] tracking-[-0.03em] text-white mb-6"
+				>
+					{content.hero.title}
+				</h1>
+				<p
+					class="text-lg lg:text-xl text-slate-400 leading-relaxed max-w-xl mb-9"
+				>
+					{content.hero.subtitle}
+				</p>
+				<div class="flex flex-wrap gap-3.5 mb-11">
+					<a
+						href="#contact"
+						class="inline-flex items-center gap-2.5 bg-brand-primary text-brand-dark font-extrabold text-base px-7 py-4 rounded-full hover:bg-brand-accent/85 hover:-translate-y-0.5 transition-all no-underline"
+						>{content.hero.cta}<ArrowRight class="w-[18px] h-[18px]" /></a
+					>
+					<a
+						href={getRelativePath("features", lang)}
+						class="inline-flex items-center gap-2.5 border border-white/25 text-white font-bold text-base px-6 py-4 rounded-full hover:bg-white/10 transition-all no-underline"
+						>{content.hero.features}</a
+					>
+				</div>
+				<div class="flex flex-wrap gap-x-9 gap-y-5">
+					{
+						benefits.map((item: any) => (
+							<div class="min-w-[120px]">
+								<div class="font-serif font-bold text-3xl lg:text-[34px] text-brand-primary tracking-[-0.02em]">
+									−{item.value}%
+								</div>
+								<div class="text-sm text-slate-400 leading-snug mt-1">
+									{item.label} {item.sublabel}
+								</div>
+							</div>
+						))
+					}
+				</div>
+			</div>
+
+			<!-- Живая карточка объекта -->
+			<div class="lg:col-span-6 min-w-0 animate-rise [animation-delay:200ms]">
+				<div
+					class="bg-brand-surface border border-white/10 rounded-[28px] p-4 sm:p-5 relative overflow-hidden"
+				>
+					<div class="flex items-center justify-between gap-3 mb-3.5 text-sm">
+						<div class="flex items-center gap-2.5 font-bold text-white">
+							<span
+								class="w-2 h-2 rounded-full bg-brand-mint animate-pulse-dot"
+								aria-hidden="true"></span>
+							{live.title}
+						</div>
+						<div class="text-xs text-slate-400 font-semibold text-right">
+							{live.vehicle} · <span class="text-brand-mint">{live.speed}</span>
+						</div>
+					</div>
+					<div
+						class="relative aspect-[560/240] rounded-2xl bg-brand-dark overflow-hidden"
+						style="background-image: linear-gradient(#1c222b 1px, transparent 1px), linear-gradient(90deg, #1c222b 1px, transparent 1px); background-size: 40px 40px;"
+					>
+						<svg
+							viewBox="0 0 560 240"
+							class="absolute inset-0 w-full h-full"
+							aria-hidden="true"
+						>
+							<path
+								d={routePath}
+								fill="none"
+								stroke="#2a313b"
+								stroke-width="6"
+								stroke-linecap="round"></path>
+							<path
+								class="route-draw"
+								d={routePath}
+								fill="none"
+								stroke="#3ddc97"
+								stroke-width="3"
+								stroke-linecap="round"></path>
+							<circle cx="24" cy="170" r="6" fill="#f3f1ec"></circle>
+							<circle
+								cx="540"
+								cy="130"
+								r="9"
+								fill="none"
+								stroke="#ff6a00"
+								stroke-width="3"></circle>
+							<g>
+								<circle r="16" fill="rgba(255,106,0,0.18)"></circle>
+								<circle r="11" fill="#ff6a00"></circle>
+								<path d="M-5 -3h6v5H-5zM1 -1h2l2 2v2H1z" fill="#0e1116"></path>
+								<animateMotion
+									dur="7s"
+									repeatCount="indefinite"
+									keyPoints="0;1;0"
+									keyTimes="0;0.5;1"
+									calcMode="linear"
+									path={routePath}></animateMotion>
+							</g>
+						</svg>
+						<span
+							class="absolute left-3.5 top-3 text-[11px] font-bold text-slate-400 tracking-[0.08em]"
+							>{live.from}</span
+						>
+						<span
+							class="absolute right-3.5 bottom-3 text-[11px] font-bold text-brand-primary tracking-[0.08em]"
+							>{live.to}</span
+						>
+					</div>
+					<div
+						class="mt-3.5 h-11 overflow-hidden rounded-xl bg-brand-dark"
+						aria-hidden="true"
+					>
+						<div class="animate-ticker">
+							{
+								liveEvents.map((e) => (
+									<div class="h-11 flex items-center gap-3 px-3.5 text-[13px]">
+										<span class="font-bold text-brand-mint min-w-11">
+											{e.time}
+										</span>
+										<span class="text-white font-semibold truncate">
+											{e.text}
+										</span>
+									</div>
+								))
+							}
+						</div>
+					</div>
+					<div class="grid grid-cols-3 gap-2.5 mt-3.5">
+						{
+							live.kpi.map((k) => (
+								<div class="bg-brand-dark rounded-[14px] px-3.5 py-3">
+									<div class="text-[11px] text-slate-400 font-semibold uppercase tracking-[0.06em]">
+										{k.label}
+									</div>
+									<div class="font-serif font-bold text-sm sm:text-base lg:text-lg text-white mt-1 whitespace-nowrap">
+										{k.value}
+									</div>
+								</div>
+							))
+						}
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<!-- Бегущая строка отраслей -->
+		<div
+			class="border-t border-white/10 py-4 overflow-hidden whitespace-nowrap"
+		>
+			<div class="inline-flex gap-12 pr-12 animate-marquee">
+				{
+					[...marquee, ...marquee].map((m) => (
+						<a
+							href={m.href}
+							class="inline-flex items-center gap-3.5 font-serif text-[15px] text-slate-300 hover:text-white no-underline"
+						>
+							<span
+								class="w-2 h-2 bg-brand-primary rotate-45 shrink-0"
+								aria-hidden="true"
+							/>
+							{m.label}
+						</a>
+					))
+				}
+			</div>
+		</div>
+	</section>
+
+	<StatsPlaque lang={lang} />
+
+	<div>
+		<DirectionsGrid lang={lang} />
+		<SystemInfo lang={lang} />
+		<RecentPosts
+			title={t("home.blog_title", lang)}
+			posts={latestPosts}
+			blogLink={getRelativePath("blog", lang)}
+			moreLabel={t("home.blog_more", lang)}
+			readMoreLabel={t("home.blog_read", lang)}
+		/>
+		<Partners lang={lang} />
+	</div>
+
+	<FAQ
+		title={content.faqTitle ||
+			(lang === "uz"
+				? "Ko'p so'raladigan savollar"
+				: lang === "en"
+					? "Frequently Asked Questions"
+					: "Популярные вопросы")}
+		items={faqItems}
+	/>
+
+	{/* Final CTA - Text (30%), Form (70%) */}
+	<QuoteCTA
+		lang={lang}
+		label={content.contactSection.tag}
+		title={content.contactSection.title}
+		titleHtml
+		desc={content.contactSection.desc}
+	/>
+</Layout>

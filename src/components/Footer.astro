@@ -1,0 +1,354 @@
+---
+import {
+	MapPin,
+	Mail,
+	Facebook,
+	Instagram,
+	Twitter,
+	Linkedin,
+	Youtube,
+} from "lucide-astro";
+import { Image } from "astro:assets";
+import Logo from "./Logo.astro";
+import googlePlayBadge from "../assets/images/google-play-badge.png";
+import appStoreBadge from "../assets/images/app-store-badge.png";
+import type { Locale } from "../i18n/types";
+import { defaultLocale } from "../i18n/types";
+import { t, getPageLabel } from "../i18n/ui";
+import { getRelativePath } from "../i18n/slugs";
+import { SHORT_NUMBER, SHORT_NUMBER_HREF } from "../config/contacts";
+
+interface Props {
+	lang?: Locale;
+}
+
+const { lang = defaultLocale } = Astro.props;
+const currentYear = new Date().getFullYear();
+
+// Helper to translate URLs
+const trLink = (key: any) => getRelativePath(key, lang);
+const logoAlt =
+	lang === "uz"
+		? "GPS24.UZ — O'zbekistonda transport GPS-monitoringi"
+		: lang === "en"
+			? "GPS24.UZ — GPS fleet monitoring in Uzbekistan"
+			: "GPS24.UZ — GPS-мониторинг транспорта в Узбекистане";
+---
+
+<footer
+	class="bg-[#F0F5FA] text-slate-600 font-sans mt-auto border-t border-slate-200"
+>
+	{/* --- UPPER SECTION --- */}
+	<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-16">
+		<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-12">
+			{/* COLUMN 1: CONTACTS */}
+			<div class="space-y-6">
+				{/* Logo */}
+				<a href={trLink("home")} class="inline-block group mb-2 no-underline">
+					<Logo variant="dark" />
+					<span class="sr-only">{logoAlt}</span>
+				</a>
+
+				{/* Phone */}
+				<div>
+					<a
+						href={SHORT_NUMBER_HREF}
+						class="flex items-baseline gap-3 mb-3 no-underline group"
+					>
+						<span
+							class="text-5xl font-extrabold text-brand-primary tracking-tight leading-none group-hover:opacity-80 transition"
+						>
+							{SHORT_NUMBER}
+						</span>
+						<span
+							class="text-xs font-bold uppercase tracking-widest text-slate-500"
+						>
+							{t("contact.short_number", lang)}
+						</span>
+					</a>
+					<a
+						href="tel:+998940633333"
+						class="block text-2xl font-bold text-slate-900 hover:text-brand-primary transition mb-1 no-underline"
+					>
+						+998 94 063 33 33
+					</a>
+					<a
+						href="tel:+998951189999"
+						class="block text-lg font-bold text-slate-900 hover:text-brand-primary transition mb-1 no-underline"
+					>
+						+998 95 118 99 99
+					</a>
+					<span class="text-xs text-slate-500"
+						>{t("footer.work_hours", lang)}</span
+					>
+				</div>
+
+				{/* Address & Email */}
+				<div class="space-y-3">
+					<div class="flex items-start gap-3">
+						<MapPin class="w-5 h-5 text-brand-primary shrink-0" />
+						<span
+							>{
+								lang === "uz"
+									? "100115, O'zbekiston, Toshkent, Chilonzor tumani, Bunyodkor shox ko'chasi 15/1, Oltin Markazi, 3-qavat"
+									: lang === "en"
+										? "100115, Uzbekistan, Tashkent, Chilanzar district, Bunyodkor Ave. 15/1, Oltin Markazi, 3rd floor"
+										: "100115, Узбекистан, Ташкент, Чиланзарский р-н, пр. Бунёдкор 15/1, Oltin Markazi, 3 этаж"
+							}</span
+						>
+					</div>
+					<div class="flex items-center gap-3">
+						<Mail class="w-5 h-5 text-brand-primary shrink-0" />
+						<a
+							href="mailto:info@gps24.uz"
+							class="hover:text-brand-primary transition no-underline text-slate-600"
+							>info@gps24.uz</a
+						>
+					</div>
+				</div>
+
+				{/* Socials */}
+				<div class="flex gap-4 pt-4">
+					<a
+						href="https://www.facebook.com/Gogpsuzbekistan"
+						aria-label="GPS24 Facebook"
+						target="_blank"
+						rel="noopener noreferrer"
+						class="w-10 h-10 rounded-2xl bg-white flex items-center justify-center hover:bg-brand-primary hover:text-brand-dark transition-all duration-300 border border-slate-200 text-slate-500 shadow-sm"
+					>
+						<Facebook class="w-5 h-5" />
+					</a>
+					<a
+						href="https://www.instagram.com/gps24.uz/"
+						aria-label="GPS24 Instagram"
+						target="_blank"
+						rel="noopener noreferrer"
+						class="w-10 h-10 rounded-2xl bg-white flex items-center justify-center hover:bg-brand-primary hover:text-brand-dark transition-all duration-300 border border-slate-200 text-slate-500 shadow-sm"
+					>
+						<Instagram class="w-5 h-5" />
+					</a>
+					<a
+						href="https://x.com/gps24uz"
+						aria-label="GPS24 X (Twitter)"
+						target="_blank"
+						rel="noopener noreferrer"
+						class="w-10 h-10 rounded-2xl bg-white flex items-center justify-center hover:bg-brand-primary hover:text-brand-dark transition-all duration-300 border border-slate-200 text-slate-500 shadow-sm"
+					>
+						<Twitter class="w-5 h-5" />
+					</a>
+					<a
+						href="https://www.linkedin.com/company/gps24-uz/"
+						aria-label="GPS24 LinkedIn"
+						target="_blank"
+						rel="noopener noreferrer"
+						class="w-10 h-10 rounded-2xl bg-white flex items-center justify-center hover:bg-brand-primary hover:text-brand-dark transition-all duration-300 border border-slate-200 text-slate-500 shadow-sm"
+					>
+						<Linkedin class="w-5 h-5" />
+					</a>
+					<a
+						href="https://www.youtube.com/@gps24uz"
+						aria-label="GPS24 YouTube"
+						target="_blank"
+						rel="noopener noreferrer"
+						class="w-10 h-10 rounded-2xl bg-white flex items-center justify-center hover:bg-brand-primary hover:text-brand-dark transition-all duration-300 border border-slate-200 text-slate-500 shadow-sm"
+					>
+						<Youtube class="w-5 h-5" />
+					</a>
+				</div>
+			</div>
+
+			{/* COLUMN 2: COMPANY */}
+			<div>
+				<p
+					class="font-bold text-slate-900 text-base mb-6 tracking-wide uppercase"
+				>
+					{t("nav.about", lang)}
+				</p>
+				<ul class="space-y-3 list-none p-0">
+					<li>
+						<a
+							href={trLink("about")}
+							class="hover:text-brand-primary transition-colors duration-200 no-underline text-slate-600"
+							>{getPageLabel("about", lang)}</a
+						>
+					</li>
+					<li>
+						<a
+							href={trLink("history")}
+							class="hover:text-brand-primary transition-colors duration-200 no-underline text-slate-600"
+							>{getPageLabel("history", lang)}</a
+						>
+					</li>
+					<li>
+						<a
+							href={trLink("blog")}
+							class="hover:text-brand-primary transition-colors duration-200 no-underline text-slate-600"
+							>{getPageLabel("blog", lang)}</a
+						>
+					</li>
+					<li>
+						<a
+							href={trLink("partners")}
+							class="hover:text-brand-primary transition-colors duration-200 no-underline text-slate-600"
+							>{getPageLabel("partners", lang)}</a
+						>
+					</li>
+					<li>
+						<a
+							href={trLink("careers")}
+							class="hover:text-brand-primary transition-colors duration-200 no-underline text-slate-600"
+							>{getPageLabel("careers", lang)}</a
+						>
+					</li>
+					<li>
+						<a
+							href={trLink("contacts")}
+							class="hover:text-brand-primary transition-colors duration-200 no-underline text-slate-600"
+							>{getPageLabel("contacts", lang)}</a
+						>
+					</li>
+					<li>
+						<a
+							href={trLink("clients")}
+							class="hover:text-brand-primary transition-colors duration-200 no-underline text-slate-600"
+							>{getPageLabel("clients", lang)}</a
+						>
+					</li>
+				</ul>
+			</div>
+
+			{/* COLUMN 3: SOLUTIONS & SUPPORT */}
+			<div>
+				<p
+					class="font-bold text-slate-900 text-base mb-6 tracking-wide uppercase"
+				>
+					{t("nav.services", lang)}
+				</p>
+				<ul class="space-y-3 mb-8 list-none p-0">
+					<li>
+						<a
+							href={trLink("gps_monitoring")}
+							class="hover:text-brand-primary transition-colors duration-200 no-underline text-slate-600"
+							>{getPageLabel("gps_monitoring", lang)}</a
+						>
+					</li>
+					<li>
+						<a
+							href={trLink("video_monitoring")}
+							class="hover:text-brand-primary transition-colors duration-200 no-underline text-slate-600"
+							>{getPageLabel("video_monitoring", lang)}</a
+						>
+					</li>
+					<li>
+						<a
+							href={trLink("fuel_control")}
+							class="hover:text-brand-primary transition-colors duration-200 no-underline text-slate-600"
+							>{getPageLabel("fuel_control", lang)}</a
+						>
+					</li>
+					<li>
+						<a
+							href={trLink("industries_hub")}
+							class="hover:text-brand-primary transition-colors duration-200 no-underline text-slate-600"
+							>{getPageLabel("industries_hub", lang)}</a
+						>
+					</li>
+					<li>
+						<a
+							href={trLink("satellite_hub")}
+							class="hover:text-brand-primary transition-colors duration-200 no-underline text-slate-600"
+							>{getPageLabel("satellite_hub", lang)}</a
+						>
+					</li>
+				</ul>
+
+				<div class="pt-8 border-t border-slate-200">
+					<p
+						class="text-xs font-bold text-slate-900 uppercase tracking-widest mb-4"
+					>
+						{t("footer.mobile_apps", lang)}
+					</p>
+					<div class="flex flex-row gap-3">
+						<a
+							href="https://play.google.com/store/apps/details?id=com.gps24uzclient.android&hl=ru"
+							target="_blank"
+							rel="noopener noreferrer"
+							class="block w-[120px] hover:opacity-80 transition-opacity"
+						>
+							<Image
+								src={googlePlayBadge}
+								alt={t("footer.google_play_alt", lang)}
+								title={t("footer.google_play_alt", lang)}
+								width={120}
+								height={36}
+								format="webp"
+								loading="lazy"
+								decoding="async"
+								class="w-[120px] h-auto"
+							/>
+						</a>
+						<a
+							href="https://apps.apple.com/us/app/uz-gps24-uz/id6754604920"
+							target="_blank"
+							rel="noopener noreferrer"
+							class="block w-[120px] hover:opacity-80 transition-opacity"
+						>
+							<Image
+								src={appStoreBadge}
+								alt={t("footer.app_store_alt", lang)}
+								title={t("footer.app_store_alt", lang)}
+								width={120}
+								height={36}
+								format="webp"
+								loading="lazy"
+								decoding="async"
+								class="w-[120px] h-auto"
+							/>
+						</a>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	{/* --- BOTTOM SECTION --- */}
+	<div class="border-t border-slate-200 bg-white/50">
+		<div
+			class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col md:flex-row justify-between items-center gap-4"
+		>
+			<div class="text-xs text-slate-500 text-center md:text-left">
+				<p>&copy; 2019–{currentYear} «GPS24.UZ». {t("footer.rights", lang)}.</p>
+				<p class="mt-1">
+					{t("footer.description", lang)}
+				</p>
+			</div>
+
+			<div class="flex flex-wrap justify-center gap-6 text-xs text-slate-500">
+				<a
+					href={trLink("privacy")}
+					class="hover:text-brand-primary transition decoration-dashed underline underline-offset-4"
+				>
+					{getPageLabel("privacy", lang)}
+				</a>
+				<a
+					href={trLink("terms")}
+					class="hover:text-brand-primary transition decoration-dashed underline underline-offset-4"
+				>
+					{getPageLabel("terms", lang)}
+				</a>
+				<a
+					href={trLink("public_offer")}
+					class="hover:text-brand-primary transition decoration-dashed underline underline-offset-4"
+				>
+					{getPageLabel("public_offer", lang)}
+				</a>
+				<a
+					href={trLink("sitemap")}
+					class="hover:text-brand-primary transition decoration-dashed underline underline-offset-4"
+				>
+					{getPageLabel("sitemap", lang)}
+				</a>
+			</div>
+		</div>
+	</div>
+</footer>

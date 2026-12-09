@@ -1,0 +1,501 @@
+---
+import { Image } from "astro:assets";
+import Layout from "../../layouts/Layout.astro";
+import Breadcrumbs from "../../components/Breadcrumbs.astro";
+import QuoteCTA from "../../components/blocks/QuoteCTA.astro";
+import FAQ from "../../components/blocks/FAQ.astro";
+import {
+	CheckCircle2,
+	ShieldCheck,
+	Zap,
+	Battery,
+	Bluetooth,
+	AlertTriangle,
+	Activity,
+	Lock,
+	Gauge,
+	Thermometer,
+	Network,
+	Cpu,
+	Radio,
+	BatteryLow,
+	Fuel,
+} from "lucide-astro";
+
+import { getEquipmentData } from "../../i18n/content/equipment";
+import type { Locale, PageKey } from "../../i18n/types";
+import { defaultLocale } from "../../i18n/types";
+
+// Images
+import fmc130Img from "../../assets/images/fmc130-side.png";
+import fmb140Img from "../../assets/images/fmb140-side.png";
+import fmc920Img from "../../assets/images/fmc920-side.png";
+import gv50Img from "../../assets/images/queclink-gv50.png";
+import heroImg from "../../assets/images/pages/services/ustanovka_gps_hero.jpg";
+
+const productImages: Record<string, any> = {
+	"teltonika-130": fmc130Img,
+	"teltonika-140": fmb140Img,
+	"teltonika-920": fmc920Img,
+	"queclink-gv50": gv50Img,
+};
+
+interface Props {
+	pageKey?: PageKey;
+	lang?: Locale;
+	slug: string;
+}
+
+const { lang = defaultLocale, slug } = Astro.props;
+const productImage =
+	productImages[slug as keyof typeof productImages] || fmc130Img;
+const content = getEquipmentData(slug, lang);
+
+if (!content) return null;
+
+const pageKey = `equipment_${slug.replace(/-/g, "_")}` as PageKey;
+
+const iconMap: Record<string, any> = {
+	Zap,
+	Cpu,
+	Network,
+	Fuel,
+	Lock,
+	Activity,
+	CheckCircle2,
+	ShieldCheck,
+	ZapIcon: Zap,
+	Battery,
+	Bluetooth,
+	AlertTriangle,
+	Gauge,
+	Thermometer,
+	Radio,
+	BatteryLow,
+};
+
+const heroAltPrefix =
+	lang === "uz"
+		? "Bo‘limga fon tasviri"
+		: lang === "en"
+			? "Background image for section"
+			: "Фоновое изображение к разделу";
+
+// Разметка Product здесь намеренно отсутствует: без offers (цены) или
+// отзывов Google не показывает по ней расширенный сниппет, а только пишет
+// предупреждения в Search Console на каждую карточку (2026-10). Вернуть
+// Product можно вместе с реальной ценой на странице — см. аудит 2026-10-09.
+---
+
+<Layout
+	title={`${content.seo.title} - GPS24.UZ`}
+	description={content.seo.description}
+	pageKey={pageKey}
+	lang={lang}
+>
+	{/* Page Header / Hero */}
+	<section
+		class="relative min-h-[500px] flex items-center pt-32 pb-20 overflow-hidden bg-slate-900 border-b border-white/5"
+	>
+		<div class="absolute inset-0 z-0">
+			<Image
+				src={heroImg}
+				alt={`${heroAltPrefix}: ${content.seo.title}`}
+				width={1920}
+				height={1080}
+				widths={[800, 1200, 1600]}
+				sizes="(max-width: 640px) 100vw, (max-width: 1024px) 100vw, 1600px"
+				quality={55}
+				format="webp"
+				loading="eager"
+				fetchpriority="high"
+				class="w-full h-full object-cover opacity-30 scale-105"
+			/>
+			<div
+				class="absolute inset-0 bg-gradient-to-r from-slate-900 via-slate-900/60 to-transparent"
+			>
+			</div>
+			<div
+				class="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-slate-900 to-transparent"
+			>
+			</div>
+		</div>
+
+		<div
+			class="container mx-auto px-6 relative z-10 flex flex-col items-center text-center"
+		>
+			<div class="max-w-4xl">
+				<h1
+					class="text-3xl md:text-5xl lg:text-5xl font-extrabold text-white mb-6 leading-[1.1] tracking-normal uppercase"
+					set:html={content.hero.title}
+				/>
+				<p
+					class="text-white/80 text-lg md:text-xl mb-12 leading-relaxed max-w-2xl mx-auto font-light"
+				>
+					{content.hero.desc}
+				</p>
+				<div class="flex flex-wrap justify-center gap-4">
+					<a
+						href="#quote"
+						class="inline-block bg-[#008744] hover:bg-[#007038] text-white font-bold py-4 px-10 transition-all uppercase tracking-[0.2em] text-[10px] shadow-xl no-underline"
+					>
+						{content.hero.btn}
+					</a>
+				</div>
+			</div>
+		</div>
+	</section>
+
+	<Breadcrumbs
+		pageKey={pageKey}
+		lang={lang}
+		currentLabel={content.hero.label}
+	/>
+
+	{/* Intro Block */}
+	<section class="py-20 bg-white overflow-hidden">
+		<div class="container mx-auto px-6">
+			<div
+				class="max-w-6xl mx-auto flex flex-col lg:flex-row items-center gap-12 lg:gap-20"
+			>
+				<div class="w-full lg:w-1/2">
+					<h2
+						class="text-2xl md:text-3xl lg:text-4xl font-bold text-slate-900 mb-6 leading-[1.2] tracking-tight"
+					>
+						{content.intro.title}
+					</h2>
+					<p class="text-slate-600 text-lg leading-relaxed mb-6 font-light">
+						{content.intro.p1}
+					</p>
+					<p class="text-slate-600 text-lg leading-relaxed mb-6 font-light">
+						{content.intro.p2}
+					</p>
+				</div>
+				<div class="w-full lg:w-1/2 relative group hidden lg:block">
+					<Image
+						src={productImage}
+						alt={content.hero.label}
+						width={400}
+						height={400}
+						widths={[300, 400, 600]}
+						sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 400px"
+						quality={60}
+						format="webp"
+						loading="lazy"
+						decoding="async"
+						class="relative w-full aspect-square object-contain transition-transform duration-700 group-hover:scale-110"
+					/>
+				</div>
+			</div>
+		</div>
+	</section>
+
+	{/* Fuel Control Block */}
+	<section class="py-20 bg-slate-50 overflow-hidden border-t border-slate-100">
+		<div class="container mx-auto px-6">
+			<div
+				class="max-w-6xl mx-auto flex flex-col lg:flex-row-reverse items-center gap-12 lg:gap-20"
+			>
+				<div class="w-full lg:w-1/2">
+					<h2
+						class="text-2xl md:text-3xl lg:text-4xl font-bold text-slate-900 mb-6 leading-[1.2] tracking-tight"
+					>
+						{content.fuelControl.title}
+					</h2>
+					<p class="text-slate-600 text-lg leading-relaxed mb-6 font-light">
+						{content.fuelControl.desc}
+					</p>
+					<ul class="space-y-6">
+						{
+							content.fuelControl.items.map((item: any) => {
+								const Icon = iconMap[item.icon] || Zap;
+								return (
+									<li class="flex gap-4 items-start">
+										<div
+											class={`w-10 h-10 shrink-0 ${item.iconBg} rounded-lg flex items-center justify-center mt-1`}
+										>
+											<Icon class={`w-5 h-5 ${item.iconColor}`} />
+										</div>
+										<div>
+											<h3 class="font-bold text-slate-900 mb-1">
+												{item.title}
+											</h3>
+											<p class="text-sm text-slate-500">{item.desc}</p>
+										</div>
+									</li>
+								);
+							})
+						}
+					</ul>
+				</div>
+				<div class="w-full lg:w-1/2 relative group">
+					<div class="bg-white p-1 rounded-2xl shadow-2xl overflow-hidden">
+						<Image
+							src={productImage}
+							alt={content.fuelControl.title}
+							width={800}
+							height={500}
+							widths={[400, 600, 800]}
+							sizes="(max-width: 640px) 100vw, (max-width: 1024px) 100vw, 640px"
+							quality={60}
+							format="webp"
+							loading="lazy"
+							decoding="async"
+							class="w-full aspect-[4/3] object-cover transition-transform duration-700 group-hover:scale-105"
+						/>
+					</div>
+				</div>
+			</div>
+		</div>
+	</section>
+
+	{/* Problems Block */}
+	<section class="py-20 bg-white border-t border-slate-50 border-b">
+		<div class="container mx-auto px-6">
+			<div class="text-center mb-16">
+				<h2 class="text-2xl md:text-4xl font-bold text-slate-900 mb-4">
+					{content.problems.title}
+				</h2>
+				<div class="w-20 h-1 bg-[#008744] mx-auto mb-6"></div>
+				<p class="text-slate-500 max-w-2xl mx-auto text-lg leading-relaxed">
+					{content.problems.desc}
+				</p>
+			</div>
+
+			<div class="grid md:grid-cols-2 gap-6 max-w-5xl mx-auto">
+				{
+					content.problems.items.map((item: any) => {
+						const Icon = iconMap[item.icon] || Activity;
+						return (
+							<div class="p-8 bg-[#F8FAFC] border border-slate-100 hover:border-[#008744]/30 hover:bg-white hover:shadow-2xl transition-all duration-300 group">
+								<div
+									class={`w-12 h-12 bg-white flex items-center justify-center mb-6 group-hover:${item.iconBg} rounded-xl`}
+								>
+									<Icon class={`w-6 h-6 ${item.iconColor}`} />
+								</div>
+								<h3 class="text-lg font-bold text-slate-900 mb-3">
+									{item.title}
+								</h3>
+								<p class="text-slate-500 text-sm leading-relaxed">
+									{item.desc}
+								</p>
+							</div>
+						);
+					})
+				}
+			</div>
+		</div>
+	</section>
+
+	{/* Tabbed Features */}
+	<section class="py-20 bg-[#F8FAFC] overflow-hidden">
+		<div class="container mx-auto px-6">
+			<div class="text-center mb-16">
+				<h2 class="text-2xl md:text-4xl font-bold text-slate-900 mb-4">
+					{content.features.title}
+				</h2>
+				<div class="w-20 h-1 bg-[#008744] mx-auto"></div>
+			</div>
+
+			<div class="max-w-5xl mx-auto" id="equipment-tabs">
+				<div
+					class="flex flex-wrap justify-center gap-2 mb-12 bg-white p-2 shadow-sm border border-slate-100 w-fit mx-auto rounded-lg"
+				>
+					{
+						content.features.items.map((feature: any, idx: number) => (
+							<button
+								class={`tab-btn px-8 py-4 font-bold text-[10px] uppercase tracking-widest transition-all rounded ${idx === 0 ? "bg-[#008744] text-white shadow-md font-bold" : "bg-transparent text-slate-400 hover:text-slate-600"}`}
+								data-target={`equip-tab-${idx}`}
+							>
+								{feature.label}
+							</button>
+						))
+					}
+				</div>
+
+				<div
+					class="relative min-h-[400px] bg-white shadow-2xl overflow-hidden border border-slate-100 rounded-2xl"
+				>
+					{
+						content.features.items.map((feature: any, idx: number) => (
+							<div
+								id={`equip-tab-${idx}`}
+								class={`tab-content absolute inset-0 flex-col items-center justify-center text-center p-12 lg:p-16 transition-opacity duration-700 ${idx === 0 ? "flex fade-in" : "hidden"}`}
+							>
+								<span class="text-[#008744] font-bold text-[10px] uppercase tracking-[0.2em] mb-4">
+									{content.features.label}
+								</span>
+								<h3 class="text-2xl md:text-3xl font-bold text-slate-900 mb-6">
+									{feature.title}
+								</h3>
+								<div class="w-12 h-1 bg-slate-100 mb-8" />
+								<p class="text-slate-500 text-lg leading-relaxed max-w-2xl">
+									{feature.desc}
+								</p>
+							</div>
+						))
+					}
+				</div>
+			</div>
+		</div>
+	</section>
+
+	{/* EV Block */}
+	<section class="py-20 bg-white border-t border-slate-100 overflow-hidden">
+		<div class="container mx-auto px-6">
+			<div
+				class="max-w-6xl mx-auto flex flex-col lg:flex-row items-center gap-12 lg:gap-20"
+			>
+				<div class="w-full lg:w-1/2 order-2 lg:order-1 relative group">
+					<div class="grid grid-cols-2 gap-4">
+						{
+							content.evBlock.stats.map((stat: any, idx: number) => {
+								const Icon = idx === 0 ? Zap : BatteryLow;
+								return (
+									<div class="p-6 bg-slate-50 rounded-xl border border-slate-100">
+										<Icon
+											class={`w-8 h-8 ${idx === 0 ? "text-yellow-500" : "text-emerald-500"} mb-4`}
+										/>
+										<h3 class="font-bold text-slate-900 mb-1">{stat.title}</h3>
+										<p class="text-xs text-slate-500">{stat.desc}</p>
+									</div>
+								);
+							})
+						}
+						<div
+							class="col-span-2 p-8 bg-slate-900 rounded-xl text-white shadow-xl"
+						>
+							<Radio class="w-10 h-10 text-[#008744] mb-4" />
+							<h3 class="text-xl font-bold mb-2">
+								{content.evBlock.cardTitle}
+							</h3>
+							<p class="text-white/60 text-sm leading-relaxed">
+								{content.evBlock.cardDesc}
+							</p>
+						</div>
+					</div>
+				</div>
+				<div class="w-full lg:w-1/2 order-1 lg:order-2">
+					<h2
+						class="text-2xl md:text-3xl lg:text-4xl font-bold text-slate-900 mb-6 leading-[1.2] tracking-tight"
+					>
+						{content.evBlock.title}
+					</h2>
+					<p class="text-slate-600 text-lg leading-relaxed mb-6 font-light">
+						{content.evBlock.desc}
+					</p>
+					<div
+						class="flex items-center gap-4 text-[#008744] font-bold uppercase tracking-[0.2em] text-[10px]"
+					>
+						<div class="w-8 h-[1px] bg-[#008744]"></div>
+						{content.evBlock.badge}
+					</div>
+				</div>
+			</div>
+		</div>
+	</section>
+
+	{/* Benefits Grid */}
+	<section class="py-20 bg-slate-900 text-white">
+		<div class="container mx-auto px-6">
+			<div class="text-center mb-16">
+				<h2 class="text-2xl md:text-4xl font-bold mb-4 text-white">
+					{content.advantages.title}
+				</h2>
+				<div class="w-20 h-1 bg-[#008744] mx-auto mb-6"></div>
+			</div>
+
+			<div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6 max-w-6xl mx-auto">
+				{
+					content.advantages.items.map((adv: any) => (
+						<div class="p-8 bg-white/5 border border-white/10 hover:bg-[#008744] hover:border-[#008744] transition-all duration-300 group rounded-xl">
+							<div class="w-12 h-12 bg-white/10 flex items-center justify-center mb-6 group-hover:bg-white/20 rounded-xl transition-colors">
+								<CheckCircle2 class="w-6 h-6 text-white" />
+							</div>
+							<h3 class="text-lg font-bold mb-3 text-white">{adv.title}</h3>
+							<p class="text-white/60 text-sm leading-relaxed group-hover:text-white/90">
+								{adv.desc}
+							</p>
+						</div>
+					))
+				}
+			</div>
+		</div>
+	</section>
+
+	<FAQ
+		title={content.faq.title}
+		items={content.faq.items.map((f: any) => ({
+			question: f.q,
+			answer: f.a,
+		}))}
+	/>
+
+	<QuoteCTA
+		lang={lang}
+		label={content.cta.label}
+		title={content.cta.title}
+		titleHtml
+		desc={content.cta.desc}
+		dept={content.cta.dept}
+		textAccentClass="text-[#008744]"
+		bgAccentClass="bg-[#008744]"
+	/>
+
+	<style>
+		.fade-in {
+			animation: fadeIn 0.7s ease-out forwards;
+		}
+		@keyframes fadeIn {
+			from {
+				opacity: 0;
+				transform: translateY(10px);
+			}
+			to {
+				opacity: 1;
+				transform: translateY(0);
+			}
+		}
+	</style>
+
+	<script>
+		const setupTabs = () => {
+			const tabBtns = document.querySelectorAll(".tab-btn");
+			const tabContents = document.querySelectorAll(".tab-content");
+
+			tabBtns.forEach((btn) => {
+				btn.addEventListener("click", () => {
+					const target = btn.getAttribute("data-target");
+
+					tabBtns.forEach((b) => {
+						b.classList.remove("bg-[#008744]", "text-white", "shadow-md");
+						b.classList.add(
+							"bg-transparent",
+							"text-slate-400",
+							"hover:text-slate-600",
+						);
+					});
+					btn.classList.add("bg-[#008744]", "text-white", "shadow-md");
+					btn.classList.remove(
+						"bg-transparent",
+						"text-slate-400",
+						"hover:text-slate-600",
+					);
+
+					tabContents.forEach((content) => {
+						if (content.id === target) {
+							content.classList.remove("hidden");
+							content.classList.add("flex", "fade-in");
+						} else {
+							content.classList.add("hidden");
+							content.classList.remove("flex", "fade-in");
+						}
+					});
+				});
+			});
+		};
+
+		setupTabs();
+		document.addEventListener("astro:page-load", setupTabs);
+	</script>
+</Layout>

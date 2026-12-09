@@ -1,0 +1,66 @@
+---
+/**
+ * RelatedServices.astro
+ * ─────────────────────
+ * "Related solutions" block: renders a row of cards linking to the
+ * services / software / product pages most relevant to the current page.
+ *
+ * Props:
+ *   lang  — current locale
+ *   keys  — PageKeys to link to (usually from src/config/related-links.ts)
+ *
+ * Renders nothing when keys is empty, so it is safe to include
+ * unconditionally in templates.
+ */
+import { ArrowUpRight } from "lucide-astro";
+import type { Locale, PageKey } from "../../i18n/types";
+import { defaultLocale } from "../../i18n/types";
+import { getRelativePath } from "../../i18n/slugs";
+import { getPageLabel } from "../../i18n/ui";
+
+interface Props {
+	lang?: Locale;
+	keys: PageKey[];
+}
+
+const { lang = defaultLocale, keys = [] } = Astro.props;
+
+const heading =
+	lang === "uz"
+		? "Tegishli yechimlar"
+		: lang === "en"
+			? "Related solutions"
+			: "Связанные решения";
+
+const links = keys
+	.map((key) => ({
+		href: getRelativePath(key, lang),
+		label: getPageLabel(key, lang),
+	}))
+	.filter((l) => l.label);
+---
+
+{
+	links.length > 0 && (
+		<section class="py-16 bg-slate-50 border-t border-slate-100">
+			<div class="container mx-auto px-6">
+				<h2 class="text-xl md:text-2xl font-bold text-slate-900 mb-8 tracking-tight">
+					{heading}
+				</h2>
+				<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+					{links.map((link) => (
+						<a
+							href={link.href}
+							class="group flex items-center justify-between gap-3 bg-white border border-slate-200 px-6 py-5 hover:border-brand-primary hover:shadow-lg transition-all no-underline"
+						>
+							<span class="text-sm font-bold text-slate-800 group-hover:text-brand-primary transition-colors">
+								{link.label}
+							</span>
+							<ArrowUpRight class="w-4 h-4 text-slate-400 group-hover:text-brand-primary shrink-0 transition-colors" />
+						</a>
+					))}
+				</div>
+			</div>
+		</section>
+	)
+}

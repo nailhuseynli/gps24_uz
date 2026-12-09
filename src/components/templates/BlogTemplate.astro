@@ -1,0 +1,372 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import Breadcrumbs from "../Breadcrumbs.astro";
+import QuoteCTA from "../blocks/QuoteCTA.astro";
+import { Calendar, User, ArrowRight } from "lucide-astro";
+import { getImage } from "astro:assets";
+import type { Locale, PageKey } from "../../i18n/types";
+import { defaultLocale } from "../../i18n/types";
+import { blogContent } from "../../i18n/content/blog";
+import { getRelativePath } from "../../i18n/slugs";
+
+// Обложки статей — общая карта на весь сайт: src/config/blogImages.ts
+import { getBlogImage } from "../../config/blogImages";
+import { blogPostsContent } from "../../i18n/content/blog_posts";
+
+interface Props {
+	pageKey?: PageKey;
+	lang?: Locale;
+}
+
+const { lang = defaultLocale } = Astro.props;
+const pageKey: PageKey = "blog";
+
+const t = blogContent[lang] || blogContent.ru;
+
+interface Post {
+	title: string;
+	desc: string;
+	date: string;
+	author: string;
+	tag: string;
+	img: string;
+	postKey?: string;
+}
+
+// Обложку берём по imgKey самой статьи. Раньше картинки раздавались по
+// порядку из списка из четырёх штук, и у статьи про спутниковые услуги в
+// списке стояло фото из материала про метан.
+const postsSource = blogPostsContent[lang] || blogPostsContent.ru;
+const postsWithImages: Post[] = await Promise.all(
+	t.posts
+		.filter((post: any) => post.postKey)
+		.sort((a: any, b: any) => {
+			// Самая свежая статья — первой и крупной карточкой. Порядок берём по
+			// isoDate, а не по порядку в файле контента: при добавлении статьи
+			// легко дописать её в конец и не заметить, что главная не изменилась.
+			const aDate = (postsSource as any)[a.postKey]?.isoDate || "";
+			const bDate = (postsSource as any)[b.postKey]?.isoDate || "";
+			return bDate < aDate ? -1 : bDate > aDate ? 1 : 0;
+		})
+		.map(async (post: any, i: number) => {
+			const optimized = await getImage({
+				src: getBlogImage((postsSource as any)[post.postKey]?.imgKey),
+				format: "webp",
+				// Первая карточка крупная, остальные — в сетке.
+				width: i === 0 ? 1200 : 800,
+			});
+			return { ...post, img: optimized.src };
+		}),
+);
+
+const featuredPost = postsWithImages[0];
+const gridPosts = postsWithImages.slice(1);
+
+const usedTags = new Set(postsWithImages.map((post) => post.tag));
+const categories = (t.categories || ["Все"]).filter(
+	(cat, idx) => idx === 0 || usedTags.has(cat),
+);
+
+// Add tags that exist in posts but aren't in the categories list
+usedTags.forEach((tag) => {
+	if (!categories.includes(tag)) {
+		categories.push(tag);
+	}
+});
+---
+
+<Layout
+	title={`${t.hero.title.replace(/<[^>]*>/g, "")} - GPS24.UZ`}
+	description={t.hero.description}
+	pageKey={pageKey}
+	lang={lang}
+>
+	<!-- Blog Header Section -->
+	<section class="pt-32 pb-12 bg-slate-50 border-b border-slate-200">
+		<div class="container mx-auto px-6 text-center">
+			<h1
+				class="text-3xl md:text-5xl font-bold text-slate-900 mb-6 uppercase tracking-tight"
+				set:html={t.hero.title}
+			/>
+			<p
+				class="text-slate-500 text-lg mb-8 max-w-2xl mx-auto font-light leading-relaxed"
+			>
+				{t.hero.description}
+			</p>
+
+			<div class="flex justify-center mb-8">
+				<Breadcrumbs pageKey={pageKey} lang={lang} />
+			</div>
+
+			<div
+				class="flex flex-wrap justify-center gap-x-8 gap-y-4 pt-4 border-t border-slate-200/50"
+			>
+				{
+					categories.map((cat, idx) => (
+						<button
+							class={`blog-cat-btn pb-2 text-xs uppercase tracking-widest transition-all border-b-2 
+                                ${
+																	idx === 0
+																		? "text-slate-900 border-slate-900 font-bold"
+																		: "text-slate-500 border-transparent font-medium hover:text-slate-900"
+																}`}
+							data-filter={idx === 0 ? "all" : cat}
+						>
+							{cat}
+						</button>
+					))
+				}
+			</div>
+		</div>
+	</section>
+
+	<section class="py-16 bg-white">
+		<div class="container mx-auto px-6">
+			<div class="grid lg:grid-cols-12 gap-12">
+				<div class="lg:col-span-8">
+					{
+						featuredPost && (
+							<div
+								class="mb-16 border-b border-slate-200 pb-16 blog-post-card"
+								data-tag={featuredPost.tag}
+							>
+								<a
+									href={
+										featuredPost.postKey
+											? getRelativePath(featuredPost.postKey as PageKey, lang)
+											: getRelativePath("blog", lang)
+									}
+									class="group block no-underline"
+								>
+									<div class="relative overflow-hidden aspect-[16/9] bg-slate-100 mb-6 font-sans">
+										<img
+											src={featuredPost.img}
+											alt={featuredPost.title}
+											width="1200"
+											height="675"
+											class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+										/>
+										<span class="absolute top-0 left-0 bg-brand-primary text-brand-dark rounded-full text-xs font-bold px-4 py-2 uppercase tracking-widest">
+											{featuredPost.tag}
+										</span>
+									</div>
+
+									<div class="flex items-center gap-4 text-slate-400 text-xs font-bold uppercase tracking-wider mb-3">
+										<span class="flex items-center gap-2">
+											<Calendar class="w-4 h-4" /> {featuredPost.date}
+										</span>
+										<span class="hidden sm:flex items-center gap-2">
+											<User class="w-4 h-4" /> {featuredPost.author}
+										</span>
+									</div>
+
+									<h2 class="text-3xl md:text-4xl font-bold text-slate-900 mb-4 group-hover:text-brand-primary transition-colors leading-tight">
+										{featuredPost.title}
+									</h2>
+									<p class="text-slate-600 text-base leading-relaxed mb-6">
+										{featuredPost.desc}
+									</p>
+
+									<div class="inline-flex items-center text-sm font-bold text-slate-900 border-b-2 border-slate-200 pb-1 group-hover:border-brand-primary transition-colors uppercase tracking-wider">
+										{t.ui.readArticle} <ArrowRight class="w-4 h-4 ml-2" />
+									</div>
+								</a>
+							</div>
+						)
+					}
+
+					<div class="grid md:grid-cols-2 gap-x-8 gap-y-12">
+						{
+							gridPosts.map((post) => (
+								<a
+									href={
+										post.postKey
+											? getRelativePath(post.postKey as PageKey, lang)
+											: getRelativePath("blog", lang)
+									}
+									class="group block no-underline h-full flex flex-col blog-post-card"
+									data-tag={post.tag}
+								>
+									<div class="relative aspect-[16/10] bg-slate-100 mb-5 overflow-hidden font-sans">
+										<img
+											src={post.img}
+											alt={post.title}
+											width="800"
+											height="500"
+											class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+										/>
+										<div class="absolute bottom-0 left-0 bg-white/90 backdrop-blur-sm px-3 py-1.5">
+											<span class="text-brand-primary text-[10px] font-bold uppercase tracking-widest">
+												{post.tag}
+											</span>
+										</div>
+									</div>
+
+									<div class="flex-grow">
+										<div class="flex items-center gap-3 text-slate-400 text-[10px] font-bold uppercase tracking-widest mb-2 font-sans">
+											<span>{post.date}</span>
+										</div>
+										<h3 class="text-xl font-bold text-slate-900 mb-3 group-hover:text-brand-primary transition-colors leading-snug">
+											{post.title}
+										</h3>
+										<p class="text-slate-500 text-sm leading-relaxed mb-4 line-clamp-3">
+											{post.desc}
+										</p>
+									</div>
+								</a>
+							))
+						}
+					</div>
+				</div>
+
+				<!-- Sidebar -->
+				<aside
+					class="lg:col-span-4 space-y-12 lg:pl-8 lg:border-l lg:border-slate-200"
+				>
+					<div>
+						<h4
+							class="text-xs font-bold text-slate-400 uppercase tracking-widest mb-6 pb-2 border-b border-slate-200 font-sans"
+						>
+							{t.ui.popular}
+						</h4>
+						<div class="space-y-6">
+							{
+								postsWithImages.slice(1, 4).map((post) => (
+									<a
+										href={getRelativePath(post.postKey as PageKey, lang)}
+										class="group block no-underline"
+									>
+										<span class="block text-[10px] text-brand-primary font-bold uppercase mb-1">
+											{post.tag}
+										</span>
+										<h5 class="text-sm font-bold text-slate-900 group-hover:text-brand-primary transition-colors leading-snug mb-2">
+											{post.title}
+										</h5>
+										<div class="flex items-center gap-2 text-[10px] text-slate-400 font-bold uppercase font-sans">
+											<span>{post.date}</span>
+											<span>&bull;</span>
+										</div>
+									</a>
+								))
+							}
+						</div>
+					</div>
+
+					<div>
+						<h4
+							class="text-xs font-bold text-slate-400 uppercase tracking-widest mb-4 pb-2 border-b border-slate-200 font-sans"
+						>
+							{t.ui.categoriesTitle || "Рубрики"}
+						</h4>
+						<div class="flex flex-wrap gap-2">
+							{
+								categories.map((cat, idx) => (
+									<button
+										class="blog-cat-btn px-3 py-1.5 bg-slate-50 border border-slate-200 text-slate-600 text-[10px] font-bold uppercase hover:bg-slate-900 hover:text-white hover:border-slate-900 transition-colors font-sans"
+										data-filter={idx === 0 ? "all" : cat}
+									>
+										{cat}
+									</button>
+								))
+							}
+						</div>
+					</div>
+				</aside>
+			</div>
+		</div>
+	</section>
+
+	<!-- Consultation Form Section -->
+	<QuoteCTA lang={lang} as="section" wide />
+	<script>
+		function initFilters() {
+			const buttons = document.querySelectorAll(".blog-cat-btn");
+			const cards = document.querySelectorAll(".blog-post-card");
+
+			if (!buttons.length) return;
+
+			buttons.forEach((btn) => {
+				btn.addEventListener("click", () => {
+					const filter = btn.getAttribute("data-filter");
+
+					// Update active state for ALL buttons
+					buttons.forEach((b) => {
+						const isMatch = b.getAttribute("data-filter") === filter;
+
+						if (b.classList.contains("border-b-2")) {
+							// Top button (underline style)
+							if (isMatch) {
+								b.classList.add(
+									"text-slate-900",
+									"border-slate-900",
+									"font-bold",
+								);
+								b.classList.remove(
+									"text-slate-500",
+									"border-transparent",
+									"font-medium",
+								);
+							} else {
+								b.classList.remove(
+									"text-slate-900",
+									"border-slate-900",
+									"font-bold",
+								);
+								b.classList.add(
+									"text-slate-500",
+									"border-transparent",
+									"font-medium",
+								);
+							}
+						} else {
+							// Sidebar button (badge style)
+							if (isMatch) {
+								b.classList.add(
+									"bg-slate-900",
+									"text-white",
+									"border-slate-900",
+								);
+								b.classList.remove(
+									"bg-white",
+									"text-slate-600",
+									"border-slate-200",
+									"bg-slate-50",
+								);
+							} else {
+								b.classList.remove(
+									"bg-slate-900",
+									"text-white",
+									"border-slate-900",
+								);
+								b.classList.add(
+									"bg-white",
+									"text-slate-600",
+									"border-slate-200",
+								);
+							}
+						}
+					});
+
+					// Filter cards
+					cards.forEach((card) => {
+						const tag = card.getAttribute("data-tag");
+						if (filter === "all" || tag === filter) {
+							(card as HTMLElement).style.display = "";
+						} else {
+							(card as HTMLElement).style.display = "none";
+						}
+					});
+				});
+			});
+		}
+
+		// Use astro:page-load for View Transitions support
+		document.addEventListener("astro:page-load", initFilters);
+		// Fallback for initial load
+		if (document.readyState === "complete") {
+			initFilters();
+		} else {
+			document.addEventListener("DOMContentLoaded", initFilters);
+		}
+	</script>
+</Layout>

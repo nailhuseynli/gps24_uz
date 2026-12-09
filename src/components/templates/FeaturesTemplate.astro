@@ -1,0 +1,209 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import Breadcrumbs from "../../components/Breadcrumbs.astro";
+import {
+	Map,
+	Fuel,
+	Video,
+	BarChart3,
+	Wrench,
+	Scale,
+	ClipboardList,
+	Wheat,
+	Thermometer,
+	Bus,
+	Smartphone,
+	Bell,
+	Lock,
+	Leaf,
+	Route,
+	Key,
+	Box,
+	Zap,
+} from "lucide-astro";
+
+import { getImage } from "astro:assets";
+import monitoringImage from "../../assets/images/pages/features/monitoring_positioning.jpg";
+import eventsImage from "../../assets/images/pages/features/events_notifications.jpg";
+import fuelImage from "../../assets/images/pages/features/fuel_control.jpg";
+import videoImage from "../../assets/images/pages/features/video_telematics.jpg";
+import cargoImage from "../../assets/images/pages/features/cargo_security.jpg";
+import weightImage from "../../assets/images/pages/features/weight_control.jpg";
+import fleetImage from "../../assets/images/pages/features/fleet_management.jpg";
+import maintenanceImage from "../../assets/images/pages/features/maintenance.jpg";
+import ecoImage from "../../assets/images/pages/features/eco_driving.jpg";
+import logisticsImage from "../../assets/images/pages/features/logistics.jpg";
+import passengerImage from "../../assets/images/pages/features/passenger_transport.jpg";
+import agroImage from "../../assets/images/pages/features/agro_control.jpg";
+import coldChainImage from "../../assets/images/pages/features/cold_chain.jpg";
+import mobileImage from "../../assets/images/pages/features/mobile_employees.jpg";
+import sharingImage from "../../assets/images/pages/features/sharing_economy.jpg";
+import containerImage from "../../assets/images/pages/features/container_tracking.jpg";
+import analyticsImage from "../../assets/images/pages/features/analytics_reporting.jpg";
+import integrationImage from "../../assets/images/pages/features/integration_api.jpg";
+
+import type { Locale, PageKey } from "../../i18n/types";
+import { defaultLocale } from "../../i18n/types";
+import { featuresContent } from "../../i18n/content/features";
+import { getRelativePath } from "../../i18n/slugs";
+
+interface Props {
+	pageKey?: any;
+	lang?: Locale;
+}
+
+const { lang = defaultLocale } = Astro.props;
+const content = featuresContent[lang];
+
+const pageKey = "features" as PageKey;
+
+const images = await Promise.all([
+	getImage({ src: monitoringImage, format: "webp", width: 600 }),
+	getImage({ src: eventsImage, format: "webp", width: 600 }),
+	getImage({ src: fuelImage, format: "webp", width: 600 }),
+	getImage({ src: videoImage, format: "webp", width: 600 }),
+	getImage({ src: cargoImage, format: "webp", width: 600 }),
+	getImage({ src: weightImage, format: "webp", width: 600 }),
+	getImage({ src: fleetImage, format: "webp", width: 600 }),
+	getImage({ src: maintenanceImage, format: "webp", width: 600 }),
+	getImage({ src: ecoImage, format: "webp", width: 600 }),
+	getImage({ src: logisticsImage, format: "webp", width: 600 }),
+	getImage({ src: passengerImage, format: "webp", width: 600 }),
+	getImage({ src: agroImage, format: "webp", width: 600 }),
+	getImage({ src: coldChainImage, format: "webp", width: 600 }),
+	getImage({ src: mobileImage, format: "webp", width: 600 }),
+	getImage({ src: sharingImage, format: "webp", width: 600 }),
+	getImage({ src: containerImage, format: "webp", width: 600 }),
+	getImage({ src: analyticsImage, format: "webp", width: 600 }),
+	getImage({ src: integrationImage, format: "webp", width: 600 }),
+]);
+
+const icons = [
+	Map,
+	Bell,
+	Fuel,
+	Video,
+	Lock,
+	Scale,
+	BarChart3,
+	Wrench,
+	Leaf,
+	Route,
+	Bus,
+	Wheat,
+	Thermometer,
+	Smartphone,
+	Key,
+	Box,
+	ClipboardList,
+	Zap,
+];
+
+const featureCards = content.items.map((item: any, idx: number) => ({
+	...item,
+	image: images[idx]?.src || "",
+	icon: icons[idx] || Map,
+}));
+---
+
+<Layout
+	title={`${content.seo.title}`}
+	description={content.seo.description}
+	pageKey={pageKey}
+	lang={lang}
+>
+	{/* Page Header */}
+	<section class="pt-32 pb-10 bg-white border-b border-slate-100">
+		<div class="container mx-auto px-6 text-center">
+			<h1
+				class="text-3xl md:text-5xl font-bold text-slate-900 mb-4 font-sans tracking-tight uppercase"
+			>
+				{content.header.title}
+			</h1>
+			<p class="text-slate-500 max-w-2xl mx-auto">
+				{content.header.desc}
+			</p>
+		</div>
+	</section>
+
+	<Breadcrumbs pageKey={pageKey} lang={lang} />
+
+	{/* Features Grid */}
+	<section class="pt-10 pb-20 bg-[#F8FAFC]">
+		<div class="container mx-auto px-6">
+			<div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+				{
+					featureCards.map((feat: any) => {
+						const Icon = feat.icon;
+						return (
+							<div class="bg-white shadow-sm border border-slate-100 hover:shadow-2xl hover:-translate-y-2 transition-all duration-500 group flex flex-col h-full rounded-2xl relative overflow-hidden">
+								{/* Card Image Header */}
+								<div class="relative h-48 overflow-hidden">
+									<img
+										src={feat.image}
+										alt={feat.title}
+										width="600"
+										height="400"
+										class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+									/>
+									<div class="absolute inset-0 bg-gradient-to-t from-slate-900/60 to-transparent" />
+
+									<div class="absolute bottom-4 left-6 right-6 flex items-center gap-3">
+										<div class="w-10 h-10 bg-[#008744] flex items-center justify-center text-white rounded-lg shadow-lg">
+											<Icon class="w-5 h-5" />
+										</div>
+										<h3 class="text-lg font-bold text-white leading-tight">
+											{feat.title}
+										</h3>
+									</div>
+								</div>
+
+								<div class="p-8 flex flex-col flex-1">
+									<p
+										class="text-slate-600 text-sm leading-relaxed mb-6 font-medium"
+										set:html={feat.subtitle}
+									/>
+
+									<ul class="space-y-3 mb-8 flex-1">
+										{feat.points.map((point: string) => (
+											<li class="flex items-start gap-3 text-sm text-slate-500 group-hover:text-slate-700 transition-colors">
+												<div class="w-1.5 h-1.5 rounded-full bg-[#008744]/40 mt-1.5 shrink-0 group-hover:bg-[#008744] transition-colors" />
+												<span set:html={point} />
+											</li>
+										))}
+									</ul>
+								</div>
+							</div>
+						);
+					})
+				}
+			</div>
+		</div>
+	</section>
+
+	{/* Final CTA */}
+	<section class="py-24 bg-white">
+		<div class="container mx-auto px-6 max-w-4xl text-center">
+			<h2 class="text-3xl font-bold text-slate-900 mb-6 font-sans">
+				{content.cta.title}
+			</h2>
+			<p class="text-slate-500 text-lg mb-10 leading-relaxed">
+				{content.cta.desc}
+			</p>
+			<div class="flex flex-col sm:flex-row items-center justify-center gap-4">
+				<a
+					href={getRelativePath("contacts", lang)}
+					class="inline-block bg-[#008744] hover:bg-[#007038] text-white font-bold py-4 px-10 transition-all uppercase tracking-widest text-xs shadow-lg w-full sm:w-auto"
+				>
+					{content.cta.demoBtn}
+				</a>
+				<a
+					href={getRelativePath("contacts", lang)}
+					class="inline-block bg-slate-100 hover:bg-slate-200 text-slate-900 font-bold py-4 px-10 transition-all uppercase tracking-widest text-xs w-full sm:w-auto"
+				>
+					{content.cta.consultBtn}
+				</a>
+			</div>
+		</div>
+	</section>
+</Layout>

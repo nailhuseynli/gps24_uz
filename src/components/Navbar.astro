@@ -1,0 +1,1279 @@
+---
+import {
+	ArrowRight,
+	Bus,
+	Car,
+	ChevronDown,
+	Compass,
+	Cpu,
+	FileText,
+	FlaskConical,
+	Fuel,
+	Gauge,
+	Globe,
+	GraduationCap,
+	HardHat,
+	History,
+	LayoutDashboard,
+	LayoutGrid,
+	Lock,
+	Map,
+	MessageSquare,
+	Package,
+	Phone,
+	RadioTower,
+	Rocket,
+	SatelliteDish,
+	Scale,
+	ShieldCheck,
+	ShoppingBag,
+	Smartphone,
+	Thermometer,
+	Truck,
+	User,
+	Video,
+	Wheat,
+	Wrench,
+} from "lucide-astro";
+import { getImage } from "astro:assets";
+import Logo from "./Logo.astro";
+import promoImage from "../assets/images/menu/promo.png";
+import hardwareImage from "../assets/images/menu/hardware.png";
+import azercosmosImage from "../assets/images/pages/satellite/azercosmos-hq.jpg";
+import azercosmosLogo from "../assets/images/pages/satellite/azercosmos-logo.png";
+import type { Locale, PageKey } from "../i18n/types";
+import { defaultLocale } from "../i18n/types";
+import { t, getPageLabel } from "../i18n/ui";
+import { getRelativePath, getHreflangAlternates } from "../i18n/slugs";
+import { AZERCOSMOS_URL } from "../i18n/content/satellite";
+import { SHORT_NUMBER, SHORT_NUMBER_HREF } from "../config/contacts";
+
+const optimizedPromo = await getImage({
+	src: promoImage,
+	format: "webp",
+	width: 600,
+});
+const optimizedHardware = await getImage({
+	src: hardwareImage,
+	format: "webp",
+	width: 600,
+});
+const optimizedAzercosmos = await getImage({
+	src: azercosmosImage,
+	format: "webp",
+	width: 600,
+});
+const optimizedAzercosmosLogo = await getImage({
+	src: azercosmosLogo,
+	format: "webp",
+	width: 440,
+});
+
+export interface Props {
+	transparent?: boolean;
+	lang?: Locale;
+	pageKey?: PageKey | undefined;
+}
+
+const { transparent = false, lang = defaultLocale, pageKey } = Astro.props;
+
+// Function to translate URLs
+const trLink = (key: PageKey) => getRelativePath(key, lang);
+
+// Language Switcher Options
+const languageOptions = [
+	{ code: "ru", label: "RU", flag: "🇷🇺" },
+	{ code: "uz", label: "UZ", flag: "🇺🇿" },
+];
+
+const currentLang =
+	languageOptions.find((l) => l.code === lang) || languageOptions[0]!;
+const alternateLinks = pageKey ? getHreflangAlternates(pageKey) : [];
+
+// Fallback data structure matching the design
+const menuData = {
+	items: [
+		{
+			id: 1,
+			type: "dropdown",
+			title: t("nav.industries", lang).toUpperCase(),
+			description:
+				lang === "uz"
+					? "Transport nazorati va avtoparkni boshqarish"
+					: lang === "en"
+						? "Transport control and fleet management"
+						: "Контроль транспорта и управление автопарком",
+			promoDescription:
+				lang === "uz"
+					? "Logistika, qurilish, yo'lovchi tashish va korporativ avtoparklar uchun yechim: joylashuv, yoqilg'i, texnik holat va haydovchilar ishini nazorat qilish."
+					: lang === "en"
+						? "Solution for logistics, construction, passenger transport and corporate fleets: control of location, fuel, technical condition and driver performance."
+						: "Решение для логистики, строительства, пассажирских перевозок и корпоративных автопарков: контроль местоположения, топлива, технического состояния и работы водителей.",
+			image: {
+				src: optimizedPromo.src,
+				alt:
+					lang === "uz"
+						? "Sohalar bo'yicha GPS-monitoring yechimlari"
+						: lang === "en"
+							? "GPS monitoring solutions by industry"
+							: "Отраслевые решения GPS-мониторинга транспорта",
+				caption:
+					lang === "uz"
+						? "Biz bilan shaffof nazorat — eng yirik gazni qayta ishlash zavodi qurilishida"
+						: lang === "en"
+							? "Transparent control with us — during the construction of the largest gas processing plant"
+							: "Прозрачный контроль с нами — при строительстве крупнейшего газоперерабатывающего завода",
+			},
+			sections: [
+				{
+					id: 101,
+					title: getPageLabel("industries_hub", lang),
+					width: "w-full",
+					columns: 2,
+					links: [
+						{
+							id: 1,
+							label: getPageLabel("industries_trucking", lang),
+							url: trLink("industries_trucking"),
+							icon: Truck,
+						},
+						{
+							id: 2,
+							label: getPageLabel("industries_civil_construction", lang),
+							url: trLink("industries_civil_construction"),
+							icon: HardHat,
+						},
+						{
+							id: 3,
+							label: getPageLabel("industries_public_transport", lang),
+							url: trLink("industries_public_transport"),
+							icon: Bus,
+						},
+						{
+							id: 4,
+							label: getPageLabel("industries_taxi_rent", lang),
+							url: trLink("industries_taxi_rent"),
+							icon: Car,
+						},
+						{
+							id: 5,
+							label: getPageLabel("industries_cold_chain", lang),
+							url: trLink("industries_cold_chain"),
+							icon: Thermometer,
+						},
+						{
+							id: 6,
+							label: getPageLabel("industries_container", lang),
+							url: trLink("industries_container"),
+							icon: Package,
+						},
+						{
+							id: 7,
+							label: getPageLabel("industries_ev_fleet", lang),
+							url: trLink("industries_ev_fleet"),
+							icon: Cpu,
+						},
+						{
+							id: 8,
+							label: getPageLabel("industries_fmcg", lang),
+							url: trLink("industries_fmcg"),
+							icon: ShoppingBag,
+						},
+						{
+							id: 9,
+							label: getPageLabel("industries_agriculture", lang),
+							url: trLink("industries_agriculture"),
+							icon: Wheat,
+						},
+					],
+				},
+			],
+			sidebarLinks: [],
+			buttonText: t("cta.demo", lang),
+			buttonUrl: trLink("demo" as PageKey),
+			bottomLink: {
+				label: getPageLabel("industries_hub", lang),
+				url: trLink("industries_hub"),
+			},
+		},
+		{
+			id: 2,
+			type: "dropdown",
+			align: "center",
+			title: t("nav.services", lang).toUpperCase(),
+			description:
+				lang === "uz"
+					? "Professional servis va qo'llab-quvvatlash"
+					: lang === "en"
+						? "Professional Service & Support"
+						: "Профессиональный сервис и поддержка",
+			promoDescription:
+				lang === "uz"
+					? "GPS uskunalarini professional o'rnatish, sozlash va texnik qo'llab-quvvatlash. Mutaxassislarimiz monitoring tizimining 24/7 uzluksiz ishlashini ta'minlaydi."
+					: lang === "en"
+						? "Professional installation, configuration and technical support of GPS equipment. Specialists will ensure 24/7 operation of the monitoring system."
+						: "Профессиональная установка, настройка и техническая поддержка GPS-оборудования. Наши сертифицированные специалисты обеспечат бесперебойную работу системы мониторинга 24/7.",
+			image: {
+				src: optimizedHardware.src,
+				alt:
+					lang === "uz"
+						? "GPS-uskunalar: Teltonika va Queclink trekerlari"
+						: lang === "en"
+							? "GPS hardware: Teltonika and Queclink trackers"
+							: "GPS-оборудование: трекеры Teltonika и Queclink",
+				caption:
+					lang === "uz"
+						? "Monitoring tizimlari uchun yuqori aniqlikdagi uskunalar"
+						: lang === "en"
+							? "High-precision equipment for monitoring systems"
+							: "Высокоточное оборудование для систем мониторинга",
+			},
+			sections: [
+				{
+					id: 201,
+					title: getPageLabel("services_hub", lang),
+					width: "w-full",
+					columns: 2,
+					links: [
+						{
+							id: 1,
+							label: getPageLabel("services_gps_install", lang),
+							url: trLink("services_gps_install"),
+							icon: Cpu,
+						},
+						{
+							id: 2,
+							label: getPageLabel("services_fuel_sensors", lang),
+							url: trLink("services_fuel_sensors"),
+							icon: Fuel,
+						},
+						{
+							id: 3,
+							label: getPageLabel("services_axle_load", lang),
+							url: trLink("services_axle_load"),
+							icon: Scale,
+						},
+						{
+							id: 4,
+							label: getPageLabel("services_video_monitoring", lang),
+							url: trLink("services_video_monitoring"),
+							icon: Video,
+						},
+						{
+							id: 5,
+							label: getPageLabel("services_tilt_sensors", lang),
+							url: trLink("services_tilt_sensors"),
+							icon: Compass,
+						},
+						{
+							id: 6,
+							label: getPageLabel("services_door_sensors", lang),
+							url: trLink("services_door_sensors"),
+							icon: Lock,
+						},
+						{
+							id: 7,
+							label: getPageLabel("services_temperature", lang),
+							url: trLink("services_temperature"),
+							icon: Thermometer,
+						},
+						{
+							id: 8,
+							label: getPageLabel("services_on_site", lang),
+							url: trLink("services_on_site"),
+							icon: Wrench,
+						},
+					],
+				},
+			],
+			sidebarLinks: [],
+			buttonText: t("nav.support", lang),
+			buttonUrl: trLink("support"),
+			bottomLink: {
+				label:
+					lang === "uz"
+						? "Barcha xizmatlar"
+						: lang === "en"
+							? "All Services"
+							: "Все услуги",
+				url: trLink("services_hub"),
+			},
+		},
+		{
+			id: 3,
+			type: "dropdown",
+			align: "center",
+			title: t("nav.software", lang).toUpperCase(),
+			description:
+				lang === "uz"
+					? "Biznes uchun GPS va video monitoringning kompleks tizimlari"
+					: lang === "en"
+						? "Comprehensive GPS and video monitoring systems for business"
+						: "Комплексные системы GPS и видео мониторинга для бизнеса",
+			promoDescription:
+				lang === "uz"
+					? "Transport nazorati va avtoparkni boshqarish uchun ishonchli platforma: real vaqt rejimida joylashuv, yonilg'i sarfi, haydash uslubi va yo'nalishlarni kuzatish."
+					: lang === "en"
+						? "Reliable platform for transport control and fleet management: real-time tracking of location, fuel consumption, driving style and routes."
+						: "Надежная платформа для контроля транспорта и управления автопарком: отслеживание местоположения, расхода топлива, стиля вождения и маршрутов в режиме реального времени.",
+			image: {
+				src: optimizedHardware.src,
+				alt:
+					lang === "uz"
+						? "GPS-uskunalar: Teltonika va Queclink trekerlari"
+						: lang === "en"
+							? "GPS hardware: Teltonika and Queclink trackers"
+							: "GPS-оборудование: трекеры Teltonika и Queclink",
+				caption:
+					lang === "uz"
+						? "Monitoring tizimlari uchun yuqori aniqlikdagi uskunalar"
+						: lang === "en"
+							? "High-precision equipment for monitoring systems"
+							: "Высокоточное оборудование для систем мониторинга",
+			},
+			sections: [
+				{
+					id: 301,
+					title:
+						lang === "uz"
+							? "Funktsional imkoniyatlar"
+							: lang === "en"
+								? "Functional Capabilities"
+								: "Функциональные возможности",
+					width: "w-2/3",
+					columns: 2,
+					links: [
+						{
+							id: 1,
+							label: getPageLabel("gps_monitoring", lang),
+							url: trLink("gps_monitoring"),
+							icon: Map,
+						},
+						{
+							id: 5,
+							label:
+								lang === "uz"
+									? "Analitika va hisobotlar"
+									: lang === "en"
+										? "Analytics & Reports"
+										: "Аналитика и отчеты",
+							url: trLink("software_hub"),
+							icon: LayoutDashboard,
+						},
+						{
+							id: 2,
+							label:
+								lang === "uz"
+									? "Yo'nalishlar tarixi"
+									: lang === "en"
+										? "Route History"
+										: "История маршрутов",
+							url: trLink("features"),
+							icon: History,
+						},
+						{
+							id: 6,
+							label: getPageLabel("fuel_control", lang),
+							url: trLink("fuel_control"),
+							icon: Gauge,
+						},
+						{
+							id: 3,
+							label:
+								lang === "uz"
+									? "Geozonalar va hodisalar"
+									: lang === "en"
+										? "Geofences & Events"
+										: "Геозоны и события",
+							url: trLink("features"),
+							icon: Compass,
+						},
+						{
+							id: 7,
+							label: getPageLabel("software_eco_driving", lang),
+							url: trLink("software_eco_driving"),
+							icon: ShieldCheck,
+						},
+						{
+							id: 4,
+							label:
+								lang === "uz"
+									? "Mobil ilova"
+									: lang === "en"
+										? "Mobile Application"
+										: "Мобильное приложение",
+							url: trLink("gps_monitoring"),
+							icon: Smartphone,
+						},
+						{
+							id: 8,
+							label: getPageLabel("video_monitoring", lang),
+							url: trLink("video_monitoring"),
+							icon: Video,
+						},
+					],
+				},
+				{
+					id: 303,
+					title:
+						lang === "uz"
+							? "Dasturlar"
+							: lang === "en"
+								? "Programs"
+								: "Программы",
+					width: "w-1/3",
+					columns: 1,
+					links: [
+						{
+							id: 9,
+							label: getPageLabel("software_hecterra", lang),
+							url: trLink("software_hecterra"),
+							icon: Wheat,
+						},
+						{
+							id: 10,
+							label: getPageLabel("software_nimbus", lang),
+							url: trLink("software_nimbus"),
+							icon: Bus,
+						},
+						{
+							id: 11,
+							label: getPageLabel("software_fleetrun", lang),
+							url: trLink("software_fleetrun"),
+							icon: Wrench,
+						},
+						{
+							id: 12,
+							label: getPageLabel("software_wiatag" as PageKey, lang),
+							url: trLink("software_wiatag" as PageKey),
+							icon: Smartphone,
+						},
+					],
+				},
+			],
+			sidebarLinks: [
+				{
+					id: 20,
+					label:
+						lang === "uz"
+							? "GPS treker qanday tanlanadi?"
+							: lang === "en"
+								? "How to choose a GPS tracker?"
+								: "Как выбрать GPS-трекер?",
+					url: trLink("blog" as PageKey),
+				},
+				{
+					id: 21,
+					label:
+						lang === "uz"
+							? "Yoqilg'i tejash: keyslar"
+							: lang === "en"
+								? "Fuel economy: cases"
+								: "Экономия топлива: кейсы",
+					url: trLink("blog" as PageKey),
+				},
+			],
+			buttonText:
+				lang === "uz"
+					? "Yechim tanlash"
+					: lang === "en"
+						? "Find a solution"
+						: "Подобрать решение",
+			buttonUrl: trLink("contacts" as PageKey),
+			bottomLink: {
+				label:
+					lang === "uz"
+						? "Barcha imkoniyatlar"
+						: lang === "en"
+							? "All Features"
+							: "Все возможности",
+				url: trLink("features"),
+			},
+		},
+		{
+			id: 4,
+			type: "dropdown",
+			width: "w-[760px]",
+			align: "right",
+			title: t("nav.satellite", lang).toUpperCase(),
+			description:
+				lang === "uz"
+					? "Azercosmos sun'iy yo'ldosh servislari"
+					: lang === "en"
+						? "Azercosmos satellite services"
+						: "Спутниковые сервисы Azercosmos",
+			promoDescription:
+				lang === "uz"
+					? "Azercosmos kosmik agentligi bilan hamkorlikda: sun'iy yo'ldosh aloqasi, masofadan zondlash, yer stansiyalari, o'qitish va R&D."
+					: lang === "en"
+						? "Together with the Azercosmos space agency: satellite communications, Earth observation, ground stations, training and R&D."
+						: "Совместно с космическим агентством Azercosmos: спутниковая связь, дистанционное зондирование Земли, наземные станции, обучение и R&D.",
+			logo: optimizedAzercosmosLogo.src,
+			image: {
+				src: optimizedAzercosmos.src,
+				alt: "Azercosmos",
+				caption:
+					lang === "uz"
+						? "Azercosmos bilan hamkorlikda — Ozarbayjon Kosmik agentligi"
+						: lang === "en"
+							? "Together with Azercosmos — Space Agency of Azerbaijan"
+							: "Совместно с Azercosmos — Космическое агентство Азербайджана",
+			},
+			partnerLabel:
+				lang === "uz"
+					? "Hamkorlikda"
+					: lang === "en"
+						? "Together with"
+						: "Совместно с",
+			partnerTagline:
+				lang === "uz"
+					? "Ozarbayjon Respublikasi Kosmik agentligi"
+					: lang === "en"
+						? "Space Agency of the Republic of Azerbaijan"
+						: "Космическое агентство Азербайджанской Республики",
+			sections: [
+				{
+					id: 401,
+					title: getPageLabel("satellite_hub", lang),
+					width: "w-full",
+					columns: 2,
+					links: [
+						{
+							id: 1,
+							label: getPageLabel("satellite_telecom", lang),
+							url: trLink("satellite_telecom"),
+							icon: SatelliteDish,
+						},
+						{
+							id: 2,
+							label: getPageLabel("satellite_earth_observation", lang),
+							url: trLink("satellite_earth_observation"),
+							icon: Globe,
+						},
+						{
+							id: 3,
+							label: getPageLabel("satellite_ground_station", lang),
+							url: trLink("satellite_ground_station"),
+							icon: RadioTower,
+						},
+						{
+							id: 4,
+							label: getPageLabel("satellite_training", lang),
+							url: trLink("satellite_training"),
+							icon: GraduationCap,
+						},
+						{
+							id: 5,
+							label: getPageLabel("satellite_research", lang),
+							url: trLink("satellite_research"),
+							icon: FlaskConical,
+						},
+						{
+							id: 6,
+							label: getPageLabel("satellite_academy", lang),
+							url: trLink("satellite_academy"),
+							icon: Rocket,
+						},
+					],
+				},
+			],
+			sidebarLinks: [],
+			buttonText:
+				lang === "uz"
+					? "Azercosmos sayti"
+					: lang === "en"
+						? "Azercosmos website"
+						: "Сайт Azercosmos",
+			buttonUrl: AZERCOSMOS_URL,
+			bottomLink: {
+				label:
+					lang === "uz"
+						? "Barcha sun'iy yo'ldosh xizmatlari"
+						: lang === "en"
+							? "All satellite services"
+							: "Все спутниковые услуги",
+				url: trLink("satellite_hub"),
+			},
+		},
+		{
+			id: 5,
+			type: "dropdown",
+			align: "right",
+			width: "w-[680px]",
+			title: t("nav.about", lang).toUpperCase(),
+			description:
+				lang === "uz"
+					? "Ishonchli hamkor"
+					: lang === "en"
+						? "Reliable partner"
+						: "Надежный партнер",
+			promoDescription:
+				lang === "uz"
+					? "O'zbekistonda transport monitoringi va biznes samaradorligini oshirish bo'yicha 10+ yillik tajriba."
+					: lang === "en"
+						? "10+ years of experience in transport monitoring and increasing business efficiency in Uzbekistan."
+						: "10+ лет опыта в мониторинге транспорта и повышении эффективности бизнеса в Узбекистане.",
+			image: {
+				src: optimizedPromo.src,
+				alt: "GPS24 Team",
+				caption:
+					lang === "uz"
+						? "Sizning tajribangiz — bizning ustunligimiz"
+						: lang === "en"
+							? "Your experience — our advantage"
+							: "Ваш опыт — наше преимущество",
+			},
+			sections: [
+				{
+					id: 501,
+					title: t("nav.about", lang),
+					width: "w-1/2",
+					columns: 1,
+					links: [
+						{
+							id: 1,
+							label: getPageLabel("history", lang),
+							url: trLink("history"),
+							icon: History,
+						},
+						{
+							id: 2,
+							label: getPageLabel("reviews", lang),
+							url: trLink("reviews"),
+							icon: MessageSquare,
+						},
+						{
+							id: 3,
+							label: getPageLabel("partners", lang),
+							url: trLink("partners"),
+							icon: LayoutGrid,
+						},
+						{
+							id: 4,
+							label: getPageLabel("clients", lang),
+							url: trLink("clients"),
+							icon: User,
+						},
+					],
+				},
+				{
+					id: 502,
+					title:
+						lang === "uz"
+							? "Resurslar"
+							: lang === "en"
+								? "Resources"
+								: "Ресурсы",
+					width: "w-1/2",
+					columns: 1,
+					links: [
+						{
+							id: 5,
+							label: getPageLabel("careers", lang),
+							url: trLink("careers"),
+							icon: HardHat,
+						},
+						{
+							id: 6,
+							label: getPageLabel("blog", lang),
+							url: trLink("blog"),
+							icon: FileText,
+						},
+						{
+							id: 7,
+							label: getPageLabel("awards", lang),
+							url: trLink("awards"),
+							icon: ShieldCheck,
+						},
+						{
+							id: 8,
+							label: getPageLabel("documents", lang),
+							url: trLink("documents"),
+							icon: FileText,
+						},
+					],
+				},
+			],
+			buttonText:
+				lang === "uz"
+					? "Taqdimot"
+					: lang === "en"
+						? "Presentation"
+						: "Презентация",
+			buttonUrl: trLink("about"),
+			bottomLink: {
+				label:
+					lang === "uz"
+						? "Batafsil"
+						: lang === "en"
+							? "Read more"
+							: "Подробнее",
+				url: trLink("about"),
+			},
+		},
+		{
+			id: 6,
+			type: "link",
+			label: t("nav.contacts", lang).toUpperCase(),
+			url: trLink("contacts"),
+		},
+	],
+};
+
+const items = menuData.items;
+const logoAlt =
+	lang === "uz"
+		? "GPS24.UZ — O'zbekistonda transport GPS-monitoringi"
+		: lang === "en"
+			? "GPS24.UZ — GPS fleet monitoring in Uzbekistan"
+			: "GPS24.UZ — GPS-мониторинг транспорта в Узбекистане";
+---
+
+<header
+	id="main-header"
+	data-transparent={transparent.toString()}
+	class={`fixed top-0 left-0 w-full z-[100] font-sans transition-all duration-300 ${transparent ? "bg-transparent border-white/10" : "bg-white shadow-md border-slate-200"}`}
+>
+	<div
+		class="container mx-auto px-6 h-[72px] flex items-center justify-between relative"
+	>
+		<!-- Logo -->
+		<a
+			href={trLink("home")}
+			class="flex items-center gap-2 mr-4 xl:mr-6 2xl:mr-10 shrink-0 group no-underline"
+		>
+			<Logo variant={transparent ? "light" : "dark"} />
+			<span class="sr-only">{logoAlt}</span>
+		</a>
+
+		<!-- Desktop Nav -->
+		<!--
+			Пункты меню не должны переноситься на две строки. На 1280–1535 px
+			(xl) RU и UZ в 14 px не помещаются рядом с логотипом, языком и
+			номером, поэтому там шрифт 13 px, логотип 48 px и отступы меньше;
+			с 1536 px (2xl) — обычные размеры. Кнопка «Демо» в шапке на десктопе
+			убрана: с ней не хватает места даже на 2xl, а ссылка на демо есть в
+			мега-меню «Отрасли» и в мобильном меню.
+		-->
+		<nav class="hidden xl:flex flex-1 gap-4 2xl:gap-6 h-full items-center">
+			{
+				items.map((item) =>
+					item.type === "dropdown" ? (
+						<div class="group h-full flex items-center relative">
+							<button
+								aria-haspopup="true"
+								aria-expanded="false"
+								data-menu-toggle
+								class={`h-full flex items-center gap-1 text-[13px] 2xl:text-[14px] whitespace-nowrap font-medium transition-colors relative px-1 cursor-pointer bg-transparent border-none ${transparent ? "text-white" : "text-slate-900 hover:text-brand-primary"}`}
+							>
+								{item.title}
+								<ChevronDown
+									class={`w-3.5 h-3.5 transition-transform group-hover:rotate-180 ${transparent ? "text-white/70" : "text-slate-400"}`}
+								/>
+							</button>
+
+							{/* Mega Menu Dropdown */}
+							<div
+								class={`absolute top-full ${item.align === "right" ? "right-0" : item.align === "center" ? "left-1/2 -translate-x-1/2" : "left-0"} ${item.width || "w-[900px]"} opacity-0 invisible group-hover:opacity-100 group-hover:visible group-focus-within:opacity-100 group-focus-within:visible transition-all duration-200 z-50 pointer-events-none group-hover:pointer-events-auto group-focus-within:pointer-events-auto`}
+							>
+								<div class="w-full bg-white shadow-xl rounded-2xl border border-brand-border flex flex-row overflow-hidden translate-y-1 group-hover:translate-y-0 transition-transform duration-300">
+									{/* Left Side (Sidebar) */}
+									<div class="w-[240px] bg-brand-gray flex flex-col border-r border-brand-border min-h-[380px]">
+										{item.logo ? (
+											<div class="flex-1 flex flex-col bg-white h-full">
+												<div class="flex-1 flex flex-col items-center justify-center text-center gap-4 px-6 py-8">
+													<span class="text-[9px] font-bold uppercase tracking-[0.25em] text-slate-400">
+														{item.partnerLabel}
+													</span>
+													<img
+														src={item.logo}
+														alt="Azercosmos"
+														width="180"
+														height="39"
+														loading="lazy"
+														decoding="async"
+														class="w-full max-w-[180px] h-auto"
+													/>
+													<p class="text-slate-500 text-[11px] leading-snug">
+														{item.partnerTagline}
+													</p>
+												</div>
+												{item.buttonText && (
+													<a
+														href={item.buttonUrl || "#"}
+														target="_blank"
+														rel="noopener noreferrer"
+														class="m-4 mt-0 flex justify-center items-center py-3 rounded-full bg-brand-primary text-brand-dark font-bold text-[13px] hover:bg-brand-accent/85 transition-all shadow-md no-underline"
+													>
+														{item.buttonText}
+													</a>
+												)}
+											</div>
+										) : item.image ? (
+											<div class="flex-1 relative group/img overflow-hidden bg-white h-full">
+												<img
+													src={item.image.src}
+													alt={item.image.alt}
+													title={item.image.alt}
+													width="240"
+													height="380"
+													loading="lazy"
+													decoding="async"
+													class="w-full h-full object-cover"
+												/>
+												<div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent opacity-90" />
+
+												<div class="absolute bottom-0 left-0 right-0 p-4 flex flex-col gap-4">
+													<p class="text-white text-[13px] font-semibold leading-tight drop-shadow-sm">
+														{item.image.caption}
+													</p>
+
+													{item.buttonText && (
+														<a
+															href={item.buttonUrl || "#"}
+															class="w-full flex justify-center items-center py-3 rounded-full bg-brand-primary text-brand-dark font-bold text-[13px] hover:bg-brand-accent/85 transition-all shadow-md no-underline"
+														>
+															{item.buttonText}
+														</a>
+													)}
+												</div>
+											</div>
+										) : null}
+									</div>
+
+									{/* Right Side (Content - 2/3) */}
+									<div class="flex-1 min-h-[380px] relative">
+										<div class="p-6 h-full pb-20">
+											<div class="mb-5 pb-5 border-b border-brand-border">
+												<div class="text-xl font-bold text-slate-900 mb-2">
+													{item.description}
+												</div>
+												{item.promoDescription && (
+													<p class="text-slate-500 text-[13px] max-w-2xl leading-tight">
+														{item.promoDescription}
+													</p>
+												)}
+											</div>
+
+											<div class="flex flex-row items-start gap-x-12">
+												{item.sections?.map((section) => (
+													<div class={section.width || "flex-1"}>
+														<div class="text-[10px] font-bold text-slate-400 mb-4 uppercase tracking-[0.2em]">
+															{section.title}
+														</div>
+														<div
+															class={`grid ${section.columns === 1 ? "grid-cols-1" : section.columns === 4 ? "grid-cols-4" : "grid-cols-2"} gap-x-8 gap-y-3.5`}
+														>
+															{section.links?.map((link) => (
+																<a
+																	href={link.url || "#"}
+																	data-astro-prefetch="hover"
+																	class="flex items-start gap-3 group/link no-underline"
+																>
+																	<div class="text-slate-400 group-hover/link:text-brand-primary transition-colors mt-0.5 shrink-0">
+																		{link.icon ? (
+																			<link.icon
+																				class="w-[16px] h-[16px]"
+																				stroke-width="1.5"
+																			/>
+																		) : (
+																			<div class="w-1.5 h-1.5 bg-brand-primary" />
+																		)}
+																	</div>
+																	<span class="text-[13px] font-normal text-slate-600 group-hover/link:text-brand-primary transition-colors leading-snug">
+																		{link.label}
+																	</span>
+																</a>
+															))}
+														</div>
+													</div>
+												))}
+											</div>
+										</div>
+
+										{item.bottomLink && (
+											<div class="absolute bottom-0 left-0 right-0 p-4 border-t border-brand-border flex justify-end bg-white">
+												<a
+													href={item.bottomLink.url}
+													data-astro-prefetch="hover"
+													class="inline-flex items-center gap-2 text-slate-900 font-bold text-[13px] hover:text-brand-primary transition-all no-underline group/more"
+												>
+													{item.bottomLink.label}{" "}
+													<ArrowRight class="w-4 h-4 group-hover/more:translate-x-1 transition-transform" />
+												</a>
+											</div>
+										)}
+									</div>
+								</div>
+							</div>
+						</div>
+					) : (
+						<a
+							href={item.url || "#"}
+							class={`h-full flex items-center px-1 text-[13px] 2xl:text-[14px] whitespace-nowrap font-medium transition-colors no-underline ${transparent ? "text-white/90 hover:text-white" : "text-slate-700 hover:text-brand-primary"}`}
+						>
+							{item.label}
+						</a>
+					),
+				)
+			}
+		</nav>
+
+		<!-- Right Actions -->
+		<div class="flex items-center gap-4 2xl:gap-6">
+			<!-- Language Switcher (Desktop): переключатель RU / UZ -->
+			<div
+				role="group"
+				aria-label={t("lang.switch", lang)}
+				class={`lang-pill hidden xl:flex rounded-full p-1 gap-0.5 ${transparent ? "bg-white/10" : "bg-brand-gray"}`}
+			>
+				{
+					languageOptions.map((opt) => {
+						const altLink = alternateLinks.find(
+							(l) => l.hreflang === opt.code,
+						)?.href;
+						const href =
+							altLink || (opt.code === defaultLocale ? "/" : `/${opt.code}/`);
+						const active = currentLang.code === opt.code;
+						return (
+							<a
+								href={href}
+								aria-current={active ? "true" : undefined}
+								class={`px-3.5 py-1.5 rounded-full text-[13px] font-extrabold no-underline transition-colors ${active ? "bg-brand-primary text-brand-dark" : transparent ? "text-white/70 hover:text-white" : "text-slate-500 hover:text-slate-900"}`}
+							>
+								{opt.label}
+							</a>
+						);
+					})
+				}
+			</div>
+
+			<!-- Short number (desktop) -->
+			<a
+				href={SHORT_NUMBER_HREF}
+				aria-label={`${t("contact.call", lang)} ${SHORT_NUMBER}`}
+				class={`short-number-link hidden xl:flex items-center gap-2 no-underline transition-colors ${transparent ? "text-white hover:text-white/80" : "text-slate-900 hover:text-brand-primary"}`}
+			>
+				<Phone class="w-5 h-5 text-brand-primary" />
+				<span class="text-2xl font-extrabold tracking-tight leading-none">
+					{SHORT_NUMBER}
+				</span>
+			</a>
+
+			<a
+				href={trLink("demo" as PageKey)}
+				class={`hidden sm:flex xl:hidden items-center gap-2 px-4 py-2 border font-bold text-[11px] uppercase tracking-widest transition-all no-underline ${
+					transparent
+						? "border-white/20 text-white hover:bg-white hover:text-slate-900"
+						: "border-brand-primary text-brand-primary hover:bg-brand-primary hover:text-brand-dark"
+				}`}
+			>
+				<LayoutDashboard class="w-3.5 h-3.5" />
+				{getPageLabel("demo" as PageKey, lang)}
+			</a>
+
+			<!-- Short number (mobile: tap to call) -->
+			<a
+				href={SHORT_NUMBER_HREF}
+				aria-label={`${t("contact.call", lang)} ${SHORT_NUMBER}`}
+				class={`short-number-link xl:hidden flex items-center gap-1.5 no-underline transition-colors ${transparent ? "text-white" : "text-slate-900"}`}
+			>
+				<Phone class="w-5 h-5 text-brand-primary" />
+				<span class="text-xl font-extrabold tracking-tight leading-none">
+					{SHORT_NUMBER}
+				</span>
+			</a>
+
+			<!-- Mobile Menu Button -->
+			<button
+				id="mobile-menu-btn"
+				class={`xl:hidden p-2 transition-colors ${transparent ? "text-white" : "text-slate-900"}`}
+				aria-label={lang === "uz"
+					? "Mobil menyuni ochish"
+					: lang === "en"
+						? "Open mobile menu"
+						: "Открыть мобильное меню"}
+			>
+				<svg
+					class="w-6 h-6"
+					fill="none"
+					stroke="currentColor"
+					viewBox="0 0 24 24"
+					><path
+						stroke-linecap="round"
+						stroke-linejoin="round"
+						stroke-width="2"
+						d="M4 6h16M4 12h16M4 18h16"></path></svg
+				>
+			</button>
+		</div>
+	</div>
+</header>
+
+<!-- Mobile Menu Overlay -->
+<div
+	id="mobile-menu"
+	inert
+	aria-hidden="true"
+	class="fixed inset-0 z-[200] bg-slate-900/95 backdrop-blur-md translate-x-full transition-transform duration-300 xl:hidden flex flex-col text-white"
+>
+	<div class="flex items-center justify-between p-6 border-b border-white/10">
+		<a href={trLink("home")} class="flex items-center gap-2 group no-underline">
+			<Logo variant="light" size="sm" />
+			<span class="sr-only">{logoAlt}</span>
+		</a>
+
+		<div class="flex items-center gap-4">
+			<!-- Mobile Language Switcher -->
+			<div class="flex items-center gap-3 mr-2">
+				{
+					languageOptions.map((opt) => {
+						const altLink = alternateLinks.find(
+							(l) => l.hreflang === opt.code,
+						)?.href;
+						const href =
+							altLink || (opt.code === defaultLocale ? "/" : `/${opt.code}/`);
+						return (
+							<a
+								href={href}
+								class={`text-sm font-medium transition-colors no-underline ${currentLang.code === opt.code ? "text-brand-primary" : "text-white/70 hover:text-white"}`}
+							>
+								{opt.code.toUpperCase()}
+							</a>
+						);
+					})
+				}
+			</div>
+
+			<button
+				id="close-menu-btn"
+				class="text-white p-2 hover:bg-white/10 transition-colors"
+				aria-label={lang === "uz"
+					? "Mobil menyuni yopish"
+					: lang === "en"
+						? "Close mobile menu"
+						: "Закрыть мобильное меню"}
+			>
+				<svg
+					class="w-6 h-6"
+					fill="none"
+					stroke="currentColor"
+					viewBox="0 0 24 24"
+					xmlns="http://www.w3.org/2000/svg"
+				>
+					<path
+						stroke-linecap="round"
+						stroke-linejoin="round"
+						stroke-width="2"
+						d="M6 18L18 6M6 6l12 12"></path>
+				</svg>
+			</button>
+		</div>
+	</div>
+
+	<div
+		class="flex-1 overflow-y-auto p-6 scrollbar-thin scrollbar-thumb-white/20 scrollbar-track-transparent"
+	>
+		<nav class="flex flex-col gap-6">
+			{
+				items.map((item) => (
+					<div class="border-b border-white/10 last:border-0 pb-6 last:pb-0">
+						{item.type === "dropdown" ? (
+							<div class="space-y-4">
+								<div class="font-bold text-lg text-white tracking-wide">
+									{item.title}
+								</div>
+								<div class="pl-4 space-y-6">
+									{item.sections?.map((section) => (
+										<div>
+											<div class="text-[10px] font-bold text-brand-primary uppercase tracking-[0.2em] mb-3">
+												{section.title}
+											</div>
+											<div class="space-y-2.5">
+												{section.links?.map((link) => (
+													<a
+														href={link.url}
+														class="block text-[15px] font-medium text-slate-300 hover:text-white hover:translate-x-1 transition-all no-underline"
+													>
+														{link.label}
+													</a>
+												))}
+											</div>
+										</div>
+									))}
+								</div>
+							</div>
+						) : (
+							<a
+								href={item.url}
+								class="block font-bold text-lg text-white hover:text-brand-primary transition-colors no-underline"
+							>
+								{item.label}
+							</a>
+						)}
+					</div>
+				))
+			}
+		</nav>
+		<div class="mt-8 pt-6 border-t border-white/10">
+			<a
+				href={SHORT_NUMBER_HREF}
+				class="flex items-center justify-center gap-3 w-full py-4 bg-white text-slate-900 font-extrabold text-2xl hover:bg-slate-100 transition-colors mb-4 no-underline"
+			>
+				<Phone class="w-6 h-6 text-brand-primary" />
+				{t("contact.call", lang)}
+				{SHORT_NUMBER}
+			</a>
+			<a
+				href={trLink("demo" as PageKey)}
+				class="block w-full py-4 bg-brand-primary text-brand-dark rounded-full text-center font-bold text-lg hover:bg-brand-accent/85 transition-colors mb-4 no-underline"
+			>
+				{getPageLabel("demo" as PageKey, lang)}
+			</a>
+			<a
+				href={trLink("contacts" as PageKey)}
+				class="block w-full py-4 bg-white/10 text-white text-center font-bold text-lg hover:bg-white/20 transition-colors border border-white/10 backdrop-blur-sm no-underline"
+			>
+				{getPageLabel("contacts", lang)}
+			</a>
+		</div>
+	</div>
+</div>
+
+<script is:inline>
+	function setupHeader() {
+		const header = document.getElementById("main-header");
+		if (!header) return;
+
+		const mobileMenuBtn = document.getElementById("mobile-menu-btn");
+		const closeMenuBtn = document.getElementById("close-menu-btn");
+		const mobileMenu = document.getElementById("mobile-menu");
+
+		const toggleMenu = () => {
+			if (!mobileMenu) return;
+			const open = mobileMenu.classList.toggle("translate-x-full") === false;
+			document.body.classList.toggle("overflow-hidden", open);
+			// Закрытое меню не должно ловить фокус с клавиатуры и читаться
+			// скринридером: 51 ссылка за экраном иначе остаётся в порядке табуляции.
+			mobileMenu.toggleAttribute("inert", !open);
+			mobileMenu.setAttribute("aria-hidden", String(!open));
+			mobileMenuBtn?.setAttribute("aria-expanded", String(open));
+			if (open) closeMenuBtn?.focus();
+			else mobileMenuBtn?.focus();
+		};
+
+		mobileMenuBtn?.addEventListener("click", toggleMenu);
+		closeMenuBtn?.addEventListener("click", toggleMenu);
+		document.addEventListener("keydown", (e) => {
+			if (e.key !== "Escape") return;
+			if (mobileMenu && !mobileMenu.classList.contains("translate-x-full")) {
+				toggleMenu();
+			} else if (document.activeElement instanceof HTMLElement) {
+				// Escape в раскрытом мега-меню убирает фокус — список закрывается
+				document.activeElement.blur();
+			}
+		});
+
+		// Состояние aria-expanded у кнопок мега-меню: список открыт, пока
+		// фокус или курсор внутри группы (сам список показывает CSS).
+		header.querySelectorAll("[data-menu-toggle]").forEach((btn) => {
+			const group = btn.parentElement;
+			if (!group) return;
+			const set = (v) => btn.setAttribute("aria-expanded", String(v));
+			group.addEventListener("focusin", () => set(true));
+			group.addEventListener("focusout", (e) => {
+				if (!group.contains(e.relatedTarget)) set(false);
+			});
+			group.addEventListener("mouseenter", () => set(true));
+			group.addEventListener("mouseleave", () => set(false));
+		});
+
+		// Initial check for transparency based on attribute
+		const isTransparentPage =
+			header.getAttribute("data-transparent") === "true";
+
+		if (isTransparentPage) {
+			let ticking = false;
+			const handleScroll = () => {
+				if (!ticking) {
+					window.requestAnimationFrame(() => {
+						const scrollY = window.scrollY;
+						if (scrollY > 20) {
+							if (!header.classList.contains("scrolled")) {
+								header.classList.remove("bg-transparent", "border-white/10");
+								header.classList.add("bg-white", "shadow-md", "scrolled");
+							}
+						} else {
+							if (header.classList.contains("scrolled")) {
+								header.classList.add("bg-transparent", "border-white/10");
+								header.classList.remove("bg-white", "shadow-md", "scrolled");
+							}
+						}
+						ticking = false;
+					});
+					ticking = true;
+				}
+			};
+
+			window.addEventListener("scroll", handleScroll, { passive: true });
+			// Call once to set initial state
+			handleScroll();
+		}
+	}
+
+	// Run on initial load and navigation
+	setupHeader();
+	document.addEventListener("astro:page-load", setupHeader);
+	document.addEventListener("astro:after-swap", setupHeader);
+</script>
+
+<style>
+	/* Scrolled header - affects nav items AND right actions */
+	:global(#main-header.scrolled) #mobile-menu-btn,
+	:global(#main-header.scrolled) nav div > button,
+	:global(#main-header.scrolled) nav > a,
+	:global(#main-header.scrolled) .brand-logo-text,
+	:global(#main-header.scrolled) .lang-pill a:not([aria-current]),
+	:global(#main-header.scrolled) a[href="/demo"],
+	:global(#main-header.scrolled) a[href="/demo/"],
+	:global(#main-header.scrolled) .xl\:block.text-white\/90,
+	:global(#main-header.scrolled) .xl\:block.text-white\/90 svg {
+		color: #1e292b !important;
+	}
+	:global(#main-header.scrolled) .lang-pill {
+		background: #f3f1ec;
+	}
+
+	:global(#main-header.scrolled) a[href="/demo"],
+	:global(#main-header.scrolled) a[href="/demo/"] {
+		border-color: #e2e8f0;
+	}
+
+	:global(#main-header.scrolled) #mobile-menu-btn:hover,
+	:global(#main-header.scrolled) nav div > button:hover,
+	:global(#main-header.scrolled) nav > a:hover,
+	:global(#main-header.scrolled) .group\/lang button:hover,
+	:global(#main-header.scrolled) .xl\:block.text-white\/90:hover {
+		color: #008744 !important;
+	}
+
+	/* Short number follows the same scrolled-header colors as other actions */
+	:global(#main-header.scrolled) .short-number-link {
+		color: #1e292b !important;
+	}
+	:global(#main-header.scrolled) .short-number-link:hover {
+		color: #008744 !important;
+	}
+
+	/* Ensure the chevron also changes color */
+	:global(#main-header.scrolled) .group\/lang button svg,
+	:global(#main-header.scrolled) nav div > button svg {
+		color: #94a3b8 !important;
+	}
+
+	/* Ensure items INSIDE the mega menu dropdown don't get forced colors */
+	:global(#main-header.scrolled) [role="menu"],
+	:global(#main-header.scrolled) .absolute {
+		color: inherit;
+	}
+</style>

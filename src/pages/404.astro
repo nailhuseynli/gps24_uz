@@ -1,0 +1,77 @@
+---
+// ВАЖНО: страница рисуется на лету, и менять это нельзя.
+//
+// От этой строки зависят перенаправления со старых адресов WordPress. Их
+// перечень отдаёт src/middleware.ts (только там можно перенести рекламные
+// метки — см. комментарий в astro.config.mjs). Но middleware участвует лишь
+// в том, что отдаёт само приложение: собранные заранее страницы раздаёт
+// обработчик статики, приложение о них не знает.
+//
+// Пока страница «не найдено» серверная, запрос по неизвестному адресу обязан
+// дойти до приложения — и middleware успевает ответить перенаправлением
+// раньше, чем дело дойдёт до отрисовки этой страницы. Если здесь поставить
+// prerender = true, обработчик статики начнёт сам отдавать готовый файл, и
+// все 92 старых адреса молча станут отдавать 404 вместо перенаправления:
+// сборка при этом проходит, ошибок нет, ломается только реклама и
+// переходы по старым ссылкам.
+//
+// Проверка после правок (ожидаем 301 и метку в адресе):
+//   curl -sI 'https://gps24.uz/home-2/?utm_source=x' | head -2
+//
+// Способ подсказан сестринским проектом gps.az, где так и сделано.
+export const prerender = false;
+
+import Layout from "../layouts/Layout.astro";
+import { t } from "../i18n/ui";
+import { defaultLocale } from "../i18n/types";
+import type { Locale } from "../i18n/types";
+import { getRelativePath } from "../i18n/slugs";
+
+// Язык берём из префикса адреса: /uz/... и /en/... получают страницу на
+// своём языке (меню, текст, ссылка на свою главную), остальное — по умолчанию.
+const prefix = Astro.url.pathname.split("/")[1];
+const lang: Locale =
+	prefix === "uz" ? prefix : defaultLocale;
+---
+
+<Layout title={`${t("404.title", lang)} - GPS24.UZ`} lang={lang}>
+	<section class="min-h-[70vh] flex items-center justify-center bg-white px-6">
+		<div class="max-w-xl w-full text-center">
+			<div class="relative inline-block mb-12">
+				<span
+					class="text-[12rem] md:text-[16rem] font-bold text-slate-50 leading-none select-none font-serif"
+				>
+					404
+				</span>
+				<div class="absolute inset-0 flex items-center justify-center">
+					<div
+						class="w-24 h-[1px] bg-brand-primary hidden md:block -translate-x-32"
+					>
+					</div>
+					<h1
+						class="text-4xl md:text-5xl font-bold text-slate-900 uppercase tracking-tight font-serif"
+					>
+						{t("404.title", lang)}
+					</h1>
+					<div
+						class="w-24 h-[1px] bg-brand-primary hidden md:block translate-x-32"
+					>
+					</div>
+				</div>
+			</div>
+
+			<p
+				class="text-slate-500 text-lg md:text-xl font-light leading-relaxed mb-12"
+			>
+				{t("404.message", lang)}
+			</p>
+
+			<a
+				href={getRelativePath("home", lang)}
+				class="inline-block bg-brand-primary hover:bg-brand-accent/85 text-white font-bold py-4 px-12 transition-all uppercase tracking-[0.2em] text-[10px] no-underline shadow-lg shadow-brand-primary/20"
+			>
+				{t("404.back_home", lang)}
+			</a>
+		</div>
+	</section>
+</Layout>

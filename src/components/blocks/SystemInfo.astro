@@ -1,0 +1,98 @@
+---
+import { Image } from "astro:assets";
+import onlineMonitoringHero from "../../assets/images/online_monitoring_hero_mockup.png";
+import type { Locale } from "../../i18n/types";
+import { defaultLocale } from "../../i18n/types";
+import { homeContent } from "../../i18n/content/home";
+import { getRelativePath } from "../../i18n/slugs";
+
+interface Props {
+	lang?: Locale;
+}
+
+const { lang = defaultLocale } = Astro.props;
+const t = homeContent[lang].systemInfo;
+
+// Helper to render simple markdown (bold only)
+function renderMd(text: string) {
+	return text.replace(
+		/\*\*(.*?)\*\*/g,
+		'<strong class="text-slate-900 font-semibold">$1</strong>',
+	);
+}
+---
+
+<section class="py-24 bg-white overflow-hidden">
+	<div class="container mx-auto px-6">
+		<div
+			class="flex flex-col lg:flex-row items-center gap-16 lg:gap-24 relative"
+		>
+			{/* Text Content */}
+			<div class="flex-1 relative z-10">
+				<div class="mb-10">
+					<h2
+						class="text-4xl md:text-5xl font-bold text-slate-900 mb-6 font-serif tracking-tight leading-tight"
+					>
+						{t.title}
+					</h2>
+					<div class="w-24 h-1.5 bg-[#2563EB]"></div>
+				</div>
+
+				<div class="prose prose-lg text-slate-600 space-y-6 leading-relaxed">
+					<p set:html={renderMd(t.p1)} />
+					<p set:html={renderMd(t.p2)} />
+					<p>
+						{t.p3}
+					</p>
+				</div>
+
+				<div class="pt-10">
+					<a
+						href={getRelativePath("demo", lang)}
+						class="inline-flex items-center justify-center bg-brand-primary text-brand-dark rounded-full px-10 py-4 font-bold rounded-full hover:bg-blue-700 transition-all shadow-xl shadow-blue-600/30 no-underline text-lg group"
+					>
+						{t.cta}
+						<svg
+							xmlns="http://www.w3.org/2000/svg"
+							class="h-5 w-5 ml-2 group-hover:translate-x-1 transition-transform"
+							fill="none"
+							viewBox="0 0 24 24"
+							stroke="currentColor"
+						>
+							<path
+								stroke-linecap="round"
+								stroke-linejoin="round"
+								stroke-width="2"
+								d="M17 8l4 4m0 0l-4 4m4-4H3"></path>
+						</svg>
+					</a>
+				</div>
+			</div>
+
+			{/* Image Side */}
+			<div class="flex-1 relative w-full">
+				{/* Decorative Blob */}
+				<div
+					class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[140%] h-[140%] bg-blue-50 rounded-full blur-3xl -z-10 opacity-60 pointer-events-none"
+				>
+				</div>
+
+				{/* Main Image Container */}
+				<div
+					class="relative z-10 transform hover:scale-[1.01] transition-transform duration-700 ease-out"
+				>
+					<Image
+						src={onlineMonitoringHero}
+						alt="GPS Monitor Dashboard Interface"
+						width={800}
+						height={500}
+						class="w-full h-auto drop-shadow-2xl"
+						widths={[400, 800]}
+						sizes="(max-width: 768px) 100vw, 50vw"
+						quality={60}
+					/>
+				</div>
+			</div>
+		</div>
+	</div>
+</section>

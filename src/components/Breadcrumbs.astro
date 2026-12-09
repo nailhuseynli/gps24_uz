@@ -1,0 +1,85 @@
+---
+// src/components/Breadcrumbs.astro
+import { ChevronRight } from "lucide-astro";
+import type { Locale, PageKey } from "../i18n/types";
+import { getBreadcrumbs } from "../i18n/slugs";
+import { pageLabels, t } from "../i18n/ui";
+
+interface Props {
+    pageKey: PageKey;
+    lang: Locale;
+    /** Override the last breadcrumb label (useful for dynamic pages) */
+    currentLabel?: string;
+}
+
+const { pageKey, lang, currentLabel } = Astro.props;
+
+// Собираем label-маппинг для getBreadcrumbs
+const labels: Record<string, string> = {
+    home: t("nav.home", lang),
+};
+const langLabels = pageLabels[lang];
+if (langLabels) {
+    for (const [key, value] of Object.entries(langLabels)) {
+        if (value) labels[key] = value;
+    }
+}
+
+const crumbs = getBreadcrumbs(pageKey, lang, labels);
+
+// Override последней крошки если передан currentLabel
+if (currentLabel && crumbs.length > 0) {
+    const lastCrumb = crumbs[crumbs.length - 1];
+    if (lastCrumb) lastCrumb.label = currentLabel;
+}
+
+// JSON-LD BreadcrumbList schema
+const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: crumbs.map((crumb, index) => ({
+        "@type": "ListItem",
+        position: index + 1,
+        name: crumb.label,
+        item: `https://gps24.uz${crumb.href}`,
+    })),
+};
+---
+
+{
+    crumbs.length > 1 && (
+        <nav
+            aria-label="breadcrumb"
+            class="w-full max-w-7xl mx-auto px-6 py-3 text-sm"
+        >
+            <ol class="flex items-center flex-wrap gap-1 text-slate-500">
+                {crumbs.map((crumb, i) => (
+                    <li class="flex items-center gap-1">
+                        {i > 0 && (
+                            <ChevronRight class="w-3.5 h-3.5 text-slate-400 flex-shrink-0" />
+                        )}
+                        {i < crumbs.length - 1 ? (
+                            <a
+                                href={crumb.href}
+                                class="hover:text-[#008744] transition-colors no-underline"
+                            >
+                                {crumb.label}
+                            </a>
+                        ) : (
+                            <span class="text-slate-800 font-medium">
+                                {crumb.label}
+                            </span>
+                        )}
+                    </li>
+                ))}
+            </ol>
+
+            {/* JSON-LD structured data для Google */}
+            <script
+                is:inline
+                type="application/ld+json"
+                set:html={JSON.stringify(jsonLd)}
+            />
+        </nav>
+    )
+}

@@ -1,0 +1,668 @@
+---
+import { Image } from "astro:assets";
+import Layout from "../../layouts/Layout.astro";
+import Breadcrumbs from "../../components/Breadcrumbs.astro";
+import FAQ from "../../components/blocks/FAQ.astro";
+import QuoteCTA from "../../components/blocks/QuoteCTA.astro";
+import {
+	BarChart3,
+	Settings,
+	Fuel,
+	Thermometer,
+	Video,
+	Globe,
+	Activity,
+	ArrowRight,
+	MapPin,
+	History,
+	Smartphone,
+	Wrench,
+	Bell,
+	Car,
+	Truck,
+	Construction,
+	Bus,
+	Tractor,
+	Snowflake,
+} from "lucide-astro";
+
+import heroImg from "../../assets/images/pages/features/monitoring_positioning.jpg";
+import fuelImg from "../../assets/images/pages/services/datchiki_topliva_hero.jpg";
+import videoImg from "../../assets/images/pages/services/videonablyudenie_hero.jpg";
+import tempImg from "../../assets/images/pages/services/temperaturnyy_monitoring_hero.jpg";
+import internationalImg from "../../assets/images/pages/services/mezhdunar_hero.jpg";
+import platformImg from "../../assets/images/gps_platform_mockup.jpg";
+
+import fmc130Img from "../../assets/images/fmc130-side.png";
+import fmb140Img from "../../assets/images/fmb140-side.png";
+import fmc920Img from "../../assets/images/fmc920-side.png";
+import gv50Img from "../../assets/images/queclink-gv50.png";
+
+import type { PageKey, Locale } from "../../i18n/types";
+import { defaultLocale } from "../../i18n/types";
+import { gpsMonitoringContent } from "../../i18n/content/gps-monitoring";
+import { getRelativePath } from "../../i18n/slugs";
+
+interface Props {
+	pageKey?: PageKey;
+	lang?: Locale;
+}
+
+const { lang = defaultLocale } = Astro.props;
+const content = gpsMonitoringContent[lang];
+
+const heroAltPrefix =
+	lang === "uz"
+		? "Illyustratsiya"
+		: lang === "en"
+			? "Illustration"
+			: "Иллюстрация";
+
+const pageKey = "gps_monitoring" as PageKey;
+
+const functionalModules = [
+	{
+		title: content.functionalModules.online.title,
+		desc: content.functionalModules.online.desc,
+		icon: MapPin,
+		color: "text-blue-500",
+		bg: "bg-blue-50",
+	},
+	{
+		title: content.functionalModules.history.title,
+		desc: content.functionalModules.history.desc,
+		icon: History,
+		color: "text-purple-500",
+		bg: "bg-purple-50",
+	},
+	{
+		title: content.functionalModules.reports.title,
+		desc: content.functionalModules.reports.desc,
+		icon: BarChart3,
+		color: "text-emerald-500",
+		bg: "bg-emerald-50",
+	},
+	{
+		title: content.functionalModules.mobile.title,
+		desc: content.functionalModules.mobile.desc,
+		icon: Smartphone,
+		color: "text-orange-500",
+		bg: "bg-orange-50",
+	},
+	{
+		title: content.functionalModules.geozones.title,
+		desc: content.functionalModules.geozones.desc,
+		icon: Bell,
+		color: "text-rose-500",
+		bg: "bg-rose-50",
+	},
+];
+
+const mainSolutions = [
+	{
+		title: content.solutions.items.fuel.title,
+		desc: content.solutions.items.fuel.desc,
+		link: getRelativePath("services_fuel_sensors", lang),
+		img: fuelImg,
+		icon: Fuel,
+		cta: content.solutions.items.fuel.cta,
+	},
+	{
+		title: content.solutions.items.video.title,
+		desc: content.solutions.items.video.desc,
+		link: getRelativePath("video_monitoring", lang),
+		img: videoImg,
+		icon: Video,
+		cta: content.solutions.items.video.cta,
+	},
+	{
+		title: content.solutions.items.temp.title,
+		desc: content.solutions.items.temp.desc,
+		link: getRelativePath("services_temperature", lang),
+		img: tempImg,
+		icon: Thermometer,
+		cta: content.solutions.items.temp.cta,
+	},
+	{
+		title: content.solutions.items.international.title,
+		desc: content.solutions.items.international.desc,
+		link: getRelativePath("services_international", lang),
+		img: internationalImg,
+		icon: Globe,
+		cta: content.solutions.items.international.cta,
+	},
+];
+
+const vehicleTypeIcons = [Car, Truck, Construction, Bus, Tractor, Snowflake];
+
+const vehicleTypes: Array<{
+	title: string;
+	desc: string;
+	icon: (typeof vehicleTypeIcons)[number];
+	link: string;
+}> = content.vehicleTypes.items.map((item: any, idx: number) => ({
+	title: item.title,
+	desc: item.desc,
+	icon: vehicleTypeIcons[idx % vehicleTypeIcons.length],
+	link: getRelativePath(item.pageKey as PageKey, lang),
+}));
+
+const connectionSteps = content.connection.steps as Array<{
+	title: string;
+	desc: string;
+}>;
+
+const trackerProducts = [
+	{
+		...content.equipment.products.fmc920,
+		image: fmc920Img,
+		buttonLink: getRelativePath("equipment_teltonika_920", lang),
+	},
+	{
+		...content.equipment.products.fmb140,
+		image: fmb140Img,
+		buttonLink: getRelativePath("equipment_teltonika_140", lang),
+	},
+	{
+		...content.equipment.products.fmc130,
+		image: fmc130Img,
+		buttonLink: getRelativePath("equipment_teltonika_130", lang),
+	},
+	{
+		...content.equipment.products.gv50,
+		image: gv50Img,
+		buttonLink: getRelativePath("equipment_queclink_gv50", lang),
+	},
+];
+
+const relatedServices = [
+	{
+		title: content.services.items.install.title,
+		desc: content.services.items.install.desc,
+		icon: Settings,
+		link: getRelativePath("services_gps_install", lang),
+	},
+	{
+		title: content.services.items.fuel.title,
+		desc: content.services.items.fuel.desc,
+		icon: Fuel,
+		link: getRelativePath("services_fuel_sensors", lang),
+	},
+	{
+		title: content.services.items.can.title,
+		desc: content.services.items.can.desc,
+		icon: Activity,
+		link: getRelativePath("services_can_shina", lang),
+	},
+	{
+		title: content.services.items.mobile.title,
+		desc: content.services.items.mobile.desc,
+		icon: Wrench,
+		link: getRelativePath("services_on_site", lang),
+	},
+];
+
+const faqs = content.faq.questions.map((q: any) => ({
+	question: q.q,
+	answer: q.a,
+}));
+---
+
+<Layout
+	title={`${content.seo.title} - GPS24.UZ`}
+	description={content.seo.description}
+	pageKey={pageKey}
+	lang={lang}
+>
+	{/* Hero Section */}
+	<section
+		class="relative min-h-[450px] flex items-center pt-32 pb-20 bg-slate-900 border-b border-white/5"
+	>
+		<div class="absolute inset-0 z-0">
+			<div class="absolute inset-0 bg-slate-900/40 z-10"></div>
+			<Image
+				src={heroImg}
+				alt={`${heroAltPrefix}: ${content.seo.title}`}
+				width={1920}
+				height={1080}
+				widths={[800, 1200, 1600]}
+				sizes="(max-width: 640px) 100vw, (max-width: 1024px) 100vw, 1600px"
+				quality={55}
+				format="webp"
+				loading="eager"
+				fetchpriority="high"
+				class="w-full h-full object-cover grayscale-[20%] brightness-[0.7]"
+			/>
+		</div>
+
+		<div class="container mx-auto px-6 relative z-10">
+			<div class="max-w-3xl">
+				<nav
+					class="flex items-center gap-2 text-white/50 text-[10px] font-bold uppercase tracking-[0.2em] mb-12"
+				>
+					<a
+						href={getRelativePath("home", lang)}
+						class="hover:text-white transition-colors no-underline"
+						>{lang === "uz" ? "Asosiy" : lang === "en" ? "Home" : "Главная"}</a
+					>
+					<span class="w-1 h-1 bg-white/30 rounded-full"></span>
+					<span class="text-white">{content.hero.breadcrumb}</span>
+				</nav>
+				<h1
+					class="text-4xl md:text-6xl font-bold text-white mb-8 leading-[1.1] tracking-tight font-serif"
+					set:html={content.hero.title}
+				/>
+				<p
+					class="text-white/80 text-lg md:text-xl font-light leading-relaxed mb-12 max-w-xl"
+				>
+					{content.hero.desc}
+				</p>
+				<a
+					href="#quote"
+					class="inline-block bg-brand-primary hover:bg-brand-accent/85 text-white font-bold py-4 px-12 transition-all uppercase tracking-[0.2em] text-[10px] no-underline shadow-2xl shadow-brand-primary/20"
+				>
+					{content.hero.btn}
+				</a>
+			</div>
+		</div>
+	</section>
+
+	<Breadcrumbs pageKey={pageKey} lang={lang} />
+
+	{/* Functional Modules Grid */}
+	<section class="py-16 bg-slate-50 border-b border-slate-100">
+		<div class="container mx-auto px-6">
+			<div class="text-center mb-12">
+				<h2
+					class="text-2xl md:text-4xl font-bold text-slate-900 mb-4 font-serif tracking-tight"
+				>
+					{content.functionalModules.title}
+				</h2>
+				<div class="w-20 h-1 bg-brand-primary mx-auto mb-6"></div>
+				<p
+					class="text-slate-500 max-w-2xl mx-auto font-light leading-relaxed text-sm"
+				>
+					{content.functionalModules.desc}
+				</p>
+			</div>
+			<div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
+				{
+					functionalModules.map((module) => {
+						const Icon = module.icon;
+						return (
+							<div class="bg-white p-6 border border-slate-200 shadow-sm hover:shadow-md transition-all duration-300">
+								<div
+									class={`w-12 h-12 ${module.bg} flex items-center justify-center mb-4`}
+								>
+									<Icon class={`w-6 h-6 ${module.color}`} />
+								</div>
+								<h3 class="text-sm font-bold text-slate-900 mb-2 font-serif tracking-tight">
+									{module.title}
+								</h3>
+								<p class="text-[11px] text-slate-500 leading-relaxed font-light">
+									{module.desc}
+								</p>
+							</div>
+						);
+					})
+				}
+			</div>
+		</div>
+	</section>
+
+	{/* Solutions Hub - Large Blocks */}
+	<section class="py-16 bg-white">
+		<div class="container mx-auto px-6">
+			<div class="text-center mb-24">
+				<h2
+					class="text-3xl md:text-5xl font-bold text-slate-900 mb-6 font-serif tracking-tight uppercase"
+				>
+					{content.solutions.title}
+				</h2>
+				<div class="w-24 h-1.5 bg-brand-primary mx-auto"></div>
+				<p
+					class="mt-8 text-slate-500 max-w-2xl mx-auto font-light leading-relaxed text-lg"
+				>
+					{content.solutions.desc}
+				</p>
+			</div>
+
+			<div class="space-y-12">
+				{
+					mainSolutions.map((sol, idx) => {
+						const Icon = sol.icon;
+						return (
+							<div class="flex flex-col lg:flex-row bg-white border border-slate-100 shadow-lg overflow-hidden lg:h-[450px]">
+								<div
+									class={`w-full lg:w-1/2 relative h-[300px] lg:h-full ${idx % 2 !== 0 ? "lg:order-2" : ""}`}
+								>
+									<Image
+										src={sol.img}
+										alt={sol.title}
+										width={800}
+										height={450}
+										widths={[400, 600, 800]}
+										sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 600px"
+										quality={60}
+										format="webp"
+										loading="lazy"
+										decoding="async"
+										class="w-full h-full object-cover"
+									/>
+									<div class="absolute inset-0 bg-slate-900/10" />
+								</div>
+								<div
+									class={`w-full lg:w-1/2 p-12 md:p-16 lg:p-20 flex flex-col justify-center ${idx % 2 !== 0 ? "lg:order-1" : ""}`}
+								>
+									<div class="flex items-center gap-4 mb-6">
+										<Icon class="w-8 h-8 text-brand-primary" />
+										<span class="text-brand-primary font-bold uppercase tracking-[0.3em] text-[10px]">
+											{content.solutions.prefix} #{idx + 1}
+										</span>
+									</div>
+									<h3 class="text-3xl md:text-4xl font-bold text-slate-900 mb-8 font-serif tracking-tight">
+										{sol.title}
+									</h3>
+									<p class="text-slate-600 text-lg leading-relaxed mb-10 font-light">
+										{sol.desc}
+									</p>
+									<div>
+										<a
+											href={sol.link}
+											class="inline-flex items-center gap-4 bg-slate-900 text-white px-8 py-4 font-bold uppercase tracking-[0.2em] text-[10px] hover:bg-brand-primary transition-colors no-underline group"
+										>
+											{sol.cta}
+											<ArrowRight class="w-4 h-4 transition-transform group-hover:translate-x-2" />
+										</a>
+									</div>
+								</div>
+							</div>
+						);
+					})
+				}
+			</div>
+		</div>
+	</section>
+
+	{/* Vehicle Types Section */}
+	<section class="py-24 bg-white border-t border-slate-50">
+		<div class="container mx-auto px-6">
+			<div class="text-center mb-16">
+				<h2
+					class="text-3xl md:text-5xl font-bold text-slate-900 mb-6 font-serif tracking-tight uppercase"
+				>
+					{content.vehicleTypes.title}
+				</h2>
+				<div class="w-24 h-1.5 bg-brand-primary mx-auto"></div>
+				<p
+					class="mt-8 text-slate-500 max-w-2xl mx-auto font-light leading-relaxed text-lg"
+				>
+					{content.vehicleTypes.desc}
+				</p>
+			</div>
+
+			<div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+				{
+					vehicleTypes.map((vt) => {
+						const Icon = vt.icon;
+						return (
+							<a
+								href={vt.link}
+								class="group block p-8 bg-[#F8FAFC] border border-slate-100 hover:border-[#008744]/30 hover:bg-white hover:shadow-2xl transition-all duration-300 no-underline"
+							>
+								<div class="w-12 h-12 bg-white shadow-sm flex items-center justify-center mb-6 group-hover:bg-[#008744]/10 transition-colors">
+									<Icon class="w-6 h-6 text-brand-primary" />
+								</div>
+								<h3 class="text-lg font-bold text-slate-900 mb-3 group-hover:text-brand-primary transition-colors">
+									{vt.title}
+								</h3>
+								<p class="text-slate-500 text-sm leading-relaxed">{vt.desc}</p>
+							</a>
+						);
+					})
+				}
+			</div>
+		</div>
+	</section>
+
+	{/* Connection Steps Section */}
+	<section
+		class="py-24 bg-slate-900 text-white overflow-hidden relative border-t border-white/5"
+	>
+		<div
+			class="absolute top-0 right-0 w-1/2 h-full bg-[#008744]/5 -skew-x-12 translate-x-1/2"
+		>
+		</div>
+		<div class="container mx-auto px-6 relative z-10">
+			<div class="text-center mb-20">
+				<h2
+					class="text-3xl md:text-5xl font-bold mb-6 tracking-tight font-serif"
+				>
+					{content.connection.title}
+				</h2>
+				<div class="w-24 h-1 bg-[#008744] mx-auto"></div>
+				<p
+					class="mt-8 text-white/60 max-w-2xl mx-auto font-light leading-relaxed text-lg"
+				>
+					{content.connection.desc}
+				</p>
+			</div>
+			<div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-0 relative">
+				{
+					connectionSteps.map((step, idx) => (
+						<div class="relative p-10 group hover:bg-white/5 transition-colors duration-500">
+							{idx < connectionSteps.length - 1 && (
+								<div class="hidden lg:block absolute top-1/2 -right-4 w-8 h-px bg-white/20 z-10" />
+							)}
+							<div class="text-[100px] font-black text-white/5 absolute -top-4 -left-2 leading-none pointer-events-none group-hover:text-[#008744]/10 transition-colors">
+								{idx + 1}
+							</div>
+							<div class="relative z-10">
+								<h3 class="text-xl font-bold mb-4">{step.title}</h3>
+								<p class="text-slate-400 font-light leading-relaxed text-sm">
+									{step.desc}
+								</p>
+							</div>
+						</div>
+					))
+				}
+			</div>
+		</div>
+	</section>
+
+	{/* Platform Visual Section */}
+	<section class="py-24 bg-slate-900 text-white">
+		<div class="container mx-auto px-6">
+			<div class="grid lg:grid-cols-2 gap-12 lg:gap-20 items-center">
+				<div>
+					<h2
+						class="text-3xl md:text-5xl font-bold mb-8 font-serif tracking-tight"
+						set:html={content.platform.title}
+					/>
+					<p class="text-white/60 text-lg leading-relaxed mb-10 font-light">
+						{content.platform.desc}
+					</p>
+					<ul class="space-y-6">
+						{
+							content.platform.features.map((feature: string) => (
+								<li class="flex items-center gap-4">
+									<div class="w-2 h-2 bg-brand-primary" />
+									<span class="font-bold uppercase tracking-widest text-xs">
+										{feature}
+									</span>
+								</li>
+							))
+						}
+					</ul>
+				</div>
+				<div class="relative">
+					<Image
+						src={platformImg}
+						alt="Мониторинг платформа"
+						width={800}
+						height={500}
+						widths={[400, 600, 800]}
+						sizes="(max-width: 640px) 100vw, (max-width: 1024px) 100vw, 640px"
+						quality={60}
+						format="webp"
+						loading="lazy"
+						decoding="async"
+						class="w-full border border-white/10 shadow-3xl grayscale-[30%]"
+					/>
+				</div>
+			</div>
+		</div>
+	</section>
+
+	{/* Hardware Section — горизонтальные карточки с реальным оборудованием */}
+	<section class="py-12 bg-white border-b border-slate-100" id="equipment">
+		<div class="container mx-auto px-6">
+			<div class="text-center mb-12">
+				<h2
+					class="text-3xl md:text-4xl font-bold text-slate-900 mb-4 font-serif tracking-tight"
+				>
+					{content.equipment.title}
+				</h2>
+				<div class="w-20 h-1 bg-brand-primary mx-auto mb-6"></div>
+				<p
+					class="text-slate-500 max-w-2xl mx-auto font-light leading-relaxed text-sm"
+				>
+					{content.equipment.desc}
+				</p>
+			</div>
+
+			<div class="grid md:grid-cols-2 lg:grid-cols-4 gap-4 max-w-7xl mx-auto">
+				{
+					trackerProducts.map((product) => (
+						<a
+							href={product.buttonLink}
+							class="bg-white border border-slate-100 flex flex-col hover:shadow-2xl transition-all duration-500 group no-underline text-left"
+						>
+							{/* Image Section */}
+							<div class="w-full h-48 flex-shrink-0 bg-[#F8FAFC] flex items-center justify-center p-8 group-hover:bg-brand-primary/5 transition-colors">
+								<Image
+									src={product.image}
+									alt={product.title}
+									width={400}
+									height={400}
+									widths={[300, 400, 600]}
+									sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 400px"
+									quality={55}
+									format="webp"
+									loading="lazy"
+									decoding="async"
+									class="max-w-[70%] max-h-full object-contain transition-transform duration-700 group-hover:scale-110"
+								/>
+							</div>
+
+							{/* Content Section */}
+							<div class="p-8 flex flex-col flex-grow">
+								<div class="mb-5">
+									<span class="inline-block bg-[#F0F7FF] text-[#3B82F6] text-[10px] font-bold px-3 py-1.5 uppercase tracking-wider">
+										{product.badge}
+									</span>
+								</div>
+
+								<h3 class="text-xl font-bold text-slate-900 mb-6 leading-tight group-hover:text-brand-primary transition-colors">
+									{product.title}
+								</h3>
+
+								<ul class="mb-10 space-y-4 flex-grow">
+									{product.features.map((f: string) => (
+										<li class="text-sm text-slate-500 flex items-start gap-3 leading-relaxed">
+											<span class="w-[6px] h-[6px] bg-[#A5B4FC] shrink-0 mt-1.5 rounded-sm" />
+											{f}
+										</li>
+									))}
+								</ul>
+
+								{/* Footer */}
+								<div class="pt-8 border-t border-slate-50 flex items-center justify-between">
+									<div>
+										<p class="text-[10px] text-[#F59E0B] font-bold uppercase tracking-widest mb-2">
+											{product.footerLabel}
+										</p>
+										<p class="text-sm font-bold text-slate-900 leading-tight">
+											{product.footerText}
+										</p>
+									</div>
+									<div class="w-10 h-10 rounded bg-[#F0F7FF] flex items-center justify-center group-hover:bg-brand-primary transition-all shadow-sm">
+										<ArrowRight class="w-5 h-5 text-[#3B82F6] group-hover:text-white transition-colors" />
+									</div>
+								</div>
+							</div>
+						</a>
+					))
+				}
+			</div>
+		</div>
+	</section>
+
+	{/* Related Services - Split Layout */}
+	<section class="py-24 bg-slate-800 border-y border-white/5">
+		<div class="container mx-auto px-6 relative z-10">
+			<div class="grid lg:grid-cols-2 gap-12 lg:gap-20 items-center">
+				<div>
+					<span
+						class="text-brand-primary font-bold uppercase tracking-[0.4em] text-[10px] mb-6 block"
+						>{content.services.label}</span
+					>
+					<h2
+						class="text-3xl md:text-5xl font-bold text-white mb-8 font-serif tracking-tight leading-tight"
+						set:html={content.services.title}
+					/>
+					<p
+						class="text-white/70 text-lg font-light leading-relaxed mb-10 max-w-md"
+					>
+						{content.services.desc}
+					</p>
+					<div
+						class="flex items-center gap-4 text-brand-primary font-bold uppercase tracking-[0.2em] text-[10px]"
+					>
+						<div class="w-12 h-[1px] bg-brand-primary"></div>
+						{content.services.dept}
+					</div>
+				</div>
+
+				<div class="grid sm:grid-cols-2 gap-4">
+					{
+						relatedServices.map((service) => {
+							const Icon = service.icon;
+							return (
+								<a
+									href={service.link}
+									class="group block bg-white/5 backdrop-blur-md border border-white/10 p-8 hover:bg-brand-primary transition-all duration-500 no-underline"
+								>
+									<div class="flex items-center gap-4 mb-6">
+										<div class="w-12 h-12 bg-white/5 flex items-center justify-center group-hover:bg-white/20 transition-colors shrink-0">
+											<Icon class="w-6 h-6 text-brand-primary group-hover:text-white transition-colors" />
+										</div>
+										<h3 class="text-base font-bold text-white uppercase tracking-tight">
+											{service.title}
+										</h3>
+									</div>
+									<p class="text-sm text-white/50 group-hover:text-white/90 font-light leading-relaxed">
+										{service.desc}
+									</p>
+								</a>
+							);
+						})
+					}
+				</div>
+			</div>
+		</div>
+	</section>
+
+	{/* FAQ Section */}
+	<FAQ title={content.faq.title} items={faqs} />
+
+	{/* Final CTA */}
+	<QuoteCTA
+		lang={lang}
+		label={content.cta.label}
+		title={content.cta.title}
+		titleHtml
+		desc={content.cta.desc}
+		dept={content.cta.dept}
+	/>
+</Layout>

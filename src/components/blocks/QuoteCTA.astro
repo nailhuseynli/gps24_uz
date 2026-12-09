@@ -1,0 +1,88 @@
+---
+import ContactForm from "../ContactForm.astro";
+import type { Locale } from "../../i18n/types";
+import { t as uiT } from "../../i18n/ui";
+
+export interface Props {
+	lang: Locale;
+	label?: string;
+	title?: string;
+	desc?: string;
+	dept?: string;
+	/** Render `title` via set:html instead of plain text interpolation. */
+	titleHtml?: boolean;
+	/** Wrapper tag: some templates use a <section>, most use a <div>. */
+	as?: "div" | "section";
+	/** Adds `max-w-7xl mx-auto` to the inner grid (used by blog templates). */
+	wide?: boolean;
+	/** Accent color classes for the label + department line (defaults to brand primary). */
+	textAccentClass?: string;
+	bgAccentClass?: string;
+}
+
+const {
+	lang,
+	label,
+	title,
+	desc,
+	dept,
+	titleHtml = false,
+	as: Tag = "div",
+	wide = false,
+	textAccentClass = "text-brand-primary",
+	bgAccentClass = "bg-brand-primary",
+} = Astro.props;
+
+const ctaLabel = label ?? uiT("contact.quote_tag", lang);
+const ctaTitle = title ?? uiT("contact.quote_title", lang);
+const ctaDesc = desc ?? uiT("contact.quote_desc", lang);
+const ctaDept = dept ?? uiT("contact.sales_dept", lang);
+const gridClass = `grid lg:grid-cols-10 gap-12 lg:gap-20 items-center${wide ? " max-w-7xl mx-auto" : ""}`;
+---
+
+<Tag id="quote" class="bg-slate-50 py-32 border-t border-slate-200">
+	<div class="container mx-auto px-6">
+		<div class={gridClass}>
+			<div class="lg:col-span-3">
+				<span
+					class={`${textAccentClass} font-bold uppercase tracking-[0.4em] text-[10px] mb-6 block`}
+				>
+					{ctaLabel}
+				</span>
+				{
+					titleHtml ? (
+						<h2
+							class="text-3xl md:text-5xl font-bold text-slate-900 mb-8 font-serif tracking-tight leading-tight"
+							set:html={ctaTitle}
+						/>
+					) : (
+						<h2 class="text-3xl md:text-5xl font-bold text-slate-900 mb-8 font-serif tracking-tight leading-tight">
+							{ctaTitle}
+						</h2>
+					)
+				}
+				<p
+					class="text-slate-500 text-lg mb-8 font-light leading-relaxed max-w-md"
+				>
+					{ctaDesc}
+				</p>
+				<div
+					class={`flex items-center gap-4 ${textAccentClass} font-bold uppercase tracking-[0.2em] text-[10px]`}
+				>
+					<div class={`w-12 h-[1px] ${bgAccentClass}`}></div>
+					{ctaDept}
+				</div>
+			</div>
+			<div class="lg:col-span-7">
+				<ContactForm
+					lang={lang}
+					showFaq={false}
+					showAddress={true}
+					showSidebar={true}
+					fullWidth={true}
+					className="p-0 bg-transparent"
+				/>
+			</div>
+		</div>
+	</div>
+</Tag>

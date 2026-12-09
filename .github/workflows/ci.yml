@@ -1,0 +1,51 @@
+name: CI
+
+# Проверка каждого изменения до деплоя: типы, тесты, сборка и дымовая
+# проверка собранного сервера (редиректы с метками, 404 на лету, API).
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  check-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Зависимости
+        run: HUSKY=0 npm ci
+
+      - name: Типы (astro check)
+        run: npx astro check
+
+      - name: Тесты
+        run: npm test
+
+      - name: Сборка
+        run: npm run build
+
+      - name: Дымовая проверка собранного сервера
+        run: |
+          HOST=127.0.0.1 PORT=4321 node ./dist/server/entry.mjs &
+          for i in $(seq 1 40); do curl -sf -o /dev/null http://127.0.0.1:4321/ && break; sleep 0.5; done
+          set -e
+          check () { # $1 ожидаемый код, $2 адрес
+            code=$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:4321$2")
+            if [ "$code" != "$1" ]; then echo "FAIL $2 → $code (ждали $1)"; exit 1; fi
+            echo "ok   $2 → $code"
+          }
+          check 200 /
+          check 200 /uz/
+          check 200 /gps-monitoring/
+          check 404 /nesushestvuyushchaya-stranica/
+          check 404 "/_image/?href=/favicon-48.png&w=40"
+          check 503 /api/health/
+          lang=$(curl -s http://127.0.0.1:4321/uz/net-takoy/ | grep -o '<html lang="[a-z]*"')
+          [ "$lang" = '<html lang="uz"' ] || { echo "FAIL 404 на uz: $lang"; exit 1; }
+          echo "ok   404 на языке адреса"

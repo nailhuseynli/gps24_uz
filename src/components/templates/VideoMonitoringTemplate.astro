@@ -1,0 +1,588 @@
+---
+import { Image } from "astro:assets";
+import Layout from "../../layouts/Layout.astro";
+import Breadcrumbs from "../../components/Breadcrumbs.astro";
+import QuoteCTA from "../../components/blocks/QuoteCTA.astro";
+import FAQ from "../../components/blocks/FAQ.astro";
+import {
+	Database,
+	Zap as ZapIcon,
+	BarChart3,
+	AlertTriangle,
+	Eye,
+	MapPin,
+	Shield,
+	Scale,
+	Box,
+	TrendingUp,
+	ShieldCheck,
+	GraduationCap,
+	CheckCircle2,
+} from "lucide-astro";
+
+// Images
+import heroImg from "../../assets/images/pages/services/videonablyudenie_hero.jpg";
+import introImg from "../../assets/images/pages/services/videonablyudenie_intro.jpg";
+import techImg from "../../assets/images/pages/services/videonablyudenie_extra_1.jpg";
+import integrationImg from "../../assets/images/pages/services/videonablyudenie_extra_2.jpg";
+
+import tabSafety from "../../assets/images/pages/services/videonablyudenie_tab_online_stream.jpg";
+import tabProtection from "../../assets/images/pages/services/videonablyudenie_tab_archive.jpg";
+import tabEfficiency from "../../assets/images/pages/services/videonablyudenie_tab_events.jpg";
+import tabWireless from "../../assets/images/pages/services/datchiki_dverey_tab_camera.jpg";
+
+import type { PageKey, Locale } from "../../i18n/types";
+import { defaultLocale } from "../../i18n/types";
+import { getRelativePath } from "../../i18n/slugs";
+import { t } from "../../i18n/ui";
+import { videoMonitoringContent } from "../../i18n/content/video-monitoring";
+
+interface Props {
+	pageKey?: PageKey;
+	lang?: Locale;
+}
+
+const { lang = defaultLocale } = Astro.props;
+const content = videoMonitoringContent[lang];
+
+const pageKey = "video_monitoring" as PageKey;
+
+const problemsIcons = [AlertTriangle, Eye, MapPin, Shield, Scale, Box];
+const problems = content.problems.items.map(
+	(prob: { title: string; desc: string }, idx: number) => ({
+		...prob,
+		icon: problemsIcons[idx] || AlertTriangle,
+	}),
+);
+
+const tabImages = [tabSafety, tabProtection, tabEfficiency, tabWireless];
+const tabs = content.tabs.items.map(
+	(
+		tab: { id: string; label: string; title: string; desc: string },
+		idx: number,
+	) => ({
+		...tab,
+		img: tabImages[idx] || tabSafety,
+	}),
+);
+
+const benefitsIcons = [
+	TrendingUp,
+	ShieldCheck,
+	Shield,
+	Database,
+	GraduationCap,
+	CheckCircle2,
+];
+const benefits = content.benefits.items.map(
+	(ben: { title: string; desc: string }, idx: number) => ({
+		...ben,
+		icon: benefitsIcons[idx] || ShieldCheck,
+	}),
+);
+
+const steps = content.steps.items;
+
+const faqs = content.faq.questions.map((q: any) => ({
+	question: q.q,
+	answer: q.a,
+}));
+
+const heroAltPrefix =
+	lang === "uz"
+		? "Bo‘limga fon tasviri"
+		: lang === "en"
+			? "Background image for section"
+			: "Фоновое изображение к разделу";
+---
+
+<Layout
+	title={`${content.seo.title} - GPS24.UZ`}
+	description={content.seo.description}
+	pageKey={pageKey}
+	lang={lang}
+>
+	{/* Hero Section */}
+	<section
+		class="relative min-h-[500px] flex items-center pt-32 pb-20 bg-slate-900 overflow-hidden border-b border-white/5"
+	>
+		<div class="absolute inset-0 z-0">
+			<div
+				class="absolute inset-0 bg-gradient-to-r from-slate-900 via-slate-900/40 to-transparent z-10"
+			>
+			</div>
+			<Image
+				src={heroImg}
+				alt={`${heroAltPrefix}: ${content.seo.title}`}
+				width={1920}
+				height={1080}
+				widths={[800, 1200, 1600]}
+				sizes="(max-width: 640px) 100vw, (max-width: 1024px) 100vw, 1600px"
+				quality={55}
+				format="webp"
+				loading="eager"
+				fetchpriority="high"
+				class="w-full h-full object-cover opacity-60 scale-105"
+			/>
+			<div
+				class="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-slate-900 to-transparent"
+			>
+			</div>
+		</div>
+
+		<div class="container mx-auto px-6 relative z-10">
+			<div class="max-w-4xl">
+				<nav
+					class="flex items-center gap-2 text-white/60 text-[10px] font-bold uppercase tracking-widest mb-10"
+				>
+					<a
+						href={getRelativePath("home", lang)}
+						class="hover:text-white transition-colors no-underline uppercase tracking-[0.2em]"
+						>{t("nav.home", lang)}</a
+					>
+					<span class="text-white uppercase tracking-[0.2em]"
+						>{content.hero.breadcrumb}</span
+					>
+				</nav>
+				<h1
+					class="text-3xl md:text-5xl lg:text-6xl font-bold text-white mb-6 leading-[1.1] tracking-tight"
+				>
+					{content.hero.title}
+				</h1>
+				<p
+					class="text-white/60 text-lg md:text-xl font-light leading-relaxed mb-12 max-w-2xl"
+				>
+					{content.hero.desc}
+				</p>
+				<div class="flex flex-wrap gap-4">
+					<a
+						href="#quote"
+						class="inline-block bg-[#008744] hover:bg-[#007038] text-white font-bold py-4 px-10 transition-all uppercase tracking-[0.2em] text-[10px] shadow-xl no-underline"
+					>
+						{content.hero.btn}
+					</a>
+				</div>
+			</div>
+		</div>
+	</section>
+
+	<Breadcrumbs pageKey={pageKey} lang={lang} />
+
+	{/* Section 1: Intro */}
+	<section class="py-24 bg-white">
+		<div class="container mx-auto px-6">
+			<div class="grid lg:grid-cols-2 gap-12 lg:gap-20 items-center mb-24">
+				<div class="max-w-2xl">
+					<h2
+						class="text-2xl md:text-3xl lg:text-4xl font-bold text-slate-900 mb-8 leading-[1.2] tracking-tight"
+					>
+						{content.intro.title}
+					</h2>
+					<div
+						class="text-slate-500 text-base md:text-lg leading-relaxed font-light"
+					>
+						{content.intro.desc}
+
+						<ul class="space-y-4 mt-6 list-none p-0">
+							{
+								content.intro.bullets.map(
+									(bullet: { title: string; desc: string }, idx: number) => {
+										const icons = [Database, ZapIcon, BarChart3];
+										const Icon = icons[idx] || Database;
+										return (
+											<li class="flex items-start gap-3">
+												<div class="w-6 h-6 bg-[#008744]/10 flex items-center justify-center shrink-0 mt-1">
+													<Icon class="w-4 h-4 text-[#008744]" />
+												</div>
+												<span>
+													<strong>{bullet.title}</strong> {bullet.desc}
+												</span>
+											</li>
+										);
+									},
+								)
+							}
+						</ul>
+					</div>
+				</div>
+				<div class="relative group">
+					<div
+						class="absolute -inset-4 bg-[#008744]/5 scale-95 opacity-0 group-hover:scale-100 group-hover:opacity-100 transition-all duration-500"
+					>
+					</div>
+					<Image
+						src={introImg}
+						alt={content.intro.title}
+						width={800}
+						height={500}
+						widths={[400, 600, 800]}
+						sizes="(max-width: 640px) 100vw, (max-width: 1024px) 100vw, 640px"
+						quality={60}
+						format="webp"
+						loading="lazy"
+						decoding="async"
+						class="relative z-10 w-full aspect-video object-cover shadow-2xl transition-transform duration-700 group-hover:scale-[1.02]"
+					/>
+				</div>
+			</div>
+
+			{/* Section: Tech Image + Text */}
+			<div
+				class="flex flex-col lg:flex-row items-center gap-12 lg:gap-20 py-20 border-t border-slate-50"
+			>
+				<div class="w-full lg:w-1/2">
+					<h2
+						class="text-2xl md:text-3xl lg:text-4xl font-bold text-slate-900 mb-6 leading-[1.2] tracking-tight"
+					>
+						{content.tech.title}
+					</h2>
+					<div
+						class="text-slate-500 text-base md:text-lg leading-relaxed font-light"
+					>
+						<p class="mb-6">
+							{content.tech.desc}
+						</p>
+
+						<ul class="space-y-4 list-none p-0">
+							{
+								content.tech.bullets.map((bullet: any) => (
+									<li class="flex items-start gap-3">
+										<div class="w-1.5 h-1.5 bg-[#008744] rounded-full shrink-0 mt-3" />
+										<span>
+											<strong>{bullet.title}</strong> {bullet.desc}
+										</span>
+									</li>
+								))
+							}
+						</ul>
+					</div>
+				</div>
+				<div class="w-full lg:w-1/2 relative group">
+					<div
+						class="absolute -inset-4 bg-[#008744]/5 scale-95 opacity-0 group-hover:scale-100 group-hover:opacity-100 transition-all duration-500"
+					>
+					</div>
+					<Image
+						src={techImg}
+						alt={content.tech.title}
+						width={800}
+						height={500}
+						widths={[400, 600, 800]}
+						sizes="(max-width: 640px) 100vw, (max-width: 1024px) 100vw, 640px"
+						quality={60}
+						format="webp"
+						loading="lazy"
+						decoding="async"
+						class="relative w-full aspect-[16/10] lg:aspect-[16/9] object-cover shadow-2xl transition-transform duration-700 group-hover:scale-[1.02]"
+					/>
+				</div>
+			</div>
+
+			{/* Section: Anatomy of Risks (Problems) */}
+			<div class="py-24 border-t border-slate-50">
+				<div class="text-center mb-16">
+					<h2 class="text-2xl md:text-4xl font-bold text-slate-900 mb-4">
+						{content.problems.title}
+					</h2>
+					<div class="w-20 h-1 bg-brand-primary mx-auto mb-6"></div>
+					<p class="text-slate-500 max-w-2xl mx-auto">
+						{content.problems.desc}
+					</p>
+				</div>
+				<div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+					{
+						problems.map((prob: { title: string; desc: string; icon: any }) => {
+							const Icon = prob.icon;
+							return (
+								<div class="p-8 bg-[#F8FAFC] border border-slate-100 hover:border-[#008744]/30 hover:bg-white hover:shadow-2xl transition-all duration-300 group">
+									<div class="w-12 h-12 bg-white shadow-sm flex items-center justify-center mb-6 group-hover:bg-amber-50 transition-colors">
+										<Icon class="w-6 h-6 text-amber-500" />
+									</div>
+									<h3 class="font-bold text-slate-900 mb-3 group-hover:text-brand-primary transition-colors">
+										{prob.title}
+									</h3>
+									<p class="text-sm text-slate-500 leading-relaxed font-light">
+										{prob.desc}
+									</p>
+								</div>
+							);
+						})
+					}
+				</div>
+			</div>
+
+			{/* Section: Solutions Tabs */}
+			<div class="py-24 border-t border-slate-50" id="equipment-tabs">
+				<div class="text-center mb-16">
+					<h2 class="text-2xl md:text-4xl font-bold text-slate-900 mb-4">
+						{content.tabs.title}
+					</h2>
+					<div class="w-20 h-1 bg-brand-primary mx-auto"></div>
+				</div>
+
+				<div
+					class="flex flex-wrap justify-center gap-2 mb-12 bg-white p-2 shadow-sm border border-slate-100 w-fit mx-auto"
+				>
+					{
+						tabs.map((tab: { id: string; label: string }, idx: number) => (
+							<button
+								class={`tab-btn px-8 py-4 font-bold text-[10px] uppercase tracking-widest transition-all ${idx === 0 ? "bg-[#008744] text-white shadow-xl" : "bg-transparent text-slate-400 hover:text-slate-600"}`}
+								data-target={`video-${tab.id}`}
+							>
+								{tab.label}
+							</button>
+						))
+					}
+				</div>
+
+				<div
+					class="max-w-6xl mx-auto bg-white shadow-2xl overflow-hidden border border-slate-100 relative min-h-[500px]"
+				>
+					{
+						tabs.map(
+							(
+								tab: {
+									id: string;
+									title: string;
+									desc: string;
+									img: any;
+								},
+								idx: number,
+							) => (
+								<div
+									id={`video-${tab.id}`}
+									class={`tab-content ${idx === 0 ? "flex" : "hidden"} absolute inset-0 flex-col lg:flex-row transition-opacity duration-700`}
+								>
+									<div class="w-full lg:w-1/2 p-12 lg:p-16 flex flex-col justify-center">
+										<span class="text-[#008744] font-bold text-[10px] uppercase tracking-[0.2em] mb-4">
+											{content.tabs.prefix} #{idx + 1}
+										</span>
+										<h3 class="text-2xl md:text-3xl font-bold text-slate-900 mb-6">
+											{tab.title}
+										</h3>
+										<div class="w-12 h-1 bg-slate-100 mb-8" />
+										<p class="text-slate-500 text-lg leading-relaxed mb-10 font-light">
+											{tab.desc}
+										</p>
+										<div class="flex items-center gap-4 text-[#008744] font-bold uppercase tracking-widest text-[10px]">
+											{content.tabs.ready}
+										</div>
+									</div>
+									<div class="w-full lg:w-1/2 relative bg-slate-900 overflow-hidden aspect-video">
+										<Image
+											src={tab.img}
+											alt={tab.title}
+											width={800}
+											height={450}
+											widths={[400, 600, 800]}
+											sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 600px"
+											quality={60}
+											format="webp"
+											loading="lazy"
+											decoding="async"
+											class="w-full h-full object-cover opacity-80"
+										/>
+										<div class="absolute inset-0 bg-gradient-to-l from-transparent to-slate-900/40" />
+									</div>
+								</div>
+							),
+						)
+					}
+				</div>
+			</div>
+
+			{/* Section: Integration Image + Text */}
+			<div
+				class="flex flex-col lg:flex-row-reverse items-center gap-12 lg:gap-20 py-20 border-t border-slate-50"
+			>
+				<div class="w-full lg:w-1/2">
+					<h2
+						class="text-2xl md:text-3xl lg:text-4xl font-bold text-slate-900 mb-6 leading-[1.2] tracking-tight"
+					>
+						{content.integration.title}
+					</h2>
+					<div
+						class="text-slate-500 text-base md:text-lg leading-relaxed font-light"
+					>
+						<p class="mb-6">
+							{content.integration.desc}
+						</p>
+
+						<ul class="space-y-4 list-none p-0">
+							{
+								content.integration.bullets.map((bullet: any) => (
+									<li class="flex items-start gap-3">
+										<div class="w-1.5 h-1.5 bg-[#008744] rounded-full shrink-0 mt-3" />
+										<span>
+											<strong>{bullet.title}</strong> {bullet.desc}
+										</span>
+									</li>
+								))
+							}
+						</ul>
+					</div>
+				</div>
+				<div class="w-full lg:w-1/2 relative group">
+					<div
+						class="absolute -inset-4 bg-[#008744]/5 scale-95 opacity-0 group-hover:scale-100 group-hover:opacity-100 transition-all duration-500"
+					>
+					</div>
+					<Image
+						src={integrationImg}
+						alt={content.integration.title}
+						width={800}
+						height={500}
+						widths={[400, 600, 800]}
+						sizes="(max-width: 640px) 100vw, (max-width: 1024px) 100vw, 640px"
+						quality={60}
+						format="webp"
+						loading="lazy"
+						decoding="async"
+						class="relative w-full aspect-[16/10] lg:aspect-[16/9] object-cover shadow-2xl transition-transform duration-700 group-hover:scale-[1.02]"
+					/>
+				</div>
+			</div>
+
+			{/* Benefits Cards */}
+			<div class="py-24 border-t border-slate-50">
+				<div class="text-center mb-16">
+					<h2 class="text-2xl md:text-4xl font-bold text-slate-900 mb-4">
+						{content.benefits.title}
+					</h2>
+					<div class="w-20 h-1 bg-brand-primary mx-auto"></div>
+				</div>
+				<div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+					{
+						benefits.map(
+							(benefit: { title: string; desc: string; icon: any }) => {
+								const Icon = benefit.icon;
+								return (
+									<div class="p-8 bg-[#F8FAFC] border border-slate-100 hover:border-[#008744]/30 hover:bg-white hover:shadow-2xl transition-all duration-300 group flex flex-col h-full">
+										<div class="w-12 h-12 bg-white shadow-sm flex items-center justify-center mb-6 group-hover:bg-[#008744]/10 transition-colors">
+											<Icon class="w-6 h-6 text-[#008744]" />
+										</div>
+										<h3 class="text-lg font-bold text-slate-900 mb-3 group-hover:text-brand-primary transition-colors">
+											{benefit.title}
+										</h3>
+										<p class="text-slate-500 text-sm leading-relaxed font-light flex-1">
+											{benefit.desc}
+										</p>
+									</div>
+								);
+							},
+						)
+					}
+				</div>
+			</div>
+		</div>
+	</section>
+
+	{/* Section 2: How it Works (Steps) */}
+	<section
+		class="py-24 bg-slate-900 text-white overflow-hidden relative border-t border-white/5"
+	>
+		<div
+			class="absolute top-0 right-0 w-1/2 h-full bg-[#008744]/5 -skew-x-12 translate-x-1/2"
+		>
+		</div>
+		<div class="container mx-auto px-6 relative z-10">
+			<div class="text-center mb-20">
+				<h2 class="text-3xl md:text-5xl font-bold mb-6 tracking-tight">
+					{content.steps.title}
+				</h2>
+				<div class="w-24 h-1 bg-[#008744] mx-auto"></div>
+			</div>
+
+			<div class="grid lg:grid-cols-3 gap-0 relative">
+				{
+					steps.map((step: any, idx: number) => (
+						<div class="relative p-12 group hover:bg-white/5 transition-colors duration-500">
+							{idx < 2 && (
+								<div class="hidden lg:block absolute top-1/2 -right-4 w-8 h-px bg-white/20 z-10" />
+							)}
+							<div class="text-[120px] font-black text-white/5 absolute -top-4 -left-2 leading-none pointer-events-none group-hover:text-[#008744]/10 transition-colors">
+								{idx + 1}
+							</div>
+							<div class="relative z-10">
+								<h3 class="text-2xl font-bold mb-4 flex items-center gap-3">
+									{step.title}
+								</h3>
+								<p class="text-slate-400 font-light leading-relaxed">
+									{step.desc}
+								</p>
+							</div>
+						</div>
+					))
+				}
+			</div>
+		</div>
+	</section>
+
+	{/* Section 3: FAQ */}
+	<FAQ title={content.faq.title} items={faqs} />
+
+	{/* Final CTA - Text (30%), Form (70%) */}
+	<QuoteCTA
+		lang={lang}
+		label={content.cta.label}
+		title={content.cta.title}
+		titleHtml
+		desc={content.cta.desc}
+		dept={content.cta.dept}
+	/>
+
+	<style>
+		/* Clean animations */
+		.fade-in {
+			animation: fadeIn 0.7s ease-out forwards;
+		}
+		@keyframes fadeIn {
+			from {
+				opacity: 0;
+				transform: translateY(10px);
+			}
+			to {
+				opacity: 1;
+				transform: translateY(0);
+			}
+		}
+	</style>
+
+	<script>
+		const tabBtns = document.querySelectorAll(".tab-btn");
+		const tabContents = document.querySelectorAll(".tab-content");
+
+		tabBtns.forEach((btn) => {
+			btn.addEventListener("click", () => {
+				const target = btn.getAttribute("data-target");
+
+				// Update buttons
+				tabBtns.forEach((b) => {
+					b.classList.remove("bg-[#008744]", "text-white", "shadow-xl");
+					b.classList.add(
+						"bg-transparent",
+						"text-slate-400",
+						"hover:text-slate-600",
+					);
+				});
+				btn.classList.add("bg-[#008744]", "text-white", "shadow-xl");
+				btn.classList.remove(
+					"bg-transparent",
+					"text-slate-400",
+					"hover:text-slate-600",
+				);
+
+				// Update content with animation
+				tabContents.forEach((content) => {
+					if (content.id === target) {
+						content.classList.remove("hidden");
+						content.classList.add("flex", "fade-in");
+					} else {
+						content.classList.add("hidden");
+						content.classList.remove("flex", "fade-in");
+					}
+				});
+			});
+		});
+	</script>
+</Layout>

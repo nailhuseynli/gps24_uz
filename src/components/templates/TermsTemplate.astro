@@ -1,0 +1,467 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import Breadcrumbs from "../../components/Breadcrumbs.astro";
+import type { Locale, PageKey } from "../../i18n/types";
+import { defaultLocale } from "../../i18n/types";
+
+interface Props {
+	pageKey?: any;
+	lang?: Locale;
+}
+
+const { lang = defaultLocale } = Astro.props;
+const pageKey: PageKey = "terms";
+
+const translations = {
+	ru: {
+		title: "Пользовательское соглашение - GPS24.uz",
+		heading: "Правила оказания услуг",
+		subHeading: "по предоставлению доступа к сервису управления автопарком",
+		date: "Редакция от 14 февраля 2026 г.",
+		description:
+			"Условия использования сервиса GPS24.UZ: правила абонентского обслуживания, обязанности сторон и порядок оказания телематических услуг.",
+		city: "г. Ташкент",
+	},
+	uz: {
+		title: "Foydalanuvchi shartnomasi - GPS24.uz",
+		heading: "Xizmat ko'rsatish qoidalari",
+		subHeading:
+			"avtoparkni boshqarish xizmatidan foydalanishni taqdim etish bo'yicha",
+		date: "Noshirlik sanasi 14 Fevral 2026 y.",
+		description:
+			"GPS24.UZ xizmatidan foydalanish shartlari: abonentlarga xizmat ko'rsatish qoidalari, tomonlarning majburiyatlari va telematik xizmatlar ko'rsatish tartibi.",
+		city: "Toshkent sh.",
+	},
+	en: {
+		title: "Terms of Use - GPS24.uz",
+		heading: "Terms of Service",
+		subHeading: "for providing access to the fleet management service",
+		date: "Revised on February 14, 2026",
+		description:
+			"Terms of Use for GPS24.UZ service: rules for subscriber services, obligations of the parties, and the procedure for providing telematic services.",
+		city: "Tashkent",
+	},
+};
+
+const t = translations[lang] || translations.ru;
+---
+
+<Layout
+	title={t.title}
+	description={t.description}
+	pageKey={pageKey}
+	lang={lang}
+>
+	<div class="bg-[#F0F5FA] min-h-screen">
+		{/* Header Section */}
+		<div
+			class="bg-slate-900 text-white pt-32 pb-12 relative overflow-hidden border-b border-white/10"
+		>
+			<div class="absolute inset-0 bg-brand-primary/10"></div>
+			<div
+				class="container mx-auto px-4 max-w-5xl relative z-10 flex flex-col gap-6"
+			>
+				<div class="w-16 h-1 bg-brand-primary mb-4"></div>
+				<h1
+					class="text-4xl lg:text-5xl font-bold leading-tight tracking-tight uppercase"
+				>
+					{t.heading}
+				</h1>
+				<p
+					class="text-2xl lg:text-3xl font-bold leading-tight tracking-tight uppercase text-slate-400"
+				>
+					{t.subHeading}
+				</p>
+				<p class="text-slate-400 text-lg flex items-center gap-4">
+					<span class="w-2 h-2 bg-brand-primary"></span>
+					{t.city}
+					<span class="w-2 h-2 bg-slate-700"></span>
+					{t.date}
+				</p>
+			</div>
+		</div>
+
+		<div class="bg-white border-b border-slate-100">
+			<div class="container mx-auto px-4 max-w-5xl">
+				<Breadcrumbs pageKey={pageKey} lang={lang} />
+			</div>
+		</div>
+
+		{/* Content Section */}
+		<div class="container mx-auto px-4 max-w-5xl relative z-20 py-20">
+			<div class="bg-white p-8 lg:p-16 border border-slate-200 shadow-sm">
+				<div class="prose prose-lg prose-slate max-w-none">
+					<h2
+						class="text-2xl font-bold text-slate-900 mt-0 mb-8 before:content-[''] before:inline-block before:w-2 before:h-8 before:bg-brand-primary before:mr-3 before:align-middle"
+					>
+						1. ТЕРМИНЫ И ОПРЕДЕЛЕНИЯ
+					</h2>
+					<p class="text-slate-600 leading-relaxed mb-6">
+						В целях настоящего документа и заключенных на его основе Договоров,
+						следующие термины имеют указанное ниже значение:
+					</p>
+
+					<div class="space-y-6 mb-12">
+						<div class="bg-slate-50 p-6 border-l-2 border-slate-200">
+							<strong class="text-slate-900 block mb-1">1.1. Исполнитель</strong
+							>
+							<span class="text-slate-600"
+								>ООО "MCHJ GPS-AZ", осуществляющее деятельность по абонентскому
+								обслуживанию навигационного оборудования, предоставлению
+								телематических услуг и программного обеспечения.</span
+							>
+						</div>
+						<div class="bg-slate-50 p-6 border-l-2 border-slate-200">
+							<strong class="text-slate-900 block mb-1">1.2. Абонент</strong>
+							<span class="text-slate-600"
+								>Юридическое или физическое лицо (в т.ч. индивидуальный
+								предприниматель), заключившее Договор с Исполнителем, на
+								объектах которого установлено Оборудование.</span
+							>
+						</div>
+						<div class="bg-slate-50 p-6 border-l-2 border-slate-200">
+							<strong class="text-slate-900 block mb-1">1.3. Объект</strong>
+							<span class="text-slate-600"
+								>Транспортное средство, спецтехника, стационарный агрегат или
+								иное движимое/недвижимое имущество Абонента, подлежащее
+								мониторингу.</span
+							>
+						</div>
+						<div class="bg-slate-50 p-6 border-l-2 border-slate-200">
+							<strong class="text-slate-900 block mb-1"
+								>1.4. Навигационное оборудование (Терминал)</strong
+							>
+							<span class="text-slate-600"
+								>Аппаратно-программное устройство (GPS/ГЛОНАСС трекер),
+								предназначенное для определения местоположения, скорости,
+								направления движения и состояния датчиков Объекта, и передачи
+								этих данных на Сервер.</span
+							>
+						</div>
+						<div class="bg-slate-50 p-6 border-l-2 border-slate-200">
+							<strong class="text-slate-900 block mb-1"
+								>1.5. Сервер (Телематическая платформа)</strong
+							>
+							<span class="text-slate-600"
+								>Аппаратно-программный комплекс, принадлежащий Исполнителю или
+								арендуемый им, обеспечивающий прием, хранение и обработку данных
+								(расположенный в соответствии с законодательством РУз).</span
+							>
+						</div>
+						<div class="bg-slate-50 p-6 border-l-2 border-slate-200">
+							<strong class="text-slate-900 block mb-1"
+								>1.6. ПО (Программное обеспечение)</strong
+							>
+							<span class="text-slate-600"
+								>Интерфейс системы мониторинга (веб-версия и мобильное
+								приложение), доступ к которому предоставляется Абоненту для
+								визуализации данных.</span
+							>
+						</div>
+						<div class="bg-slate-50 p-6 border-l-2 border-slate-200">
+							<strong class="text-slate-900 block mb-1">Дополнительно:</strong>
+							<p class="text-slate-600 text-sm mt-2">
+								<strong>1.7. Дополнительные датчики</strong> — периферийные устройства.<br
+								/>
+								<strong>1.8. Сим-карта (M2M)</strong> — идентификационный модуль,
+								собственность Исполнителя.<br />
+								<strong>1.9. Сервисные работы</strong> — услуги по монтажу, ремонту.<br
+								/>
+								<strong>1.10. Заявка</strong> — официальное обращение Абонента.<br
+								/>
+								<strong>1.11. Гарантийный выезд</strong> — бесплатный выезд (по вине
+								Исполнителя/Завода).<br />
+								<strong>1.12. Негарантийный выезд</strong> — платный выезд (по вине
+								Абонента).<br />
+								<strong>1.13. Биллинг</strong> — система учета услуг.<br />
+								<strong>1.14. Подменное оборудование</strong> — временное устройство
+								на период ремонта.
+							</p>
+						</div>
+					</div>
+
+					<h2
+						class="text-2xl font-bold text-slate-900 mt-12 mb-8 before:content-[''] before:inline-block before:w-2 before:h-8 before:bg-brand-primary before:mr-3 before:align-middle"
+					>
+						2. ОБЩИЕ УСЛОВИЯ
+					</h2>
+					<p class="text-slate-600 leading-relaxed mb-4">
+						2.1. Настоящие Правила регулируют отношения Сторон при заключении,
+						исполнении и расторжении Договора абонентского обслуживания.
+					</p>
+					<p class="text-slate-600 leading-relaxed mb-4">
+						2.2. Оказанием услуг считается предоставление доступа к Серверу,
+						поддержание работоспособности Сим-карт и хранение истории данных в
+						соответствии с Тарифным планом.
+					</p>
+					<p class="font-bold text-slate-900 mb-2">
+						2.3. Порядок сдачи-приемки услуг (Абонентская плата):
+					</p>
+					<ul
+						class="list-decimal pl-6 space-y-2 mb-6 text-slate-600 marker:text-slate-900 marker:font-bold"
+					>
+						<li>
+							Услуги мониторинга считаются оказанными Исполнителем надлежащим
+							образом и принятыми Абонентом в полном объеме по истечении
+							отчетного месяца.
+						</li>
+						<li>
+							Акты оказанных услуг (Электронные счета-фактуры / ЭСФ)
+							выставляются Исполнителем до 5-10 числа месяца, следующего за
+							отчетным, через систему электронного документооборота (Didox,
+							Soliq и др.).
+						</li>
+						<li>
+							Если Абонент в течение 5 (пяти) рабочих дней с момента выставления
+							ЭСФ не направил мотивированный отказ в электронной системе или
+							письменную претензию, услуги считаются принятыми без замечаний.
+						</li>
+					</ul>
+					<p class="font-bold text-slate-900 mb-2">
+						2.4. Порядок сдачи-приемки Сервисных работ:
+					</p>
+					<ul
+						class="list-decimal pl-6 space-y-2 mb-6 text-slate-600 marker:text-slate-900 marker:font-bold"
+					>
+						<li>
+							Факт выполнения монтажа, ремонта или выезда подтверждается Актом
+							выполненных работ.
+						</li>
+						<li>
+							В случае отказа Абонента от подписания Акта без письменного
+							обоснования причин в течение 3 (трех) рабочих дней, работы
+							считаются выполненными и подлежат оплате.
+						</li>
+					</ul>
+
+					<h2
+						class="text-2xl font-bold text-slate-900 mt-12 mb-8 before:content-[''] before:inline-block before:w-2 before:h-8 before:bg-brand-primary before:mr-3 before:align-middle"
+					>
+						3. ОБЯЗАННОСТИ ИСПОЛНИТЕЛЯ
+					</h2>
+					<ul
+						class="list-disc pl-6 space-y-3 mb-6 text-slate-600 marker:text-brand-primary"
+					>
+						<li>
+							Обеспечить круглосуточный доступ Абонента к ПО (режим 24/7), за
+							исключением периодов плановых технических работ.
+						</li>
+						<li>
+							Предоставить поддержку по телефону +998 900398008 (Пн-Пт 09:00 -
+							18:00).
+						</li>
+						<li>
+							При получении Заявки согласовать время работ. Срок реагирования в
+							г. Ташкент — до 48 часов.
+						</li>
+						<li>
+							Обеспечивать конфиденциальность данных (логинов, паролей, треков
+							движения).
+						</li>
+						<li>Гарантировать исправность Подменного оборудования.</li>
+					</ul>
+
+					<h2
+						class="text-2xl font-bold text-slate-900 mt-12 mb-8 before:content-[''] before:inline-block before:w-2 before:h-8 before:bg-brand-primary before:mr-3 before:align-middle"
+					>
+						4. ОБЯЗАННОСТИ АБОНЕНТА
+					</h2>
+					<ul
+						class="list-disc pl-6 space-y-3 mb-6 text-slate-600 marker:text-brand-primary"
+					>
+						<li>Своевременно оплачивать услуги и работы Исполнителя.</li>
+						<li>Назначить ответственное лицо для взаимодействия.</li>
+						<li>
+							<span class="text-slate-900 font-semibold"
+								>Обеспечить условия для работ:</span
+							> чистый Объект, освещение, крытое помещение при плохой погоде.
+						</li>
+						<li>
+							<span class="text-slate-900 font-semibold"
+								>Запрет вмешательства:</span
+							> Не вскрывать, не извлекать Сим-карту, не срывать пломбы, не экранировать.
+						</li>
+						<li>
+							При неисправности уведомить Исполнителя в течение 24 часов. Без
+							Заявки перерасчет не производится.
+						</li>
+						<li>
+							Вернуть Подменное оборудование по требованию или после ремонта.
+						</li>
+					</ul>
+
+					<h2
+						class="text-2xl font-bold text-slate-900 mt-12 mb-8 before:content-[''] before:inline-block before:w-2 before:h-8 before:bg-brand-primary before:mr-3 before:align-middle"
+					>
+						5. РАСЧЕТЫ И БЛОКИРОВКА
+					</h2>
+					<div class="grid md:grid-cols-2 gap-6 mb-8">
+						<div class="bg-gray-50 p-6">
+							<h3
+								class="font-bold text-slate-900 mb-4 text-sm uppercase tracking-wider"
+							>
+								Оплата
+							</h3>
+							<p class="text-sm text-slate-600 mb-2">
+								• Авансовый платеж до 5-го числа.
+							</p>
+							<p class="text-sm text-slate-600 mb-2">
+								• Валюта: Узбекский сум (UZS).
+							</p>
+							<p class="text-sm text-slate-600 mb-2">
+								• Счета направляются e-mail/мессенджер.
+							</p>
+						</div>
+						<div class="bg-red-50 p-6">
+							<h3
+								class="font-bold text-red-900 mb-4 text-sm uppercase tracking-wider"
+							>
+								Блокировка
+							</h3>
+							<p class="text-sm text-red-800 mb-2">
+								• При отсутствии оплаты до 10-го числа — автоблокировка.
+							</p>
+							<p class="text-sm text-red-800 mb-2">
+								• История сохраняется, новые данные могут не поступать.
+							</p>
+							<p class="text-sm text-red-800 mb-2">
+								• Разблокировка в течение 1 раб. дня после оплаты.
+							</p>
+						</div>
+					</div>
+					<p class="text-slate-600 leading-relaxed mb-4">
+						5.6. <strong class="text-slate-900">Стоимость выездов:</strong> Оплата
+						в течение 3 банковских дней. Ложный выезд оплачивается Заказчиком.
+					</p>
+
+					<h2
+						class="text-2xl font-bold text-slate-900 mt-12 mb-8 before:content-[''] before:inline-block before:w-2 before:h-8 before:bg-brand-primary before:mr-3 before:align-middle"
+					>
+						6. ТАРИФИКАЦИЯ И ИЗМЕНЕНИЕ УСЛУГ
+					</h2>
+					<p class="text-slate-600 leading-relaxed mb-4">
+						Подробные условия ремонта, замены оборудования и случаи отказа в
+						гарантии регулируются документом «Политика гарантийного обслуживания
+						и ремонта».
+					</p>
+					<ul
+						class="list-disc pl-6 space-y-2 mb-6 text-slate-600 marker:text-brand-primary"
+					>
+						<li>Смена Тарифа: уведомление за 10 дней до начала месяца.</li>
+						<li>Переход на дешевый тариф может облагаться комиссией.</li>
+						<li>
+							Исполнитель может менять цены 1 раз в год (уведомление за 30
+							дней).
+						</li>
+					</ul>
+
+					<h2
+						class="text-2xl font-bold text-slate-900 mt-12 mb-8 before:content-[''] before:inline-block before:w-2 before:h-8 before:bg-brand-primary before:mr-3 before:align-middle"
+					>
+						7. ОТВЕТСТВЕННОСТЬ СТОРОН
+					</h2>
+					<div class="space-y-6">
+						<div>
+							<h3 class="font-bold text-slate-900 mb-2">
+								7.1. Исполнитель НЕ несет ответственности:
+							</h3>
+							<ul class="list-disc pl-6 space-y-1 text-slate-600 text-sm">
+								<li>За Интернет на стороне Абонента.</li>
+								<li>
+									За качество связи сотовых операторов (Ucell, Beeline и др.).
+								</li>
+								<li>За сбои GPS/ГЛОНАСС (геомагнитные возмущения, туннели).</li>
+								<li>За косвенный ущерб и упущенную выгоду.</li>
+								<li>За хищение данных при утечке пароля у Абонента.</li>
+							</ul>
+						</div>
+						<div>
+							<h3 class="font-bold text-slate-900 mb-2">
+								7.2. Абонент несет ответственность:
+							</h3>
+							<ul class="list-disc pl-6 space-y-1 text-slate-600 text-sm">
+								<li>За механические повреждения Оборудования и кабелей.</li>
+								<li>
+									За умышленное вредительство («глушилки», шокеры) — гарантия
+									аннулируется.
+								</li>
+							</ul>
+						</div>
+					</div>
+
+					<h2
+						class="text-2xl font-bold text-slate-900 mt-12 mb-8 before:content-[''] before:inline-block before:w-2 before:h-8 before:bg-brand-primary before:mr-3 before:align-middle"
+					>
+						8. ТЕХНИЧЕСКИЕ ОСОБЕННОСТИ
+					</h2>
+					<p class="text-slate-600 leading-relaxed mb-4">
+						8.1. <strong class="text-slate-900">Точность:</strong> Координаты 2.5–15м.
+						Пробег — погрешность до 5%.
+					</p>
+					<p class="text-slate-600 leading-relaxed mb-4">
+						8.2. <strong class="text-slate-900">ДУТ:</strong> Погрешность 3-5% от
+						объема бака. Расхождения с чеками АЗС возможны (недолив, температура).
+					</p>
+					<p class="text-slate-600 leading-relaxed mb-4">
+						8.4. Абонент согласен с данными особенностями.
+					</p>
+
+					<h2
+						class="text-2xl font-bold text-slate-900 mt-12 mb-8 before:content-[''] before:inline-block before:w-2 before:h-8 before:bg-brand-primary before:mr-3 before:align-middle"
+					>
+						9. ПОРЯДОК РАЗРЕШЕНИЯ СПОРОВ
+					</h2>
+					<p class="text-slate-600 leading-relaxed mb-4">
+						9.1. Претензионный порядок. Срок ответа — 10 рабочих дней.
+					</p>
+					<p class="text-slate-600 leading-relaxed mb-4">
+						9.2. Данные сервера (Wialon/GPS24) — единственный верный источник
+						при разногласиях.
+					</p>
+					<p class="text-slate-600 leading-relaxed mb-4">
+						9.3. Суд: Экономический суд г. Ташкента.
+					</p>
+
+					<div class="mt-12 bg-slate-900 text-white p-8 not-prose">
+						<p class="font-bold text-lg mb-4 uppercase tracking-wider">
+							Исполнитель
+						</p>
+						<div class="grid md:grid-cols-2 gap-8">
+							<div>
+								<p class="text-xl font-bold mb-2">ООО "MCHJ GPS-AZ"</p>
+								<p class="text-slate-400 mb-1">
+									100115, Узбекистан, Ташкент, Чиланзарский р-н, пр. Бунёдкор
+									15/1, Oltin Markazi, 3 этаж
+								</p>
+							</div>
+							<div class="flex flex-col gap-2">
+								<a
+									href="mailto:info@gps24.uz"
+									class="text-brand-primary font-bold hover:text-white transition"
+									>info@gps24.uz</a
+								>
+								<a
+									href="https://gps24.uz"
+									class="text-brand-primary font-bold hover:text-white transition"
+									>https://gps24.uz</a
+								>
+								<a
+									href="tel:+998900398008"
+									class="text-white font-bold hover:text-brand-primary transition"
+									>+998 90 039 80 08</a
+								>
+							</div>
+						</div>
+						<p
+							class="mt-8 text-xs text-slate-500 border-t border-slate-800 pt-4"
+						>
+							Настоящие Правила являются публичным документом. Факт оплаты счета
+							или начало использования Оборудования подтверждает согласие
+							Абонента.
+						</p>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+</Layout>

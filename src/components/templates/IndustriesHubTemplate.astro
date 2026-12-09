@@ -1,0 +1,273 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import Breadcrumbs from "../../components/Breadcrumbs.astro";
+import { HardHat, Truck, Wheat } from "lucide-astro";
+import QuoteCTA from "../../components/blocks/QuoteCTA.astro";
+import { getImage } from "astro:assets";
+
+import type { Locale, PageKey } from "../../i18n/types";
+import { defaultLocale } from "../../i18n/types";
+import { industriesHubContent } from "../../i18n/content/industries-hub";
+import { getRelativePath } from "../../i18n/slugs";
+
+import constructionImage from "../../assets/images/pages/industries/construction_logistics.jpg";
+import fleetImage from "../../assets/images/pages/industries/transport_fleet.jpg";
+
+interface Props {
+	pageKey?: PageKey;
+	lang?: Locale;
+}
+
+const { lang = defaultLocale } = Astro.props;
+const content = industriesHubContent[lang];
+
+const optimizedConstructionImage = await getImage({
+	src: constructionImage,
+	format: "webp",
+	width: 2070,
+});
+const optimizedFleetImage = await getImage({
+	src: fleetImage,
+	format: "webp",
+	width: 2070,
+});
+
+const industries = [
+	{
+		id: "construction",
+		title: content.construction.title,
+		subtitle: content.construction.subtitle,
+		image: optimizedConstructionImage.src,
+		icon: HardHat,
+		sectors: [
+			{
+				label: content.construction.sectors[0],
+				url: getRelativePath("industries_civil_construction", lang),
+			},
+			{
+				label: content.construction.sectors[1],
+				url: getRelativePath("industries_industrial_construction", lang),
+			},
+			{
+				label: content.construction.sectors[2],
+				url: getRelativePath("industries_road_construction", lang),
+			},
+			{
+				label: content.construction.sectors[3],
+				url: getRelativePath("industries_machinery_service", lang),
+			},
+			{
+				label: content.construction.sectors[4],
+				url: getRelativePath("industries_infrastructure", lang),
+			},
+		],
+	},
+	{
+		id: "logistics",
+		title: content.logistics.title,
+		subtitle: content.logistics.subtitle,
+		image: optimizedConstructionImage.src, // Follows original logic
+		icon: Truck,
+		sectors: [
+			{
+				label: content.logistics.sectors[0],
+				url: getRelativePath("industries_logistics", lang),
+			},
+			{
+				label: content.logistics.sectors[1],
+				url: getRelativePath("industries_warehouse", lang),
+			},
+			{
+				label: content.logistics.sectors[2],
+				url: getRelativePath("industries_container", lang),
+			},
+			{
+				label: content.logistics.sectors[3],
+				url: getRelativePath("industries_cold_chain", lang),
+			},
+			{
+				label: content.logistics.sectors[4],
+				url: getRelativePath("industries_ecommerce", lang),
+			},
+			{
+				label: content.logistics.sectors[5],
+				url: getRelativePath("industries_fmcg", lang),
+			},
+		],
+	},
+	{
+		id: "fleets",
+		title: content.fleets.title,
+		subtitle: content.fleets.subtitle,
+		image: optimizedFleetImage.src,
+		icon: Truck,
+		sectors: [
+			{
+				label: content.fleets.sectors[0],
+				url: getRelativePath("industries_trucking", lang),
+			},
+			{
+				label: content.fleets.sectors[1],
+				url: getRelativePath("industries_public_transport", lang),
+			},
+			{
+				label: content.fleets.sectors[2],
+				url: getRelativePath("industries_taxi_rent", lang),
+			},
+			{
+				label: content.fleets.sectors[3],
+				url: getRelativePath("industries_railway", lang),
+			},
+			{
+				label: content.fleets.sectors[4],
+				url: getRelativePath("industries_ev_fleet", lang),
+			},
+			{
+				label: content.fleets.sectors[5],
+				url: getRelativePath("industries_airport_gse", lang),
+			},
+		],
+	},
+	{
+		id: "agriculture",
+		title: content.agriculture.title,
+		subtitle: content.agriculture.subtitle,
+		image: optimizedConstructionImage.src, // Placeholder
+		icon: Wheat,
+		sectors: [
+			{
+				label: content.agriculture.sectors[0],
+				url: getRelativePath("industries_crop_production", lang),
+			},
+			{
+				label: content.agriculture.sectors[1],
+				url: getRelativePath("industries_livestock", lang),
+			},
+			{
+				label: content.agriculture.sectors[2],
+				url: getRelativePath("industries_agro_holdings", lang),
+			},
+			{
+				label: content.agriculture.sectors[3],
+				url: getRelativePath("industries_agro_logistics", lang),
+			},
+			{
+				label: content.agriculture.sectors[4],
+				url: getRelativePath("industries_agro_processing", lang),
+			},
+		],
+	},
+];
+---
+
+<Layout
+	title={content.seo.title}
+	description={content.seo.description}
+	pageKey="industries_hub"
+	lang={lang}
+>
+	{/* Page Header */}
+	<section class="pt-32 pb-10 bg-white border-b border-slate-100">
+		<div class="container mx-auto px-6 text-center">
+			<h1
+				class="text-3xl md:text-5xl font-bold text-slate-900 mb-4 font-sans tracking-tight uppercase"
+			>
+				{content.hero.title}
+			</h1>
+			<p class="text-slate-500 max-w-2xl mx-auto">
+				{content.hero.desc}
+			</p>
+		</div>
+	</section>
+
+	<Breadcrumbs pageKey="industries_hub" lang={lang} />
+
+	{/* Industries Grid */}
+	<section class="pt-10 pb-16 bg-[#F8FAFC]">
+		<div class="container mx-auto px-6">
+			<div class="grid lg:grid-cols-3 gap-8">
+				{
+					industries.map((ind) => {
+						const Icon = ind.icon;
+						return (
+							<div class="bg-white overflow-hidden shadow-sm hover:shadow-xl transition-all duration-500 group border border-slate-100 flex flex-col h-full">
+								{/* Image Header */}
+								<div class="relative h-64 overflow-hidden">
+									<img
+										src={ind.image}
+										alt={ind.title}
+										width="800"
+										height="500"
+										class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+									/>
+									<div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
+
+									<div class="absolute bottom-6 left-6 right-6 flex items-end gap-4">
+										<div class="w-12 h-12 bg-[#008744] flex items-center justify-center text-white shrink-0 shadow-lg">
+											<Icon class="w-6 h-6" />
+										</div>
+										<div class="flex-1">
+											<h2 class="text-xl font-bold text-white leading-tight mb-1">
+												{ind.title}
+											</h2>
+											<p class="text-white/60 text-xs font-medium uppercase tracking-wider">
+												{ind.subtitle}
+											</p>
+										</div>
+									</div>
+								</div>
+
+								{/* Content Block */}
+								<div class="p-8 flex flex-col flex-1">
+									<div class="flex items-center gap-2 mb-6">
+										<div class="w-1 h-3 bg-slate-300" />
+										<span class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
+											{content.sectorsLabel}
+										</span>
+									</div>
+
+									<ul class="space-y-3 mb-10">
+										{ind.sectors.map((sector) => {
+											const label =
+												typeof sector === "string" ? sector : sector.label;
+											const url =
+												typeof sector === "string" ? null : sector.url;
+
+											return (
+												<li class="flex items-start gap-3 group/item">
+													<div class="w-1.5 h-1.5 bg-[#008744]/30 group-hover/item:bg-[#008744] mt-2 transition-colors" />
+													{url ? (
+														<a
+															href={url}
+															class="text-slate-600 text-sm leading-snug group-hover/item:text-[#008744] transition-colors hover:underline"
+														>
+															{label}
+														</a>
+													) : (
+														<span class="text-slate-600 text-sm leading-snug group-hover/item:text-slate-900 transition-colors">
+															{label}
+														</span>
+													)}
+												</li>
+											);
+										})}
+									</ul>
+								</div>
+							</div>
+						);
+					})
+				}
+			</div>
+		</div>
+	</section>
+
+	{/* Final CTA - Text (30%), Form (70%) */}
+	<QuoteCTA
+		lang={lang}
+		label={content.cta.label}
+		title={content.cta.title}
+		titleHtml
+		desc={content.cta.desc}
+		dept={content.cta.dept}
+	/>
+</Layout>

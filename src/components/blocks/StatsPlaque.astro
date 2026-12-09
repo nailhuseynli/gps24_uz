@@ -1,0 +1,30 @@
+---
+import type { Locale } from "../../i18n/types";
+import { homeContent } from "../../i18n/content/home";
+
+interface Props {
+	lang: Locale;
+}
+
+const { lang } = Astro.props;
+const stats = homeContent[lang].stats;
+---
+
+<section class="py-14 lg:py-16 bg-brand-gray relative z-30">
+	<div class="container mx-auto px-5 sm:px-6">
+		<div class="grid grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-5">
+			{
+				stats.map((stat: { value: string; label: string }) => (
+					<div class="bg-white rounded-3xl border border-brand-border p-6 lg:p-7 transition-all duration-300 hover:-translate-y-1.5 hover:shadow-[0_28px_48px_-28px_rgba(14,17,22,0.45)]">
+						<div class="font-serif font-black text-2xl sm:text-3xl lg:text-[40px] leading-none tracking-[-0.03em] text-brand-dark whitespace-nowrap">
+							{stat.value}
+						</div>
+						<div class="mt-2.5 text-sm lg:text-[15px] font-semibold text-brand-muted leading-snug">
+							{stat.label}
+						</div>
+					</div>
+				))
+			}
+		</div>
+	</div>
+</section>
